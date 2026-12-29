@@ -340,6 +340,8 @@ const D=[
 ['Ból głowy, objawy alarmowe','R51','klasterowy piorunujący olbrzymiokomórkowe zapalenie tętnic skroniowa gca cefalea','idm midas hit6'],
 ['Zaburzenia widzenia, dwojenie','H53 H46 H34','ślepota oko zapalenie nerwu wzrokowego obrzęk tarczy zator tętnicy siatkówki nadciśnienie śródczaszkowe iih horner jaskra diplopia','nihss abcd2 edss'],
 ['Ból kręgosłupa, rwa kulszowa','M54 G83.4','ogon koński ucisk rdzenia dyskopatia ropień nadtwardówkowy korzeniowy lędźwiowy krzyż','mrc dn4'],
+['Zakrzepica zatok żylnych','I67.6, G08','cvt cvst zakrzepica żył mózgowych zatoka strzałkowa poprzeczna jamista połóg antykoncepcja','gcs nihss mrs'],
+['Porażenie nerwu twarzowego','G51.0','bell bella porażenie twarzy ramsay hunt półpasiec uszny borelioza house-brackmann','nihss mrc'],
 ['Padaczka','G40','epilepsja napady','engel stess'],
 ['Stan padaczkowy','G41','status epilepticus napady','stess gcs four'],
 ['Migrena','G43','ból głowy aura','idm midas hit6'],
@@ -470,9 +472,9 @@ const rng={gcs:'3–15',hit6:'36–78',sm:'1–5',hy:'1–5'};
 const list=ids=>ids.map(row).join(''),keep=ids=>st.ptn?ids.filter(x=>PTN[x]):ids;
 const sec=(t,ids)=>(ids=keep(ids)).length?`<h2 class="dx">${t}</h2>`+list(ids):'';
 const ALG0=h=>h.replace('<b>','<b>Algorytm: ');
-const URG=['Udar niedokrwienny','Krwotok śródmózgowy','Krwotok podpajęczynówkowy','Krwiak nad- i podtwardówkowy','Stan padaczkowy','Zapalenie opon lub mózgu','Pierwszy napad drgawek','Ból głowy, objawy alarmowe','Zaburzenia widzenia, dwojenie','Ból kręgosłupa, rwa kulszowa','Śpiączka, zaburzenia przytomności','TIA','Zespół Guillaina-Barrégo','Miastenia','Majaczenie'];
+const URG=['Udar niedokrwienny','Krwotok śródmózgowy','Krwotok podpajęczynówkowy','Krwiak nad- i podtwardówkowy','Zakrzepica zatok żylnych','Stan padaczkowy','Zapalenie opon lub mózgu','Pierwszy napad drgawek','Ból głowy, objawy alarmowe','Zaburzenia widzenia, dwojenie','Ból kręgosłupa, rwa kulszowa','Porażenie nerwu twarzowego','Śpiączka, zaburzenia przytomności','TIA','Zespół Guillaina-Barrégo','Miastenia','Majaczenie'];
 const REST=['Padaczka','Stwardnienie rozsiane','Choroba Parkinsona','Choroba Alzheimera','Otępienie naczyniowe','Łagodne zaburzenia poznawcze','Migrena','Ból głowy napięciowy','Ból neuropatyczny, polineuropatia','CIDP','SLA','Migotanie przedsionków','PFO','Niepęknięty tętniak','Malformacja tętniczo-żylna','Spastyczność, niedowład','Dystonia szyjna','Choroba Huntingtona','Osłabienie nabyte na OIT','Nadmierna senność'];
-const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH,'Stan padaczkowy':()=>GOA('stan-padaczkowy'),TIA:()=>GOA('tia'),'Krwotok podpajęczynówkowy':()=>GOA('sah'),'Zespół Guillaina-Barrégo':()=>GOA('gbs'),'Zapalenie opon lub mózgu':()=>GOA('zom'),'Pierwszy napad drgawek':()=>GOA('napad'),'Ból głowy, objawy alarmowe':()=>GOA('bol-glowy'),Migrena:()=>GOA('bol-glowy'),'Krwiak nad- i podtwardówkowy':()=>GOA('krwiak'),'Zaburzenia widzenia, dwojenie':()=>GOA('widzenie'),'Ból kręgosłupa, rwa kulszowa':()=>GOA('kregoslup')};
+const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH,'Stan padaczkowy':()=>GOA('stan-padaczkowy'),TIA:()=>GOA('tia'),'Krwotok podpajęczynówkowy':()=>GOA('sah'),'Zespół Guillaina-Barrégo':()=>GOA('gbs'),'Zapalenie opon lub mózgu':()=>GOA('zom'),'Pierwszy napad drgawek':()=>GOA('napad'),'Ból głowy, objawy alarmowe':()=>GOA('bol-glowy'),Migrena:()=>GOA('bol-glowy'),'Krwiak nad- i podtwardówkowy':()=>GOA('krwiak'),'Zaburzenia widzenia, dwojenie':()=>GOA('widzenie'),'Ból kręgosłupa, rwa kulszowa':()=>GOA('kregoslup'),Miastenia:()=>GOA('przelom'),'Stwardnienie rozsiane':()=>GOA('rzut-sm'),'Porażenie nerwu twarzowego':()=>GOA('bell'),'Zakrzepica zatok żylnych':()=>GOA('cvt')};
 const AZ=S.map(s=>s.id).sort((a,b)=>by[a].n.localeCompare(by[b].n,'pl',{sensitivity:'base'}));
 const dxRow=n=>{const d=D.find(d=>d.n===n),ids=d.s;return`<details class="d" data-n="${esc(n)}"${st.open.includes(n)?' open':''}><summary><div><b>${esc(n)}</b><small>${esc(d.icd)}</small><span>${esc(ids.map(i=>by[i].n).join(', '))}</span></div></summary>${ALG[n]?ALG0(ALG[n]()):''}${list(ids)}</details>`};
 function home(){
@@ -1227,7 +1229,7 @@ ev(x,v,M){
  const ac=['zaburzenie glikemii','niski sód','niski wapń','niski magnez','mocznica','odstawienie alkoholu','substancja lub lek','świeże uszkodzenie mózgu','zakażenie lub zapalenie ośrodkowego układu nerwowego'].filter((_,i)=>x['a'+i]),sy=ac.length>0,not=x.sz===1||x.sz===2,R=[x.in===0&&'dawne uszkodzenie mózgu',x.eeg===0&&'wyładowania w EEG',x.im===0&&'zmiana w obrazowaniu',x.no===0&&'napad we śnie'].filter(Boolean),hi=x.in===0||x.eeg===0||x.im===0,ep=x.pv===0&&!sy&&!not,b=[],P=[],A=[];
  if(x.st===2)P.push(['r','Lecz jak stan padaczkowy',['Od razu przejdź do algorytmu stanu padaczkowego.']]);
  if(x.st===1)P.push(['r','Pilnie TK głowy i glikemia',['Nie wrócił do stanu wyjściowego: szukaj krwawienia, udaru, zakażenia i napadów niedrgawkowych.','Gorączka lub sztywność karku: algorytm zapalenia opon i mózgu.','Przedłużone zaburzenia świadomości: pilne EEG.']]);
- if(x.pr===2)P.push(['r','Ciąża lub połóg: najpierw wyklucz rzucawkę',['Ciśnienie, białko w moczu, pilna konsultacja położnicza.','Pomyśl też o zakrzepicy zatok żylnych.']]);
+ if(x.pr===2)P.push(['r','Ciąża lub połóg: najpierw wyklucz rzucawkę',['Ciśnienie, białko w moczu, pilna konsultacja położnicza.','Pomyśl też o zakrzepicy zatok żylnych, osobny algorytm.']]);
  if(not)P.push(['y',x.sz===1?'Bardziej prawdopodobne omdlenie':'Bardziej prawdopodobny napad czynnościowy',[x.sz===1?'EKG, ciśnienie na leżąco i stojąco, ocena kardiologiczna przy cechach ryzyka.':'Konsultacja psychologiczna {PTN 2022}','Nie włączaj leku przeciwpadaczkowego bez rozpoznania napadu padaczkowego.'].concat(x.sz===2?['Wideo-EEG pomaga potwierdzić rozpoznanie.']:[])]);
  else if(sy)P.push(['r','Napad prowokowany: lecz przyczynę',['Powód: '+ac.join(', ')+' {ILAE}','Przewlekły lek przeciwpadaczkowy na SOR nie jest potrzebny {ACEP}']]);
  else if(ep)P.push(['r','Padaczka: zalecane leczenie',['Dwa napady nieprowokowane w odstępie ponad 24 h {ILAE}','Leczenie zaczyna się zwykle po drugim napadzie {PTN 2022}']]);
@@ -1364,7 +1366,7 @@ ev(x,v,M){
  else if(id==='ndp')T.push(['y','Najpierw wyklucz przyczynę wtórną',['RM z kontrastem i wenografią, w razie potrzeby nakłucie z ciśnieniem.','Potem leczenie według tego, czy ból przypomina migrenę, czy napięciowy.']]);
  else if(id==='szy')T.push(['','Fizjoterapia i NLPZ krótko',['RM odcinka szyjnego przy niedowładzie, zaburzeniach czucia lub braku poprawy.','Nagły nowy ból szyi: najpierw wyklucz rozwarstwienie tętnicy.']]);
  if(moh&&!urg)T.push(['y','Nadużywanie leków: odstaw i zabezpiecz',['Proste leki i tryptany można odstawić od razu. Opioidy, barbiturany i benzodiazepiny stopniowo.','Uprzedź o nasileniu bólu w pierwszych 1–2 tygodniach. Równolegle włącz leczenie zapobiegawcze.','Limit potem: leki doraźne do 9 dni, tryptany do 10 dni w miesiącu {PTN 2024}']]);
- T.push({html:'<p class="hint" style="margin-top:10px">Skale: <a href="#idm" style="color:inherit">ID-Migraine</a>, <a href="#midas" style="color:inherit">MIDAS</a>, <a href="#hit6" style="color:inherit">HIT-6</a>. Algorytmy: <a href="#sah" style="color:inherit">krwotok podpajęczynówkowy</a>, <a href="#zom" style="color:inherit">zapalenie opon lub mózgu</a>, <a href="#widzenie" style="color:inherit">zaburzenia widzenia</a>.</p>'});
+ T.push({html:'<p class="hint" style="margin-top:10px">Skale: <a href="#idm" style="color:inherit">ID-Migraine</a>, <a href="#midas" style="color:inherit">MIDAS</a>, <a href="#hit6" style="color:inherit">HIT-6</a>. Algorytmy: <a href="#sah" style="color:inherit">krwotok podpajęczynówkowy</a>, <a href="#zom" style="color:inherit">zapalenie opon lub mózgu</a>, <a href="#widzenie" style="color:inherit">zaburzenia widzenia</a>, <a href="#cvt" style="color:inherit">zakrzepica zatok żylnych</a>.</p>'});
  b.push(['cle','Leczenie',T]);
  return{s:[P[0][0],P[0][1]],b}}};
 
@@ -1482,7 +1484,7 @@ ev(x,v,M){
   T.push(aty?['r','Zapalenie nietypowe: metyloprednizolon 1 g na dobę',['Dożylnie 3–5 dni, po wykluczeniu zakażenia. Nie czekaj na przeciwciała.','Przeciwciała AQP4 i MOG we krwi, metodą komórkową. Pobierz przed plazmaferezą i immunoglobulinami.','Ciężki rzut lub słaba odpowiedź: wczesna plazmafereza.','Neuromyelitis lub MOG: dalszy steroid doustny i leczenie zapobiegawcze ustala neurolog.']]:['','Zapalenie typowe: steroid przyspiesza poprawę',['Metyloprednizolon 1 g dożylnie na dobę przez 3 dni skraca czas poprawy. Końcowego widzenia nie zmienia {ONTT}','Obserwacja bez leku też jest możliwa. Decyzję podejmij z chorym.','Nie podawaj samego prednizonu 1 mg/kg doustnie: więcej nawrotów {ONTT}','RM głowy pokazuje ryzyko stwardnienia rozsianego.']]);
  }
  if(ty===4)T.push(['','Idiopatyczne nadciśnienie śródczaszkowe',['Rozpoznanie po wykluczeniu zakrzepicy zatok i innych przyczyn.','Redukcja masy ciała to jedyne leczenie wpływające na przebieg {IIH 2018}','Acetazolamid: zwykle początek 250–500 mg 2 razy na dobę, dawkę zwiększa się stopniowo {IIH 2018}','Sprawdź leki: tetracykliny, izotretynoina i witamina A, lit, odstawienie sterydu {IIH 2018}']],['r','Widzenie szybko się pogarsza: neurochirurg lub okulista teraz',['Zastawka komorowo-otrzewnowa, a do zabiegu drenaż lędźwiowy {IIH 2018}','Bez sterydów i bez powtarzanych nakłuć jako leczenia {IIH 2018}']]);
- T.push({html:'<p class="hint" style="margin-top:10px">Algorytmy: <a href="#udar" style="color:inherit">udar niedokrwienny</a>, <a href="#tia" style="color:inherit">TIA</a>, <a href="#sah" style="color:inherit">krwotok podpajęczynówkowy</a>, <a href="#bol-glowy" style="color:inherit">ból głowy</a>.</p>'});
+ T.push({html:'<p class="hint" style="margin-top:10px">Algorytmy: <a href="#udar" style="color:inherit">udar niedokrwienny</a>, <a href="#tia" style="color:inherit">TIA</a>, <a href="#sah" style="color:inherit">krwotok podpajęczynówkowy</a>, <a href="#bol-glowy" style="color:inherit">ból głowy</a>, <a href="#cvt" style="color:inherit">zakrzepica zatok żylnych</a>.</p>'});
  b.push(['wle','Leczenie',T]);
  return{s:[P[0][0],P[0][1]],b}}};
 
@@ -1526,6 +1528,233 @@ ev(x,v,M){
  }
  T.push({html:'<p class="hint" style="margin-top:10px">Skale: <a href="#mrc" style="color:inherit">MRC</a>, <a href="#dn4" style="color:inherit">DN4</a>. Algorytm: <a href="#krwotok" style="color:inherit">odwrócenie leków przeciwkrzepliwych</a>.</p>'});
  b.push(['kle','Leczenie',T]);
+ return{s:[P[0][0],P[0][1]],b}}};
+// ===== Przełom miasteniczny: wytyczne niemieckie AWMF 030-087, wersja 2024/2025 =====
+AL.przelom={t:'Przełom miasteniczny',c:'OIT, oddech, neostygmina, IVIG lub plazmafereza, leki niebezpieczne',l:'Dorośli. Najpierw oddech, potem leczenie i przyczyna.',src:'DGN/AWMF 2024',plan:'mplan',clr:[],
+q:[
+{h:'1. Oddech i połykanie',k:'mk1',m:'Oddech'},
+{k:'sx',l:'Płeć',o:['Kobieta','Mężczyzna']},
+{k:'w',n:'Masa ciała (kg)',min:30,max:250,dec:1},
+{k:'fvc',n:'Pojemność życiowa, FVC (litry)',min:.1,max:8,dec:1},
+{k:'ve',l:'Oddech teraz',o:['Oddycha sam','Wentylacja nieinwazyjna','Zaintubowany']},
+{c:'o',l:'Zaznacz, jeśli występuje',o:[['pCO₂ powyżej 45 mm Hg lub hipoksja mimo tlenu'],['Wyczerpanie, praca mięśni dodatkowych, mówi pojedyncze słowa'],['Ciężkie zaburzenia połykania, zalegająca wydzielina'],['Słaby kaszel, cofanie płynów przez nos'],['Opadająca głowa lub żuchwa, bezgłos'],['Pogorszenie w ciągu dni, najwyżej 30 dni'],['Zlewne poty, ślinotok, biegunka, wąskie źrenice, drżenia pęczkowe']]},
+{h:'2. Choroba',k:'mk2',m:'Choroba'},
+{k:'ab',l:'Przeciwciała',o:['Przeciw receptorowi acetylocholiny (AChR)','Przeciw MuSK','Ujemne lub inne','Nieznane']},
+{k:'py',n:'Pirydostygmina doustnie dotąd (mg na dobę)',min:0,max:1200,opt:1},
+{h:'3. Przyczyna i przeciwwskazania',k:'mk3',m:'Przyczyna'},
+{c:'u',l:'Możliwy wyzwalacz',o:[['Gorączka lub zakażenie'],['Nowy lek w ostatnich tygodniach'],['Pominięte dawki lub zmniejszenie leczenia'],['Rozpoczęcie lub zwiększenie sterydu w ostatnich 2 tygodniach'],['Operacja, uraz, poród'],['Immunoterapia nowotworu, inhibitor punktu kontrolnego']]},
+{c:'z',l:'Zaznacz, jeśli występuje',o:[['Sepsa lub niestabilne krążenie'],['Niewydolność nerek'],['Zakrzepica teraz lub duże ryzyko zakrzepicy'],['Ciężka reakcja na immunoglobuliny lub niedobór IgA'],['Blok serca, bradykardia lub astma']]}
+],
+ev(x,v,M){
+ const o=i=>!!x['o'+i],u=i=>!!x['u'+i],z=i=>!!x['z'+i],w=v('w'),f=v('fvc'),py=v('py'),b=[],P=[],A=[],I=[],k=f*1000/w,lim=x.sx===1?1.5:1,low=(x.sx!=null&&f<lim)||k<20,tube=x.ve===2,mu=x.ab===1;
+ const bad=[o(0)&&'hiperkapnia lub hipoksja',o(1)&&'wyczerpanie',o(2)&&'ciężkie zaburzenia połykania'].filter(Boolean),flag=[low&&'FVC '+pl(f)+' l'+(isNaN(k)?'':' ('+pl(Math.round(k*10)/10)+' ml/kg)'),o(3)&&'słaby kaszel lub cofanie płynów',o(4)&&'opadająca głowa lub bezgłos',x.ve===1&&'wentylacja nieinwazyjna'].filter(Boolean);
+ if(tube)P.push(['r','Przełom miasteniczny: OIT, wentylacja',['Klasa V według MGFA. Leczenie swoiste włącz od razu.']]);
+ else if(bad.length)P.push(['r','Przełom miasteniczny: OIT teraz, zabezpiecz oddech',['Powód: '+bad.concat(flag).join(', ')+' {DGN}',o(2)?'Ciężkie zaburzenia połykania lub dużo wydzieliny: wentylacja nieinwazyjna nie jest bezpieczna. Intubacja planowa.':'Przy zachowanym połykaniu próba wentylacji nieinwazyjnej. Bez szybkiej poprawy intubacja.','Saturacja spada późno. Nie czekaj na nią.']]);
+ else if(flag.length)P.push(['r','Zagrażający przełom: oddział intensywnego nadzoru',['Powód: '+flag.join(', ')+' {DGN}','Próg FVC: kobieta 1000 ml, mężczyzna 1500 ml lub 20 ml/kg {DGN}','FVC co 2–4 h, gazometria, ocena połykania. Nic doustnie, dopóki połykanie nie jest bezpieczne.']]);
+ else if(isNaN(f)||x.ve==null)P.push(['','Zmierz FVC i oceń połykanie',['Przy słabych wargach użyj maski zamiast ustnika. Pomiar na leżąco pokazuje słabość przepony.']]);
+ else P.push([o(5)?'y':'g',o(5)?'Szybkie pogorszenie bez cech niewydolności oddechu':'Teraz bez cech przełomu',[o(5)?'Przyjmij do oddziału z możliwością intensywnego nadzoru, FVC co najmniej 3 razy na dobę.':'Oceń ponownie przy każdym pogorszeniu mowy, połykania lub oddechu.']]);
+ const sick=tube||bad.length>0||flag.length>0||o(5);
+ if(o(6))P.push(['r','Możliwy przełom cholinergiczny: wstrzymaj inhibitory cholinoesterazy',['Atropina 0,25–0,5 mg podskórnie przy nasilonych objawach {DGN}','Wspomagaj oddech jak wyżej. Oba przełomy mogą się nakładać.']]);
+ if(sick)P.push(['r','Włącz IVIG lub plazmaferezę',['Nie czekaj na wynik przeciwciał ani na intubację.']]);
+ const tr=[u(0)&&'zakażenie',u(1)&&'nowy lek',u(2)&&'pominięte dawki',u(3)&&'steryd',u(4)&&'operacja lub poród',u(5)&&'immunoterapia'].filter(Boolean);
+ P.push([tr.length?'y':'','Znajdź wyzwalacz'+(tr.length?': '+tr.join(', '):''),['Zakażenie jest najczęstsze: posiewy, RTG lub TK klatki, mocz {DGN}','Przejrzyj wszystkie leki z ostatnich tygodni. Potas, magnez, wapń, TSH.','TK klatki piersiowej, jeśli nie szukano grasiczaka.']]);
+ if(M.length)P.push(['','Brakuje danych',M]);
+ b.push(['mplan','Plan',P]);
+ // oddech i inhibitory
+ const nh=py/80/24;
+ A.push(o(6)?['r','Inhibitory cholinoesterazy: wstrzymane',['Do ustąpienia objawów cholinergicznych. Potem wróć małą dawką.']]:tube?['','Zaintubowany: inhibitory cholinoesterazy można wstrzymać',['Zmniejsza to wydzielinę. Włącz ponownie przed odłączaniem od respiratora.']]:['y','Neostygmina dożylnie, gdy nie może połykać',['Bolus 0,5 mg, potem wlew 0,15–0,3 mg/h, najwyżej 0,5 mg/h {DGN}',isNaN(py)||!py?'Przelicznik: dawka doustna pirydostygminy na dobę podzielona przez 80 to dobowa dawka neostygminy {DGN}':'Z dawki '+iu(py)+' mg pirydostygminy: ok. '+pl(Math.round(py/8)/10)+' mg neostygminy na dobę, czyli '+pl(Math.round(nh*100)/100)+' mg/h {DGN}'+(nh>.5?'. To więcej niż maksimum: nie przekraczaj 0,5 mg/h':''),z(4)?'Blok, bradykardia lub astma: duże ryzyko. Rozważ rezygnację, monitoruj EKG, przygotuj atropinę.':'Monitoruj EKG. Przygotuj atropinę.',mu?'MuSK: często słaba odpowiedź, możliwe pogorszenie {DGN}':'','Dożylna pirydostygmina nie jest już dostępna {DGN}'].filter(Boolean)]);
+ A.push(['','Intubacja i leki do znieczulenia',['Tylko niedepolaryzujący lek zwiotczający, ok. połowy zwykłej dawki, z kontrolą przewodnictwa {DGN}','Rokuronium można odwrócić sugammadeksem.','Unikaj długo działających leków uspokajających {DGN}']]);
+ b.push(['mod','Oddech i neostygmina',A,'Neostygmina']);
+ // immunoterapia
+ const noP=z(0),noI=[z(1)&&'niewydolność nerek',z(2)&&'zakrzepica',z(3)&&'reakcja na immunoglobuliny lub niedobór IgA'].filter(Boolean);
+ if(noP&&noI.length)I.push(['r','Obie metody mają przeciwwskazania',['Plazmafereza: sepsa lub niestabilne krążenie. IVIG: '+noI.join(', ')+'.','Ustal z OIT i nefrologiem: immunoadsorpcja, IVIG w mniejszych dawkach z nawodnieniem albo plazmafereza po ustabilizowaniu.']]);
+ else{
+  if(!noI.length)I.push([noP||!mu?'r':'','IVIG '+(isNaN(w)?'0,4 g/kg na dobę przez 5 dni':pl(Math.round(w*4)/10)+' g na dobę przez 5 dni'),['0,4 g/kg na dobę'+(isNaN(w)?'':', razem '+pl(Math.round(w*20)/10)+' g')+' {DGN}','Zamiennie 1 g/kg przez 2 dni'+(isNaN(w)?'':', czyli '+pl(Math.round(w*10)/10)+' g na dobę')+' {DGN}']]);else I.push(['y','IVIG przeciwwskazane',['Powód: '+noI.join(', ')+' {DGN}']]);
+  if(!noP)I.push([noI.length||mu?'r':'','Plazmafereza: 5–10 zabiegów',['Zwykle co drugi dzień, wymiana 1–1,5 objętości osocza, albumina {DGN}','Skuteczność podobna do IVIG {DGN}. Działa często szybciej.',mu?'MuSK: w praktyce zwykle preferowana przed IVIG.':'Immunoadsorpcja działa podobnie {DGN}']]);else I.push(['y','Plazmafereza przeciwwskazana',['Powód: sepsa lub niestabilne krążenie {DGN}']]);
+ }
+ I.push([u(3)?'y':'','Steroidy',['Duże dawki dopiero przy wentylacji inwazyjnej {DGN}','Bez wentylacji: małe dawki, powolne zwiększanie. W pierwszych 2 tygodniach możliwe pogorszenie {DGN}','Nie odstawiaj nagle sterydu przyjmowanego przewlekle.']]);
+ I.push(['','Brak poprawy lub nieudane odłączanie od respiratora',[x.ab===0?'AChR dodatnie: ekulizumab {DGN}':mu?'MuSK dodatnie: rytuksymab {DGN}':'AChR dodatnie: ekulizumab. MuSK dodatnie: rytuksymab {DGN}','Dostępność w Polsce sprawdź w programie lekowym lub ustal tryb ratunkowy.']]);
+ if(u(5))I.push(['r','Po immunoterapii nowotworu: szukaj zapalenia mięśnia sercowego i mięśni',['Troponina, CK, EKG, echokardiografia. Wstrzymaj lek, pilnie onkolog. Przebieg bywa śmiertelny {DGN}']]);
+ b.push(['mim','Leczenie swoiste',I]);
+ b.push(['mle','Leki w miastenii',[['r','Nie podawaj lub unikaj',['Telitromycyna, toksyna botulinowa, chinina, D-penicylamina {DGN}','Magnez dożylnie: niebezpieczny {DGN}','Makrolidy i fluorochinolony: tylko gdy nie ma innej możliwości {DGN}','Aminoglikozydy: ostrożnie, także krople do oczu {DGN}','Benzodiazepiny i opioidy u chorego oddychającego samodzielnie: ryzyko niewydolności oddechu.']],['y','Ostrożnie',['Beta-adrenolityki, prokainamid, statyny {DGN}']],[u(0)?'g':'','Zakażenie: najpierw cefalosporyna III generacji',['Od razu po pobraniu posiewów, potem według wyniku {DGN}','Penicyliny i cefalosporyny są zwykle bezpieczne.']],['','Nowe jodowe środki kontrastowe',['Wydają się bezpieczne {DGN}. Nie odkładaj z ich powodu potrzebnego badania.']],{html:'<p class="hint" style="margin-top:10px">Skale: <a href="#mgfa" style="color:inherit">MGFA</a>, <a href="#qmg" style="color:inherit">QMG</a>, <a href="#mgadl" style="color:inherit">MG-ADL</a>.</p>'}]]);
+ return{s:[P[0][0],P[0][1]],b}}};
+
+// ===== Rzut SM: PTN 2016 (rzut), PTN 2023 (NMOSD), NICE NG220 =====
+AL['rzut-sm']={t:'Rzut stwardnienia rozsianego',c:'Rzut czy pseudorzut, steroid, plazmafereza, cechy NMOSD',l:'Dorośli. Sprawdź, czy to rzut, potem dobierz leczenie.',src:'PTN 2016 i 2023, NICE NG220',plan:'rplan',clr:[],
+q:[
+{h:'1. Czy to rzut?',k:'rk1',m:'Rzut'},
+{k:'kn',l:'Rozpoznanie SM',o:['Znane','To pierwszy epizod']},
+{k:'du',l:'Nowy lub wyraźnie gorszy objaw trwa',o:['Krócej niż 24 h','24 h do 14 dni','Ponad 14 dni']},
+{k:'st',l:'Co najmniej 30 dni stabilnie przed pogorszeniem',o:YN,s:x=>x.kn===0},
+{c:'i',l:'Zaznacz, jeśli występuje',o:[['Gorączka'],['Zakażenie układu moczowego'],['Inne zakażenie'],['Przegrzanie, wysiłek, silny stres lub brak snu'],['Zmiana lub odstawienie leku na spastyczność, ból albo padaczkę'],['Początek nagły, w sekundy lub minuty']]},
+{h:'2. Ciężkość i umiejscowienie',k:'rk2',m:'Ciężkość'},
+{k:'sv',l:'Wpływ na funkcjonowanie',o:['Łagodny: nie ogranicza','Umiarkowany: ogranicza codzienne czynności','Ciężki: nie chodzi, nie widzi, zaburzenia połykania lub oddechu']},
+{k:'lo',l:'Umiejscowienie',o:['Nerw wzrokowy','Rdzeń','Pień mózgu lub móżdżek','Inne']},
+{c:'n',l:'Cechy nietypowe dla SM',o:[['Zmiana w rdzeniu na 3 lub więcej segmentów'],['Uporczywa czkawka, nudności lub wymioty bez innej przyczyny'],['Obustronne lub bardzo ciężkie zapalenie nerwu wzrokowego'],['Zaburzenia świadomości, napady, narastanie przez tygodnie']]},
+{h:'3. Leczenie',k:'rk3',m:'Dane'},
+{k:'tx',l:'Leczenie tego rzutu dotąd',o:['Bez leczenia','Steroid, bez poprawy','Steroid, jest poprawa']},
+{c:'l',l:'Zaznacz, jeśli występuje',o:[['Ciąża'],['Karmienie piersią'],['Natalizumab, fingolimod, fumaran dimetylu lub inny lek immunosupresyjny'],['Cukrzyca'],['Czynny wrzód lub krwawienie z przewodu pokarmowego'],['Psychoza lub mania po sterydzie, ciężka depresja'],['Ciężka reakcja na metyloprednizolon'],['Zaburzenia rytmu, niski potas']]}
+],
+ev(x,v,M){
+ const i=k=>!!x['i'+k],n=k=>!!x['n'+k],l=k=>!!x['l'+k],inf=i(0)||i(1)||i(2),b=[],P=[],T=[],nm=n(0)||n(1)||n(2),sev=x.sv===2,rel=x.du>=1&&!inf&&!i(5)&&(x.kn===1||x.st===0);
+ if(i(5))P.push(['r','Nagły początek: najpierw wyklucz udar',['Rzut narasta przez godziny lub dni. Ścieżka udaru, TK i angio-TK.']]);
+ if(l(2)&&n(3))P.push(['r','Lek immunosupresyjny i narastanie objawów: wyklucz PML',['RM z DWI, płyn z PCR wirusa JC. Wstrzymaj kolejną dawkę leku do wyjaśnienia. Steroidu nie podawaj, dopóki nie wykluczysz zakażenia.']]);
+ else if(n(3))P.push(['y','Obraz nietypowy dla SM',['Szukaj zapalenia mózgu, MOGAD, zapalenia naczyń, chłoniaka. RM z kontrastem, płyn.']]);
+ if(inf)P.push(['r','Najpierw lecz zakażenie: możliwy pseudorzut',['Pogorszenie przy gorączce lub zakażeniu nie wymaga steroidu {PTN 2016}','Po opanowaniu zakażenia oceń ponownie. Utrzymujący się nowy objaw: RM i leczenie jak rzutu.',sev?'Ciężki deficyt: nie odkładaj RM ani konsultacji mimo zakażenia.':''].filter(Boolean)]);
+ else if(x.du===0)P.push(['y','Za krótko, aby rozpoznać rzut',['Objaw musi trwać co najmniej 24 h {PTN 2016}','Usuń przegrzanie, zmęczenie i stres. Umów ponowną ocenę następnego dnia.',sev?'Przy ciężkim deficycie nie czekaj: pilna diagnostyka od razu.':''].filter(Boolean)]);
+ else if(x.kn===0&&x.st===1&&!i(5))P.push(['y','Mniej niż 30 dni od poprzedniego pogorszenia',['To raczej ciąg dalszy poprzedniego rzutu. Oceń odpowiedź na dotychczasowe leczenie.']]);
+ else if(x.du==null||x.kn==null||(x.kn===0&&x.st==null)){if(!P.length)P.push(['','Uzupełnij czas trwania i rozpoznanie',[]])}
+ else if(rel&&nm)P.push(['r','Podejrzenie NMOSD lub MOGAD: leczenie bez zwłoki',['Pobierz przeciwciała AQP4 metodą komórkową przed steroidem i plazmaferezą, ale nie opóźniaj leczenia {PTN 2023}','Ujemne lub nieznane AQP4: oznacz MOG {PTN 2023}']]);
+ else if(rel)P.push([sev?'r':x.sv===0?'g':'y',x.kn===1?'Pierwszy epizod demielinizacji: potwierdź i lecz':sev?'Ciężki rzut SM: steroid dożylnie w szpitalu':x.sv===0?'Łagodny rzut: steroid nie jest konieczny':'Rzut SM: steroid',[x.kn===1?'RM głowy i rdzenia z kontrastem, płyn z prążkami oligoklonalnymi. Przeciwciała AQP4 i MOG przy cechach nietypowych.':'Nowy objaw co najmniej 24 h, bez gorączki i zakażenia {PTN 2016}',x.sv===0?'Steroid przyspiesza poprawę, ale nie zmienia przebiegu choroby {PTN 2016}. Możliwa obserwacja.':'Najlepiej jak najszybciej, do 14 dni od początku {NICE}',x.du===2?'Minęło 14 dni: korzyść jest mniejsza. Lecz, jeśli objawy nadal narastają lub są ciężkie.':''].filter(Boolean)]);
+ if(x.lo===1&&(sev||x.kn===1))P.push(['r','Objawy z rdzenia: RM całego rdzenia teraz',['Najpierw wyklucz ucisk. Zbadaj pęcherz, mocz po mikcji.']]);
+ if(i(3)&&!inf)P.push(['y','Możliwy objaw Uhthoffa',['Przejściowe pogorszenie po przegrzaniu lub wysiłku, zwykle ustępuje do 24 h po ochłodzeniu.']]);
+ if(i(4))P.push(['y','Sprawdź leki objawowe',['Nagłe odstawienie baklofenu może dać drgawki, gorączkę i ciężką spastyczność. Wróć do leku.']]);
+ if(M.length)P.push(['','Brakuje danych',M]);
+ b.push(['rplan','Plan',P]);
+ const no=l(6)||(l(2)&&n(3));
+ if(l(6))T.push(['r','Metyloprednizolon przeciwwskazany',['Rozważ plazmaferezę lub IVIG {PTN 2016}. IVIG można podać, gdy zwykłe leczenie jest przeciwwskazane.']]);
+ else if(no)T.push(['r','Steroid wstrzymany do wykluczenia PML',[]]);
+ else if(inf)T.push(['','Steroid po opanowaniu zakażenia',['Dawki pokażą się, gdy zakażenie zostanie wykluczone lub opanowane. Odznacz je i oceń ponownie.']]);
+ else if(x.tx===1)T.push(['r','Brak poprawy po sterydzie: plazmafereza',[nm?'NMOSD: 5–7 zabiegów {PTN 2023}':'Ciężki rzut: zwykle ok. 5 zabiegów {PTN 2016}','Zamiennie druga seria metyloprednizolonu: 2000 mg na dobę przez 5 dni po 2 tygodniach przerwy {PTN 2016}','Zacznij wcześnie, najlepiej w ciągu kilku tygodni od początku.']]);
+ else if(x.tx===2)T.push(['g','Poprawa: dokończ serię i rehabilitacja',['Rehabilitację można zacząć w czasie leczenia {PTN 2016}','Oceń EDSS po ok. 3 miesiącach. Rzut w trakcie leczenia: rozważ zmianę leku modyfikującego przebieg.']]);
+ else{
+  T.push([sev||nm?'r':x.sv===0?'':'y',nm?'Metyloprednizolon 1000 mg dożylnie, 3–5 dni':'Metyloprednizolon 500–1000 mg dożylnie, 3–5 dni',[nm?'W wybranych przypadkach do 7 dni, potem prednizon doustnie i powolne zmniejszanie {PTN 2023}':'Raz na dobę rano, wlew 30–60 min {PTN 2016}',nm?'Ciężki rzut NMOSD: plazmafereza od razu jako leczenie pierwszego wyboru, 5–7 zabiegów {PTN 2023}':'Brak poprawy: można wydłużyć do 10 dni {PTN 2016}']]);
+  if(!nm&&!sev)T.push(['','Leczenie doustne przy łagodniejszym rzucie',['Metyloprednizolon 500 mg raz na dobę przez 5 dni {NICE}','Polski schemat: prednizon 60 mg na dobę przez 10 dni, potem mniej o 10 mg co 3 dni {PTN 2016}']]);
+ }
+ b.push(['rle','Leczenie',T]);
+ const W=[['','Przed steroidem',['Ciśnienie, glikemia, potas, enzymy wątrobowe, badanie moczu {PTN 2016}','Zapytaj o wrzód, osteoporozę, chorobę psychiczną, jaskrę i zaćmę, zaburzenia rytmu {PTN 2016}','Potas i lek osłonowy na żołądek nie są potrzebne rutynowo. Lek osłonowy przy dyspepsji, wrzodzie lub NLPZ {PTN 2016}']]];
+ if(l(0))W.push(['r','Ciąża: tylko gdy korzyść przeważa',['Najlepiej nie w pierwszym trymestrze. Ciężki rzut może uzasadniać leczenie {PTN 2016}','RM bez kontrastu.']]);
+ if(l(1))W.push(['y','Karmienie piersią',['PTN odradza steroid w czasie karmienia. Jeśli jest konieczny: karmienie najwcześniej 3–4 h po wlewie {PTN 2016}']]);
+ if(l(3))W.push(['y','Cukrzyca: glikemia kilka razy na dobę',['Zwykle trzeba czasowo zwiększyć insulinę.']]);
+ if(l(4))W.push(['r','Czynny wrzód lub krwawienie: najpierw leczenie',['Rozważ plazmaferezę zamiast steroidu.']]);
+ if(l(5))W.push(['y','Choroba psychiczna po sterydzie',['Leczenie w szpitalu, z psychiatrą. Rozważ plazmaferezę.']]);
+ if(l(7))W.push(['y','Zaburzenia rytmu lub niski potas',['Wyrównaj potas, wlew wolniej, monitoruj EKG.']]);
+ W.push({html:'<p class="hint" style="margin-top:10px">Skale: <a href="#edss" style="color:inherit">EDSS</a>, <a href="#edssfs" style="color:inherit">EDSS z FS</a>. Algorytmy: <a href="#widzenie" style="color:inherit">zaburzenia widzenia</a>, <a href="#kregoslup" style="color:inherit">ucisk rdzenia</a>.</p>'});
+ b.push(['rbe','Bezpieczeństwo',W]);
+ return{s:[P[0][0],P[0][1]],b}}};
+
+// ===== Porażenie nerwu twarzowego: DGN S2k 2022, AAO-HNS 2013, KOROUN 2025 (neuroborelioza) =====
+AL.bell={t:'Porażenie nerwu twarzowego',c:'Bell, udar, półpasiec czy borelioza, steroid, ochrona oka',l:'Dorośli. Rozróżnienie, leczenie i ochrona rogówki.',src:'DGN 2022, AAO-HNS 2013, KOROUN 2025',plan:'fplan',clr:[],
+q:[
+{h:'1. Obwodowe czy ośrodkowe?',k:'fk1',m:'Rodzaj'},
+{k:'cz',l:'Czoło i zamykanie oka',o:['Słabe: nie marszczy czoła, nie domyka oka','Zachowane: słaby tylko dół twarzy','Trudno ocenić']},
+{k:'on',l:'Od początku',o:['Do 72 h','Powyżej 72 h do 2 tygodni','Powyżej 2 tygodni, poprawia się','Narasta ponad 2–3 tygodnie albo bez poprawy po 3 miesiącach']},
+{k:'hb',l:'Nasilenie (House-Brackmann)',o:['II: niewielkie, oko domyka lekko','III: widoczne, oko domyka z wysiłkiem','IV: zniekształcenie, oka nie domyka','V: ledwie widoczny ruch','VI: bez ruchu'],s:x=>x.cz!==1},
+{h:'2. Czy to na pewno Bell?',k:'fk2',m:'Inna przyczyna'},
+{c:'r',l:'Zaznacz, jeśli występuje',o:[['Pęcherzyki w uchu, na podniebieniu lub twarzy, silny ból ucha'],['Niedosłuch, szumy lub zawroty'],['Obustronnie'],['Inny deficyt: kończyny, mowa, dwojenie, czucie, chód'],['Kleszcz, rumień wędrujący, ból korzeniowy lub ból głowy ze sztywnością karku'],['Ropa z ucha, zapalenie ucha, ból za uchem z gorączką'],['Guz ślinianki, nowotwór lub nawrót po tej samej stronie'],['Uraz głowy lub operacja ucha']]},
+{h:'3. Chory',k:'fk3',m:'Chory'},
+{k:'w',n:'Masa ciała (kg)',min:30,max:250,dec:1,opt:1},
+{c:'p',l:'Zaznacz, jeśli występuje',o:[['Oko się nie domyka'],['Ból, zaczerwienienie oka lub gorsze widzenie'],['Cukrzyca'],['Ciąża'],['Klirens kreatyniny poniżej 50 ml/min'],['Czynny wrzód, ciężkie zakażenie lub inne przeciwwskazanie do steroidu']]}
+],
+ev(x,v,M){
+ const r=i=>!!x['r'+i],p=i=>!!x['p'+i],w=v('w'),b=[],P=[],T=[],cen=x.cz===1||r(3),zo=r(0),bor=r(4)||r(2),oth=r(2)||r(5)||r(6)||r(7)||x.on===3,sv=x.hb>=3;
+ if(cen)P.push(['r',x.cz===1?'Czoło zachowane: traktuj jak udar':'Porażenie z innym deficytem: to nie Bell',['Ścieżka udaru, jeśli początek był nagły. TK i angio-TK, potem RM.','Udar mostu może osłabić całą połowę twarzy razem z czołem. Zawsze zbadaj kończyny, czucie, ruchy oczu, chód i mowę.']]);
+ if(zo)P.push(['r','Zespół Ramsaya Hunta: lek przeciwwirusowy od razu',['Obejrzyj kanał słuchowy: pęcherzyki mogą być tylko tam {DGN}','Nakłucie lędźwiowe jest wskazane {DGN}. Pilny laryngolog, badanie słuchu.']]);
+ if(r(2))P.push(['r','Obustronne porażenie: szukaj przyczyny',['Neuroborelioza, zespół Guillaina-Barrégo, sarkoidoza, HIV, białaczka i chłoniak. Zbadaj odruchy i oddech.','Nakłucie lędźwiowe, RM z kontrastem {DGN}']]);
+ if(r(4))P.push(['r','Możliwa neuroborelioza: serologia i płyn',['Nakłucie lędźwiowe z indeksem przeciwciał {DGN}','Doksycyklina 100 mg co 12 h przez 14–21 dni, zamiennie ceftriakson 2 g dożylnie raz na dobę {KOROUN}','Nie w ciąży: doksycyklina. Wtedy ceftriakson.']]);
+ if(r(5))P.push(['r','Zapalenie ucha lub wyrostka: laryngolog dziś',['TK kości skroniowej, antybiotyk. Możliwy zabieg.']]);
+ if(r(6)||x.on===3)P.push(['r','Możliwy guz: RM z kontrastem',['Cały przebieg nerwu, kąt mostowo-móżdżkowy i ślinianka. Bell nie narasta ponad 2–3 tygodnie.']]);
+ if(r(7))P.push(['r','Po urazie lub operacji: laryngolog i TK kości skroniowej',['Porażenie natychmiastowe i całkowite: pilna decyzja o zabiegu.']]);
+ if(r(1)&&!zo)P.push(['y','Niedosłuch lub zawroty: RM i laryngolog',['Wyklucz półpasiec bez pęcherzyków i guz kąta mostowo-móżdżkowego {DGN}']]);
+ const bell=x.cz===0&&!cen&&!zo&&!oth&&!r(4);
+ if(bell&&!r(1))P.push([x.on===0?'r':x.on===2?'g':'y',x.on===0?'Porażenie Bella: steroid teraz':x.on===2?'Porażenie Bella w trakcie poprawy':'Porażenie Bella po 72 h',[x.on===0?'Największa korzyść w ciągu 48–72 h {DGN}':x.on===2?'Bez nowego leczenia. Chroń oko i kontroluj.':'Korzyść ze steroidu jest niepewna. Rozważ przy ciężkim porażeniu i krótkim opóźnieniu.','Bez rutynowego obrazowania {AAO-HNS}. Serologię w kierunku boreliozy oznacz {DGN}']]);
+ if(x.cz===2||x.cz==null)if(!P.length||x.cz===2)P.push(['y','Oceń czoło i oko',['Poproś o podniesienie brwi i mocne zaciśnięcie oczu. Osłabienie obu: obwodowe. Tylko dół twarzy: ośrodkowe.','Wątpliwości przy nagłym początku: ścieżka udaru.']]);
+ if(p(1))P.push(['r','Oko bolesne lub czerwone: okulista dziś',['Podejrzenie uszkodzenia rogówki.']]);
+ if(M.length)P.push(['','Brakuje danych',M]);
+ b.push(['fplan','Plan',P]);
+ if(cen)T.push(['','Leczenie przyczyny ośrodkowej',['Steroid stosowany w porażeniu Bella nie jest tu wskazany.']]);
+ else{
+  if(r(5)||r(6)||r(7))T.push(['y','Steroid dopiero po ustaleniu przyczyny',['Uzgodnij z laryngologiem.']]);
+  else if(p(5))T.push(['r','Przeciwwskazanie do steroidu',['Oceń korzyść i ryzyko. Ochrona oka i kontrola pozostają konieczne.']]);
+  else if(x.on===2)T.push(['g','Steroid niepotrzebny',['Trwa samoistna poprawa.']]);
+  else T.push([x.on===0?'r':'y','Prednizolon 25 mg 2 razy na dobę przez 10 dni',['Zamiennie 60 mg raz na dobę przez 5 dni, potem codziennie o 10 mg mniej {DGN}','Prednizon ma podobną siłę działania, dawki takie same.',x.on===0?'':'Po 72 h: decyzja indywidualna.',bor?'Podejrzenie boreliozy: korzyść ze steroidu niepewna, nie opóźniaj antybiotyku.':'',p(2)?'Cukrzyca: częste pomiary glikemii, zwykle potrzeba więcej insuliny {DGN}':'',p(3)?'Ciąża: zasady takie same, leczenie najlepiej zacząć w szpitalu. Glikemia i ciśnienie 4 razy na dobę {DGN}':''].filter(Boolean)]);
+  if(zo){const lo=5*w,hi=10*w;T.push(['r','Acyklowir dożylnie 5–10 mg/kg co 8 h'+(isNaN(w)?'':': '+iu(lo)+'–'+iu(hi)+' mg'),['Przez 7 dni, w ciężkich przypadkach ponad 10 dni {DGN}',p(4)?'Klirens poniżej 50: wydłuż odstęp do 12 h, poniżej 25 do 24 h {ChPL}':'Wlew co najmniej 1 h, nawadniaj {ChPL}','Lżejszy przebieg, leczenie doustne: walacyklowir 1000 mg 3 razy na dobę lub acyklowir 800 mg 5 razy na dobę przez 7 dni {DGN}'].concat(p(4)?['Dawki doustne też zmniejsz według ChPL.']:[])])}
+  else if(!r(5)&&!r(6)&&!r(7)&&!r(4)&&x.on!==2)T.push(sv?['y','Ciężkie porażenie: można dodać lek przeciwwirusowy',['Walacyklowir 1000 mg 3 razy na dobę przez 7 dni {DGN}','Decyzja indywidualna, zawsze razem ze steroidem. Dodatkowa korzyść jest mała.',p(4)?'Klirens poniżej 50: zmniejsz dawkę według ChPL.':''].filter(Boolean)]:['','Bez leku przeciwwirusowego',['Nie zaleca się go rutynowo {DGN}. Nigdy sam, bez steroidu {AAO-HNS}']]);
+ }
+ b.push(['fle','Leczenie',T]);
+ b.push(['fok','Oko i kontrola',[[p(0)||x.hb>=2?'r':'','Ochrona rogówki',['Sztuczne łzy w dzień, maść z dekspantenolem i opatrunek „szkiełko zegarkowe” na noc {DGN}','Okulary na zewnątrz. Długotrwałe niedomykanie: obciążnik powieki {DGN}','Ból, zaczerwienienie lub gorsze widzenie: okulista tego samego dnia.']],['','Kontrola i rokowanie',['Pierwsza wizyta po ok. 1–2 tygodniach, zapisz stopień i zdjęcia.','Bez leczenia pełny powrót u ok. 71% chorych, trwałe następstwa u ok. 16% {DGN}. Półpasiec rokuje gorzej.','Skieruj dalej: nowe objawy neurologiczne, problem z okiem lub niepełny powrót po 3 miesiącach {AAO-HNS}']],{html:'<p class="hint" style="margin-top:10px">Algorytmy: <a href="#udar" style="color:inherit">udar niedokrwienny</a>, <a href="#gbs" style="color:inherit">zespół Guillaina-Barrégo</a>, <a href="#zom" style="color:inherit">zapalenie opon lub mózgu</a>.</p>'}]]);
+ return{s:[P[0][0],P[0][1]],b}}};
+// ===== Zakrzepica zatok żylnych: ESO 2017, AHA 2024, DGN S2k 2024 =====
+AL.cvt={t:'Zakrzepica zatok żylnych',c:'Wenografia, heparyna mimo krwotoku, dalsze leczenie i jego czas',l:'Dorośli. Od podejrzenia do odstawienia leku przeciwkrzepliwego.',src:'ESO 2017, AHA 2011 i 2024, DGN 2024',plan:'vplan',clr:[],
+q:[
+{h:'1. Rozpoznanie',k:'vk1',m:'Obraz'},
+{k:'im',l:'Wenografia TK lub RM',o:['Potwierdza zakrzepicę','Jeszcze niewykonana','Prawidłowa']},
+{k:'et',l:'Etap',o:['Pierwsze dni','Stabilny po 5–15 dniach heparyny','Po co najmniej 3 miesiącach leczenia'],s:x=>x.im===0},
+{h:'2. Ciężkość',k:'vk2',m:'Ciężkość'},
+{k:'gc',l:'Skala Glasgow',o:['14–15','9–13','8 lub mniej']},
+{c:'n',l:'Zaznacz, jeśli występuje',o:[['Krwotok śródczaszkowy lub ognisko ukrwotocznione'],['Duże ognisko z przesunięciem lub zagrażającym wgłobieniem'],['Pogorszenie mimo leczniczej dawki heparyny'],['Napad padaczkowy'],['Ognisko nadnamiotowe w obrazie'],['Obrzęk tarcz lub gorsze widzenie'],['Wytrzeszcz, chemoza, bolesne dwojenie']]},
+{h:'3. Chory',k:'vk3',m:'Chory'},
+{k:'w',n:'Masa ciała (kg)',min:30,max:250,dec:1},
+{k:'cr',n:'Klirens kreatyniny (ml/min)',min:3,max:250},
+{k:'pt',n:'Płytki (tys./µl)',min:1,max:1500},
+{k:'pr',l:'Ciąża i karmienie',o:['Nie dotyczy','Ciąża','Do 6 tygodni po porodzie, nie karmi','Karmi piersią']},
+{k:'ca',l:'Przyczyna',p:'Ciężka trombofilia: niedobór antytrombiny, białka C lub S, homozygota czynnika V Leiden albo genu protrombiny, zespół antyfosfolipidowy.',o:['Przemijająca: estrogen, ciąża, zakażenie, uraz, odwodnienie','Nieznana lub łagodna trombofilia','Ciężka trombofilia albo kolejna zakrzepica','Czynny nowotwór']},
+{c:'r',l:'Zaznacz, jeśli występuje',o:[['Zakażenie ucha, zatok, twarzy lub opon'],['HIT teraz lub w wywiadzie'],['Zespół antyfosfolipidowy'],['Hormony z estrogenem'],['Karbamazepina, fenytoina, fenobarbital lub ryfampicyna'],['Planowany zabieg lub nakłucie lędźwiowe'],['Czynne krwawienie poza głową'],['Mechaniczna zastawka serca'],['Ból głowy 4–42 dni po szczepionce wektorowej']]}
+],
+ev(x,v,M){
+ const n=i=>!!x['n'+i],r=i=>!!x['r'+i],w=v('w'),cr=v('cr'),pt=v('pt'),b=[],P=[],H=[],D=[],S=[],W=[],cav=n(6),hit=r(1),vit=r(8)&&!(pt>=150),low=pt<100,ch=x.gc===2||n(1)||n(2),op=r(5)||n(1)||n(2),preg=x.pr===1,post=x.pr===2||x.pr===3,bf=x.pr===3,ok=x.im===0,aps=r(2);
+ const dose=isNaN(w)?'1 mg/kg':iu(Math.round(w))+' mg';
+ if(n(1))P.push(['r','Zagrażające wgłobienie: neurochirurg teraz',['Kraniektomia odbarczająca ratuje życie. Zalecana przy ognisku w miąższu i zagrażającym wgłobieniu {ESO}{DGN}','Dobry wynik jest możliwy także przy dużym ognisku. Nie czekaj na efekt heparyny.','Do czasu zabiegu: głowa 30°, leczenie hiperosmolarne.']]);
+ if(x.gc===2)P.push(['r','Glasgow 8 lub mniej: OIT, zabezpiecz drogi oddechowe',['Pilna kontrola TK. EEG, bo może to być bezobjawowy stan padaczkowy.']]);
+ if(ok&&n(2)&&!n(1))P.push(['r','Pogorszenie mimo heparyny: TK teraz, potem ośrodek neurointerwencyjny',['Sprawdź dawkę, aPTT lub anty-Xa i płytki. Pomyśl o HIT.','Leczenie wewnątrznaczyniowe rozważa się indywidualnie w doświadczonym ośrodku {DGN}{AHA}. Rutynowo nie poprawia wyniku.']]);
+ if(x.im===1)P.push(['r','Podejrzenie: wenografia TK lub RM dziś',['Prawidłowe TK bez kontrastu nie wyklucza zakrzepicy.','D-dimer nie służy do wykluczania {DGN}','Obie metody są równorzędne przy zatokach. RM lepsza przy żyłach korowych, u młodych i w ciąży {DGN}','Przemawiają za: nowy narastający ból głowy, obrzęk tarcz, napad, zawał poza zakresem jednej tętnicy, krwotok płatowy, ogniska obustronne.']]);
+ else if(x.im===2)P.push(['y','Zatoki prawidłowe: sprawdź żyły korowe',['Izolowana zakrzepica żyły korowej bywa niewidoczna w wenografii. Obejrzyj RM z T2* lub SWI.','Jeśli podejrzenie słabnie: odwracalny skurcz naczyń, idiopatyczne nadciśnienie śródczaszkowe, rozwarstwienie tętnicy.']]);
+ else if(ok){
+  if(vit)P.push(['r','Możliwa zakrzepica z małopłytkowością po szczepieniu (VITT)',['Nie podawaj heparyny. Przeciwciała anty-PF4 w teście ELISA, hematolog dziś.','Zwykle IVIG i lek przeciwkrzepliwy inny niż heparyna. Nie przetaczaj płytek bez uzgodnienia.']]);
+  else if(hit)P.push(['r','HIT: żadnej heparyny',['Także do płukania cewników. Lek zastępczy, np. argatroban, ustal z hematologiem.']]);
+  else if(r(6))P.push(['r','Czynne krwawienie poza głową: najpierw je opanuj',['Heparynę włącz jak najszybciej po opanowaniu krwawienia. Decyzja zespołowa.']]);
+  else if(x.et===1)P.push(['g','Stabilny: przejdź na leczenie doustne',['Dobór leku i czas niżej.']]);
+  else if(x.et===2)P.push(['','Decyzja: odstawić czy leczyć dalej',['Kontrolna wenografia, ocena dna oka i ryzyka nawrotu.']]);
+  else if(x.et===0)P.push(['r',n(0)?'Heparyna w dawce leczniczej mimo krwotoku':'Heparyna w dawce leczniczej teraz',[n(0)?'Krwotok w przebiegu zakrzepicy żylnej nie jest przeciwwskazaniem {DGN}{ESO}. Kontrolne TK po 24 h i przy każdej zmianie stanu.':'Zalecana u każdego dorosłego w ostrej fazie {ESO}','Oddział udarowy.']]);
+  else P.push(['','Zaznacz etap leczenia',[]]);
+ }else if(!P.length)P.push(['','Zaznacz wynik wenografii',[]]);
+ if(r(0)||cav)P.push(['r',cav?'Możliwa zakrzepica zatoki jamistej':'Zakażenie: antybiotyk i usunięcie ogniska',[cav?'Najczęściej z zakażenia twarzy lub zatok. Okulista i laryngolog dziś.':'Laryngolog dziś, TK zatok i kości skroniowej.','Posiewy, potem antybiotyk dożylnie według lokalnych zaleceń. Objawy oponowe: ścieżka zapalenia opon.']]);
+ if(n(5))P.push([n(5)?'r':'','Wzrok zagrożony: okulista w ciągu 24 h',['Ostrość, pole widzenia, dno oka, potem kontrole. Leczenie nadciśnienia niżej.']]);
+ if(low&&!hit&&!vit)P.push(['r','Płytki '+iu(pt)+' tys./µl: ustal przyczynę przed heparyną',['HIT, VITT, zespół antyfosfolipidowy, DIC, choroba krwi.',pt<50?'Poniżej 50: dawka lecznicza tylko po uzgodnieniu z hematologiem.':'Uzgodnij dawkę z hematologiem i powtarzaj oznaczenie codziennie.']]);
+ if(M.length)P.push(['','Brakuje danych',M]);
+ b.push(['vplan','Plan',P]);
+ if(!ok){b.push(['vhe','Leczenie',[['','Leczenie przeciwkrzepliwe po potwierdzeniu',[x.im===1?'Dawki pokażą się po zaznaczeniu, że wenografia potwierdza zakrzepicę.':'Bez potwierdzonej zakrzepicy nie ma wskazania.',x.im===1?'Badanie się opóźnia, a podejrzenie jest silne: decyzja o heparynie z doświadczonym ośrodkiem.':''].filter(Boolean)]]])}
+ else{
+ // heparyna
+ const lab=['y','Zastosowanie poza ChPL',['ChPL heparyny WZF wymienia zakrzepicę naczyń mózgowych i krwotok śródczaszkowy jako przeciwwskazania {ChPL}','ChPL enoksaparyny wymienia niedawny udar krwotoczny {ChPL}','Leczenie opiera się na wytycznych. Wpisz uzasadnienie do dokumentacji.']];
+ if(hit||vit)H.push(['r','Heparyny przeciwwskazane',['Dotyczy też heparyn drobnocząsteczkowych. Możliwe leki: argatroban, fondaparynuks, potem lek doustny. Wybór z hematologiem.']]);
+ else if(r(6))H.push(['r','Heparyna wstrzymana do opanowania krwawienia',[]]);
+ else if(pt<50)H.push(['r','Dawka do ustalenia z hematologiem',['Płytki poniżej 50 tys./µl.']]);
+ else if(x.et===2)H.push(['','Etap heparyny zakończony',[preg?'W ciąży leczenie heparyną drobnocząsteczkową trwa dalej.':'Heparyna wraca tylko przy nawrocie, zabiegu lub ciąży.']]);
+ else{
+  const ufh=['r','Heparyna niefrakcjonowana we wlewie',[(cr<30?'Powód: klirens '+iu(cr)+' ml/min':'Powód: możliwy zabieg lub nakłucie')+' {DGN}',(isNaN(w)?'Wlew':'Wlew ok. '+iu(Math.round(w*18/50)*50)+' j./h na start')+', 18 j./kg/h, potem według aPTT',n(0)||n(1)?'Krwotok lub duże ognisko: bez bolusa, decyzja indywidualna.':'Bolus 80 j./kg'+(isNaN(w)?'':', czyli ok. '+iu(Math.round(w*80/100)*100)+' j.')+'. Pomiń go tuż przed zabiegiem.','aPTT 1,5–2,5 razy powyżej normy, kontrola co 6 h do ustalenia dawki {ChPL}']];
+  if(cr<30||op){H.push(ufh);if(!(cr<30))H.push(['','Po zabiegu: heparyna drobnocząsteczkowa',['Enoksaparyna '+dose+' podskórnie co 12 h, gdy neurochirurg na to pozwoli.']]);else if(cr>=15)H.push(['','Jeśli wlew jest niemożliwy',['Enoksaparyna '+dose+' raz na dobę, z kontrolą anty-Xa {ChPL}']]);else H.push(['r','Klirens poniżej 15: bez enoksaparyny',['Poza hemodializą niezalecana {ChPL}']])}
+  else H.push([x.et===1?'':'r','Enoksaparyna '+dose+' podskórnie co 12 h',[isNaN(cr)?'Najpierw sprawdź klirens. Poniżej 30 ml/min wybierz wlew heparyny.':'1 mg/kg co 12 h {ChPL}','Heparyna drobnocząsteczkowa jest lepsza od niefrakcjonowanej {ESO}{DGN}',w>120||w<50||preg?'Skrajna masa ciała lub ciąża: rozważ kontrolę anty-Xa, szczyt 0,6–1,0 j./ml 4 h po dawce.':''].filter(Boolean)]);
+  H.push(['','Kontrola',['Płytki przed leczeniem i co 2–3 dni od 5. do 14. dnia. Spadek o ponad 30–50%: podejrzewaj HIT.','Nie podawaj leku trombolitycznego poza ośrodkiem interwencyjnym.']]);H.push(lab);
+ }
+ H.push({html:'<p class="hint" style="margin-top:10px">Karty leków: <a href="#lek-enoksaparyna" style="color:inherit">enoksaparyna</a>, <a href="#lek-heparyna" style="color:inherit">heparyna</a>.</p>'});
+ b.push(['vhe','Heparyna',H]);
+ // doustne
+ const vk=aps||r(7),noD=vk||preg||bf||cr<30||r(4);
+ if(preg)D.push(['r','Ciąża: heparyna drobnocząsteczkowa do porodu i dalej',['Bez warfaryny, acenokumarolu i NOAC {DGN}{AHA}','Do końca ciąży i co najmniej 6 tygodni po porodzie, razem minimum 3 miesiące. Ostatnia dawka lecznicza co najmniej 24 h przed znieczuleniem przewodowym {ChPL}']]);
+ else{
+  if(noD){
+   const why=[aps&&'zespół antyfosfolipidowy',r(7)&&'mechaniczna zastawka',bf&&'karmienie piersią',cr<30&&'klirens poniżej 30 ml/min',r(4)&&'lek przyspieszający metabolizm NOAC'].filter(Boolean).join(', ');
+   D.push(['r','Warfaryna lub acenokumarol zamiast NOAC',['Powód: '+why+'.',r(7)?'Cel INR według zastawki, nie 2,0–3,0.':'INR 2,0–3,0','Podawaj razem z heparyną co najmniej 5 dni, aż INR będzie w zakresie przez 24 h.',bf?'Warfaryna i heparyna drobnocząsteczkowa są zgodne z karmieniem.':'',r(4)?'Induktory zmieniają też działanie warfaryny: INR częściej. Rozważ zamianę leku przeciwpadaczkowego na lewetyracetam, wtedy możliwy NOAC.':''].filter(Boolean)]);
+  }else D.push(['g','NOAC po 5–15 dniach heparyny',['Dabigatran 150 mg 2 razy na dobę, bez nakładania z heparyną. Najlepiej zbadany w tym wskazaniu {AHA}','Od 80 lat lub z werapamilem: 110 mg 2 razy na dobę {ChPL}','NOAC są preferowane przed warfaryną {DGN}. ESO 2017 zalecało warfarynę, nowsze dane przemawiają za NOAC.',isNaN(cr)?'Sprawdź klirens przed wyborem. Dabigatran od 30 ml/min.':cr<50?'Klirens '+iu(cr)+' ml/min: dabigatran ostrożnie, rozważ apiksaban.':'','Zakrzepica zatok nie jest wymieniona wprost we wskazaniach NOAC. Zaznacz to w dokumentacji.','Zamiennie warfaryna z INR 2,0–3,0.'].filter(Boolean)]);
+  D.push(['','Nie zaczynaj NOAC od pierwszego dnia',['W ostrej fazie heparyna {ESO}']]);
+ }
+ const cu=x.ca;
+ D.push([cu>=2||aps?'r':'',cu==null&&!aps?'Czas leczenia: 3–12 miesięcy':aps||cu===2?'Czas leczenia: bezterminowo':cu===3?'Czas leczenia: dopóki nowotwór jest czynny':cu===0?'Czas leczenia: 3–6 miesięcy':'Czas leczenia: 6–12 miesięcy',[aps||cu===2?'Ciężka trombofilia lub nawrót {AHA 2011}. Oceniaj ryzyko krwawienia co roku.':cu===3?'Potem ponowna ocena z onkologiem.':cu===0?'Przyczyna przemijająca i już usunięta {AHA 2011}':cu===1?'Bez jasnej przyczyny lub łagodna trombofilia {AHA 2011}':'Zaznacz przyczynę, aby zawęzić {ESO}','Kontrolna wenografia po 3–6 miesiącach. Niepełna rekanalizacja sama nie wymaga dalszego leczenia.',x.et===2?(aps||cu>=2?'Nie odstawiaj.':'Przyczyna usunięta i minął zaplanowany czas: można odstawić.'):''].filter(Boolean)]);
+ D.push({html:'<p class="hint" style="margin-top:10px">Karty leków: <a href="#lek-dabigatran" style="color:inherit">dabigatran</a>, <a href="#lek-apiksaban" style="color:inherit">apiksaban</a>, <a href="#lek-warfaryna" style="color:inherit">warfaryna</a>, <a href="#lek-acenokumarol" style="color:inherit">acenokumarol</a>.</p>'});
+ b.push(['vdo','Dalsze leczenie i czas',D,'Doustne']);
+ }
+ // objawy
+ S.push(n(3)&&n(4)?['r','Napad i ognisko nadnamiotowe: lek przeciwpadaczkowy',['Zmniejsza ryzyko wczesnych nawrotów {ESO}','Lewetyracetam nie wchodzi w istotne interakcje z warfaryną.']]:n(3)?['y','Napad bez ogniska: lek przeciwpadaczkowy',['W ostrej fazie zwykle go włącza się na krótko. Długość leczenia ustal indywidualnie.']]:['','Bez napadu: bez leku przeciwpadaczkowego',['Profilaktyka nie jest potrzebna.']]);
+ S.push([n(5)?'r':'',n(5)?'Nadciśnienie śródczaszkowe z zagrożeniem wzroku':'Nadciśnienie śródczaszkowe',['Podstawą jest leczenie przeciwkrzepliwe.','Acetazolamid nie zmniejsza zgonów ani niesprawności, rutynowo go nie podawaj {ESO}'+(n(5)?'. Przy utracie wzroku można go rozważyć indywidualnie.':''),n(5)?(n(1)||n(4)?'Nakłucie lędźwiowe: nie przy dużym ognisku lub ryzyku wgłobienia.':'Bez ogniska w miąższu: nakłucie odbarczające można rozważyć, co najmniej 24 h po leczniczej dawce enoksaparyny {ChPL}'):'',n(5)?'Postępująca utrata wzroku: zastawka lub fenestracja osłonki nerwu.':''].filter(Boolean)]);
+ S.push(['r','Nie podawaj steroidów',['Nie poprawiają wyniku {ESO}. Wyjątek: choroba, która sama ich wymaga, np. Behçeta lub toczeń.']]);
+ b.push(['vob','Napady i ciśnienie',S]);
+ W.push([r(3)?'r':'','Hormony',[r(3)?'Odstaw estrogen i nie wracaj do niego {DGN}':'Po zakrzepicy bez antykoncepcji z estrogenem {DGN}','Dopuszczalny sam lewonorgestrel, np. wkładka {DGN}. Na warfarynie lub NOAC skuteczna antykoncepcja jest konieczna.']]);
+ W.push(['','Szukanie przyczyny',['Trombofilii ani ukrytego nowotworu nie szukaj rutynowo {ESO}','Trombofilia: młody wiek, brak przyczyny, nawrót lub wywiad rodzinny, jeśli wynik zmieni leczenie {DGN}','Najważniejsze są przeciwciała antyfosfolipidowe, bo zmieniają wybór leku. Białka C i S oraz antytrombiny nie oznaczaj w ostrej fazie.','Morfologia: czerwienica i nadpłytkowość. Przy nich JAK2.']]);
+ W.push([preg||post?'y':'','Kolejna ciąża',['Nie jest przeciwwskazana {AHA}','Profilaktyczna heparyna drobnocząsteczkowa przez ciążę i co najmniej 6 tygodni po porodzie {DGN}']]);
+ W.push(['','Kontrola po wypisie',['Ból głowy, wzrok, nastrój, pamięć, napady. Szum pulsujący w uchu lub nowy krwotok: szukaj przetoki oponowej.']]);
+ W.push({html:'<p class="hint" style="margin-top:10px">Algorytmy: <a href="#bol-glowy" style="color:inherit">ból głowy</a>, <a href="#widzenie" style="color:inherit">zaburzenia widzenia</a>, <a href="#zom" style="color:inherit">zapalenie opon lub mózgu</a>, <a href="#stan-padaczkowy" style="color:inherit">stan padaczkowy</a>.</p>'});
+ b.push(['vpr','Przyczyna i zapobieganie',W,'Przyczyna']);
  return{s:[P[0][0],P[0][1]],b}}};
 // ===== Leki przeciwzakrzepowe: dawki i przeciwwskazania z ChPL (punkty 4.2, 4.3, wybrane 4.4 i 4.5) =====
 const HB='Stany z dużym ryzykiem poważnego krwawienia: czynny lub niedawny wrzód, nowotwór o dużym ryzyku krwawienia, niedawny uraz lub operacja mózgu, rdzenia lub oka, niedawny krwotok wewnątrzczaszkowy, żylaki przełyku, malformacja tętniczo-żylna, tętniak, duże wady naczyń mózgu lub rdzenia';
@@ -1608,7 +1837,7 @@ ci:['Nadwrażliwość na dalteparynę, inne heparyny lub substancje pomocnicze',
 {id:'heparyna',g:'Heparyny i fondaparynuks',n:'Heparyna niefrakcjonowana',b:'Heparinum WZF 5000 j./ml',t:[['Dawkowanie dożylne',['Sytuacja','Dawka'],[
 ['Dawka początkowa','5000 j. W ciężkiej zatorowości płucnej do 10 000 j.'],['Wlew podtrzymujący','1000–2000 j./h'],['Zamiast wlewu','5000–10 000 j. dożylnie co 4 h'],['Mała masa ciała','50 j./kg, potem wlew 15–25 j./kg/h lub 100 j./kg dożylnie co 4 h'],['Starszy wiek','Może być potrzebna mniejsza dawka'],['Ciężka niewydolność nerek lub wątroby','Mniejsza dawka'],['Kontrola','aPTT wydłużone 1,5–2,5 razy względem średniej normy lub wartości wyjściowej'],['Zwykły czas leczenia','7–10 dni']]],['Rozcieńczanie i odwrócenie',['Sytuacja','Postępowanie'],[['Rozcieńczenie w 0,9% NaCl','1–1000 j./ml, trwałość 24 h w 25°C'],['Rozcieńczenie w 5% glukozie','100–1000 j./ml, trwałość 24 h w 25°C'],['Płukanie cewnika','200 j. co 4 h lub w razie potrzeby, po rozcieńczeniu w 0,9% NaCl'],['Krwawienie: siarczan protaminy','1 mg neutralizuje 115 j. heparyny. Jedna dawka do 50 mg, bardzo powoli dożylnie']]]],
 ci:['Nadwrażliwość na heparynę, alkohol benzylowy lub substancje pomocnicze','Niekontrolowane krwawienie, np. wrzód, nowotwór, żylaki odbytu','Krwotok wewnątrzczaszkowy','Zakrzepica naczyń mózgowych (przy podaniu dożylnym)','Bakteryjne zapalenie wsierdzia','Retinopatia','Zagrażające poronienie','Hemofilia, skaza krwotoczna (poza DIC), plamica','Małopłytkowość obecnie lub w wywiadzie','Ciężka choroba wątroby, w tym żylaki przełyku','Czynna gruźlica','Ciężkie nadciśnienie','Zwiększona przepuszczalność naczyń','Rozległe urazy','Okres przed operacją oka lub neurochirurgiczną'],
-w:['Zakrzepica naczyń mózgowych jest tu przeciwwskazaniem według ChPL. Wytyczne zakrzepicy zatok żylnych mogą mówić co innego, sprawdź je osobno.','Przy leczeniu dłuższym niż 5 dni oznaczaj płytki. Spadają zwykle między 6. a 12. dniem. Małopłytkowość: natychmiast odstaw heparynę.','Oznacz potas przed leczeniem i gdy trwa ponad 7 dni, zwłaszcza przy cukrzycy, niewydolności nerek i inhibitorze ACE.','Nitrogliceryna dożylna może osłabić działanie: częściej oznaczaj aPTT.'],src:['ChPL Heparinum WZF, 5000 IU/ml, Polpharma, 08.2023','']},
+w:['Zakrzepica naczyń mózgowych jest tu przeciwwskazaniem według ChPL. Wytyczne zakrzepicy zatok żylnych zalecają heparynę mimo to: ESO 2017, DGN 2024. Zobacz algorytm zakrzepicy zatok żylnych.','Przy leczeniu dłuższym niż 5 dni oznaczaj płytki. Spadają zwykle między 6. a 12. dniem. Małopłytkowość: natychmiast odstaw heparynę.','Oznacz potas przed leczeniem i gdy trwa ponad 7 dni, zwłaszcza przy cukrzycy, niewydolności nerek i inhibitorze ACE.','Nitrogliceryna dożylna może osłabić działanie: częściej oznaczaj aPTT.'],src:['ChPL Heparinum WZF, 5000 IU/ml, Polpharma, 08.2023','']},
 {id:'fondaparynuks',g:'Heparyny i fondaparynuks',n:'Fondaparynuks',b:'Arixtra',t:[['Dawkowanie, raz na dobę podskórnie',['Wskazanie','Dawka'],[
 ['Profilaktyka internistyczna','2,5 mg przez 6–14 dni'],['Profilaktyka po operacji','2,5 mg, start 6 h po zabiegu, co najmniej 5–9 dni'],['Zakrzepica żył powierzchownych','2,5 mg przez 30–45 dni'],['Leczenie zakrzepicy, poniżej 50 kg','5 mg'],['Leczenie zakrzepicy, 50–100 kg','7,5 mg'],['Leczenie zakrzepicy, powyżej 100 kg','10 mg'],['Czas leczenia zakrzepicy','Co najmniej 5 dni i do INR 2–3']]],
 ['Nerki',['CrCl','Dawka'],[['20–50 ml/min, profilaktyka','1,5 mg raz na dobę'],['Poniżej 20 ml/min, profilaktyka','Przeciwwskazany'],['30–50 ml/min, leczenie','Ostrożnie. Powyżej 100 kg: 10 mg, potem rozważyć 7,5 mg'],['Poniżej 30 ml/min, leczenie','Przeciwwskazany']]]],
@@ -1671,7 +1900,7 @@ $('form').addEventListener('submit',e=>e.preventDefault());
 $('back').addEventListener('click',()=>{if(ret){ret0=true;location.hash=RN(ret)[0]}else location.hash=''});
 $('pf').addEventListener('click',()=>{st.ptn=!st.ptn;home();save()});
 $('in').addEventListener('click',()=>{if(!$('ip').hidden)return shut();const s=by[cur],a=st.ans[cur],r=calc(s,a);if(r.miss)return;const[g,src,f]=INT[cur];
- $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>${['nihss','aspects','mrs'].includes(cur)?ALG0(GO):['ich','gcs'].includes(cur)?ALG0(GOH):cur==='stess'?ALG0(GOA('stan-padaczkowy')):cur==='abcd2'?ALG0(GOA('tia')):['hh','wfns','fisher'].includes(cur)?ALG0(GOA('sah')):['idm','midas','hit6'].includes(cur)?ALG0(GOA('bol-glowy')):['hughes','egris','megos','mrcss'].includes(cur)?ALG0(GOA('gbs')):''}`;
+ $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>${['nihss','aspects','mrs'].includes(cur)?ALG0(GO):['ich','gcs'].includes(cur)?ALG0(GOH):cur==='stess'?ALG0(GOA('stan-padaczkowy')):cur==='abcd2'?ALG0(GOA('tia')):['hh','wfns','fisher'].includes(cur)?ALG0(GOA('sah')):['mgfa','qmg','mgadl'].includes(cur)?ALG0(GOA('przelom')):['edss','edssfs'].includes(cur)?ALG0(GOA('rzut-sm')):['idm','midas','hit6'].includes(cur)?ALG0(GOA('bol-glowy')):['hughes','egris','megos','mrcss'].includes(cur)?ALG0(GOA('gbs')):''}`;
  $('ip').hidden=false;$('ip').scrollTop=0;$('src').style.paddingBottom=document.querySelector('.res').offsetHeight+24+'px';$('in').textContent='Zwiń';$('in').setAttribute('aria-expanded',true)});
 $('clr').addEventListener('click',()=>{st.ans[cur]={};open_(cur);scrollTo(0,0);save()});
 $('cp').addEventListener('click',async()=>{const s=by[cur],r=calc(s,st.ans[cur]);if(r.miss)return;
