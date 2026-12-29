@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Skale neurologiczne</title>
+<meta name="claude:search" content="Kalkulator skal neurologicznych po polsku. Wpisujesz rozpoznanie lub kod ICD-10, wybierasz skalę z listy z krótkim opisem, zaznaczasz odpowiedzi i dostajesz wynik z interpretacją do skopiowania. Bursztynowy nagłówek z czarnym neuronem, białe tło. Inne nazwy: neurology score calculator, NIHSS, GCS, EDSS, podobne do MDCalc.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap&subset=latin-ext">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15120b);--ink:light-dark(#1b1608,#f6efdc);--dim:light-dark(#665d47,#b9ad8e);--line:light-dark(#e2dac4,#3b3421);--amber:light-dark(#f4b52e,#c98d12);--soft:light-dark(#fdf1d3,#2b2311);--on:#1b1608;--ok:light-dark(#1d6b45,#7fd3a5);--mid:light-dark(#8a5200,#ffc55c);--bad:light-dark(#b3231b,#ff9187)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.w{max-width:860px;margin:0 auto;padding-inline:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--amber);color:var(--on);position:relative;overflow:hidden}
+header svg{position:absolute;right:-48px;top:-14px;height:190px;width:auto}
+header .w{position:relative;padding-block:24px 18px}
+h1{font-size:clamp(32px,8vw,44px);line-height:1.05;max-width:8em}
+#q{width:100%;margin-top:18px;height:52px;border:2px solid var(--on);border-radius:10px;background:#fff;color:#1b1608;padding:0 14px;font-size:17px}
+#q::placeholder{color:#665d47}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:none;border-radius:22px;padding:0 14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dx{font-size:21px;line-height:1.2;padding:22px 0 6px}.dx small{font-size:14px;color:var(--dim);font-weight:400;margin-left:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 48px;border-top:1px solid var(--line)}
+.row a{color:inherit;text-decoration:none;padding:13px 0;display:block}
+.row b{font-size:18px}.row i{font-style:normal;color:var(--dim);font-size:14px;margin-left:8px;white-space:nowrap}
+.row p{color:var(--dim);font-size:15px;line-height:1.4}
+.fav{border:0;background:none;font-size:22px;color:var(--dim)}.fav[aria-pressed=true]{color:var(--mid)}
+.ptn{display:inline-block;font-size:13px;font-weight:700;line-height:1;padding:4px 7px;border-radius:5px;margin-left:8px;border:1.5px solid var(--ink);vertical-align:2px;white-space:nowrap}
+.ptn.z{background:var(--ink);color:var(--bg)}
+#pf{border:1px solid var(--line);background:none;border-radius:22px;padding:0 14px}#pf[aria-pressed=true]{background:var(--amber);color:var(--on);border-color:var(--amber);font-weight:700}
+.key{color:var(--dim);font-size:14px;margin-top:8px;line-height:1.9}.key .ptn{margin-left:0;color:var(--ink)}.key .ptn.z{color:var(--bg)}
+.foot{color:var(--dim);font-size:14px;padding-block:28px 40px}
+</style>
+<main id="home">
+<header>
+<svg viewBox="0 0 220 200" fill="none" stroke="#1b1608" stroke-linecap="round" aria-hidden="true"><path d="M118 84c10-8 28-6 34 6 6 13-4 30-18 32-15 2-27-9-26-22 0-7 4-12 10-16z" fill="#1b1608"/><path stroke-width="6" d="M120 90C104 74 96 58 98 34M146 88c14-14 18-34 14-58M150 104c18-2 34-10 46-26M140 118c10 16 28 22 50 22M112 106c-14 6-26 8-42 4"/><path stroke-width="3" d="M98 38C92 24 82 16 70 12M98 40c4-14 12-22 14-36M160 36c-4-14-12-22-14-32M161 38c8-12 18-18 28-22M192 84c4-14 10-20 22-26M188 88c12 0 20 2 30 8M184 140c12-6 20-8 32-6M182 140c10 8 18 18 20 32M74 111c-12-8-20-10-32-8M72 111c-10 6-16 14-20 24"/><path stroke-width="2.5" d="M126 120c-4 20-14 34-10 52 3 12 0 20-6 28"/></svg>
+<div class="w"><h1>Skale neurologiczne</h1>
+<input id="q" type="search" autocomplete="off" placeholder="Rozpoznanie, ICD-10 lub skala" aria-label="Szukaj po rozpoznaniu, kodzie ICD-10 lub nazwie skali"></div>
+</header>
+<div class="w"><div class="chips" id="chips"></div><button id="pf" type="button" aria-pressed="false">Tylko z wytycznych PTN</button><p class="key"><span class="ptn z">PTN</span> zalecana lub używana jako kryterium<br><span class="ptn">PTN</span> wymieniona, bez wyraźnego zalecenia</p><div id="list" aria-live="polite"></div>
+<p class="foot">Pomoc w liczeniu punktów, nie zastępuje oceny klinicznej. Odpowiedzi zostają na tym urządzeniu. Nie wpisuj danych pacjenta. Brak znaku PTN oznacza, że skali nie znaleziono w sprawdzonych dokumentach, a nie że PTN jej nie zaleca. Udar: wytyczne SChN PTN 2025–2026 z udar.edu.pl. Wersji z 2019 r. nie sprawdzono. Wytyczne ASPECTS wymieniają tylko w odmianie dla tylnego krążenia (pc-ASPECTS), której tu nie ma.</p></div>
+</main>
+
+<style>
+.top{position:sticky;top:0;z-index:2;background:var(--amber);color:var(--on)}
+.top .w{display:flex;align-items:center;gap:8px;min-height:56px}
+.top button{border:0;background:none;font-weight:700;padding:0 10px 0 0}
+#calc h2{font-size:32px;line-height:1.05;padding-top:20px}
+.full{color:var(--dim);margin-top:4px}.sum{margin-top:10px;max-width:62ch}
+.note{background:var(--soft);padding:10px 14px;border-radius:8px;margin-top:12px;font-size:15px}
+fieldset{border:0;margin:22px 0 0;padding:0}
+.hint{color:var(--dim);font-size:15px;line-height:1.4;margin:-2px 0 8px}
+legend{font-weight:700;font-size:17px;padding:0 0 6px}
+.o{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:46px;padding:8px 12px;border:1px solid var(--line);margin-top:-1px;cursor:pointer;line-height:1.35}
+.o:first-of-type{border-radius:8px 8px 0 0}.o:last-of-type{border-radius:0 0 8px 8px}.o:only-of-type{border-radius:8px}
+.o input{width:20px;height:20px;margin:0;accent-color:var(--mid)}
+.o em{font-style:normal;font-weight:700;color:var(--dim)}
+.o:has(:checked){background:var(--soft);border-color:var(--mid);position:relative;z-index:1}.o:has(:checked) em{color:var(--ink)}
+#note+form>.num:first-child{margin-top:12px}
+.num{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.num small{color:var(--dim);display:block;font-size:14px}
+.num input{height:46px;width:100%;border:1px solid var(--dim);border-radius:8px;background:var(--bg);text-align:center;font-size:18px}
+.num input[aria-invalid=true]{border:2px solid var(--bad)}
+.src{color:var(--dim);font-size:14px;padding:24px 0 170px}
+.res{position:fixed;inset:auto 0 0;z-index:3;background:#1b1608;color:#fdf6e3;border-top:4px solid #f4b52e;padding-bottom:env(safe-area-inset-bottom,0)}
+.res .w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center;padding-block:10px}
+#v{font-size:34px;font-weight:700;line-height:1;color:#f4b52e;white-space:nowrap}#v small{font-size:16px;color:#cfc3a3;font-weight:400}
+#t{line-height:1.3;font-size:15px}
+.act{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
+.act button{flex:1;border:1px solid #7b6d47;background:none;border-radius:8px}.act button{padding:0 6px}.act #in{background:#f4b52e;color:#1b1608;border-color:#f4b52e;font-weight:700}.act button:disabled{opacity:.45;cursor:default}
+#ip{grid-column:1/-1;max-height:46vh;overflow-y:auto;border-top:1px solid #7b6d47;margin-top:8px;padding:10px 0 4px;font-size:16px;line-height:1.45}
+#ip h3{font-size:17px;margin-bottom:4px;color:#f4b52e}#ip small{display:block;margin-top:8px;font-size:14px;color:#cfc3a3}
+#man{grid-column:1/-1;width:100%;height:44px;background:#fff;color:#1b1608;border:0;padding:0 8px;margin-top:6px}
+</style>
+<main id="calc" hidden>
+<div class="top"><div class="w"><button id="back">‹ Skale</button></div></div>
+<div class="w"><h2 id="n"></h2><p class="full" id="f"></p><p class="sum" id="s"></p><p class="note" id="note"></p><p class="note" id="pt"></p><form id="form"></form><p class="src" id="src"></p></div>
+<div class="res"><div class="w"><div id="v"></div><div id="t" aria-live="polite"></div><div id="ip" role="region" aria-label="Interpretacja" tabindex="0" hidden></div><input id="man" readonly hidden aria-label="Wynik do skopiowania"><div class="act"><button id="clr" type="button">Wyczyść</button><button id="cp" type="button">Kopiuj</button><button id="in" type="button" aria-expanded="false" aria-controls="ip">Interpretuj</button></div></div></div>
+</main>
+
+<script>
+{
+// Pytanie wyboru: q(etykieta, [tekst = kolejne punkty 0,1,2… albo [punkty, tekst, 'NT']])
+const q=(l,o)=>({l,o:o.map((x,i)=>Array.isArray(x)?x:[i,x])});
+const c=(l,p=1)=>({c:l,p});                 // cecha obecna = p punktów
+const n=(l,max,min=0)=>({n:l,max,min});     // liczba wpisywana
+const g=o=>[{l:'Wybierz stopień',g:1,o}];    // skala stopniowa: [stopień, opis, poziom, interpretacja]
+const sev=['Prawidłowo / brak','Wątpliwe, bardzo łagodne','Łagodne','Umiarkowane','Ciężkie'],cd=[0,.5,1,2,3];
+const mrc=['Brak skurczu','Ślad skurczu, bez ruchu','Ruch po wyłączeniu ciężkości','Ruch przeciw ciężkości','Ruch przeciw oporowi, osłabiony','Siła prawidłowa'];
+const arm=['Utrzymuje 10 s','Opada przed 10 s, nie dotyka podłoża','Opada do podłoża, pokonuje ciężkość','Nie pokonuje ciężkości','Brak ruchu',[0,'Nie do zbadania (amputacja, usztywnienie)','NT']];
+const leg=['Utrzymuje 5 s','Opada przed 5 s, nie dotyka podłoża','Opada do podłoża, pokonuje ciężkość','Nie pokonuje ciężkości','Brak ruchu',[0,'Nie do zbadania (amputacja, usztywnienie)','NT']];
+const gr=(a,b)=>['M ≥'+a+' kg / K ≥'+b+' kg','M 15–'+(a-1)+' kg / K 10–'+(b-1)+' kg','M 5–14 kg / K 5–9 kg','0–4 kg'];
+const freq=['Nie występuje','Występuje, ale nie codziennie','Codziennie, ale nie stale','Stale'];
+
+// b: progi [do wartości włącznie, poziom 0–2 lub null, interpretacja]
+const S=[
+{id:'nihss',a:'Udar',n:'NIHSS',f:'National Institutes of Health Stroke Scale',s:'Ciężkość deficytu w ostrym udarze.',max:42,i:[
+q('1a. Przytomność',['Przytomny','Senny, reaguje na lekki bodziec','Wymaga powtarzanych lub silnych bodźców','Reakcje odruchowe lub brak reakcji']),
+q('1b. Pytania (miesiąc, wiek)',['Obie odpowiedzi poprawne','Jedna poprawna albo nie mówi z przyczyny innej niż afazja','Żadna poprawna albo afazja lub stupor i nie rozumie pytań']),
+q('1c. Polecenia (oczy, dłoń)',['Wykonuje oba','Wykonuje jedno','Nie wykonuje']),
+q('2. Spojrzenie',['Prawidłowe','Częściowe porażenie','Zwrot przymusowy, całkowite porażenie']),
+q('3. Pole widzenia',['Bez ubytków','Częściowe niedowidzenie połowicze','Całkowite niedowidzenie połowicze','Obustronne niedowidzenie, ślepota']),
+q('4. Mięśnie twarzy',['Prawidłowo','Niewielki niedowład','Częściowy (dolna część twarzy)','Całkowity, jedno- lub obustronny']),
+q('5a. Lewa kończyna górna',arm),q('5b. Prawa kończyna górna',arm),q('6a. Lewa kończyna dolna',leg),q('6b. Prawa kończyna dolna',leg),
+q('7. Ataksja kończyn',['Brak','W jednej kończynie','W dwóch kończynach',[0,'Nie do zbadania','NT']]),
+q('8. Czucie',['Prawidłowe','Łagodny lub umiarkowany ubytek','Ciężki lub całkowity ubytek']),
+q('9. Mowa',['Bez afazji','Afazja łagodna lub umiarkowana','Afazja ciężka','Mutyzm, afazja globalna, śpiączka']),
+q('10. Dyzartria',['Brak','Łagodna lub umiarkowana','Ciężka, mowa niezrozumiała',[0,'Nie do zbadania (intubacja)','NT']]),
+q('11. Zaniedbywanie',['Brak','W jednej modalności','Ciężkie lub w więcej niż jednej modalności'])],
+b:[[0,0,'Bez deficytu w skali'],[4,0,'Udar lekki'],[15,1,'Udar umiarkowany'],[20,2,'Udar umiarkowany do ciężkiego'],[42,2,'Udar ciężki']],
+h:[
+'Jeśli rurka, opatrunek lub bariera językowa utrudniają badanie, i tak wybierz wynik. 3 pkt tylko przy braku ruchów innych niż odruchowe w odpowiedzi na ból.',
+'Afazja: jeśli chory nie rozumie pytań, zaznacz 2. Intubacja, uraz ust, ciężka dyzartria lub bariera językowa: zaznacz 1. Liczy się pierwsza odpowiedź, bez podpowiadania.',
+'Afazja: jeśli nie reaguje na polecenie, pokaż je gestem i oceń, co wykona. Wyraźną próbę nieudaną z powodu niedowładu zalicz. Liczy się pierwsza próba.',
+'Afazja: da się zbadać, przyciągnij wzrok i przechodź z boku na bok. Zwrot dający się przełamać lub izolowane porażenie III, IV albo VI: 1.',
+'Afazja: spojrzenie w stronę poruszanych palców to wynik prawidłowy. Ślepota z dowolnej przyczyny: 3. Wygaszanie przy obustronnej stymulacji: 1.',
+'Afazja: pokaż gestem szczerzenie zębów i zaciskanie oczu. Przy słabym kontakcie oceń symetrię grymasu na ból.',
+'Afazja: zachęcaj głosem i gestem, nie bólem. Zacznij od ręki bez niedowładu.',
+'Afazja: zachęcaj głosem i gestem, nie bólem.',
+'Afazja: zachęcaj głosem i gestem, nie bólem. Zacznij od nogi bez niedowładu.',
+'Afazja: zachęcaj głosem i gestem, nie bólem.',
+'Afazja: jeśli chory nie rozumie zadania, zaznacz 0. Tak samo przy porażeniu kończyny. Punktuj tylko ataksję większą, niż wynika z niedowładu.',
+'Afazja: oceń grymas lub cofanie na ukłucie, zwykle wychodzi 0 lub 1. Śpiączka (1a = 3): 2. Obustronny ubytek w udarze pnia: 2.',
+'3 pkt, jeśli chory nie mówi i nie wykonuje żadnych prostych poleceń, oraz w śpiączce (1a = 3). Intubowany: poproś o pisanie.',
+'Afazja: oceń wyraźność artykulacji w mowie spontanicznej. NT tylko przy intubacji lub innej przeszkodzie fizycznej.',
+'Afazja: jeśli chory zwraca uwagę na obie strony, zaznacz 0. Ten punkt zawsze da się ocenić.'],
+note:'Niski wynik nie wyklucza deficytu upośledzającego ani udaru tylnego kręgu.',src:'Brott 1989, NINDS'},
+{id:'mrs',a:'Udar',n:'mRS',f:'Zmodyfikowana skala Rankina',s:'Ogólna niesprawność po udarze.',max:6,i:g([
+[0,'Bez objawów',0,'Samodzielny'],[1,'Objawy bez istotnej niesprawności, wykonuje wszystkie dotychczasowe czynności',0,'Samodzielny'],[2,'Niewielka niesprawność, samodzielny, ale nie robi wszystkiego co wcześniej',0,'Samodzielny'],[3,'Umiarkowana, potrzebuje pomocy, chodzi samodzielnie',1,'Częściowo zależny'],[4,'Dość ciężka, nie chodzi i nie zaspokaja potrzeb bez pomocy',2,'Zależny'],[5,'Ciężka, leżący, stała opieka',2,'W pełni zależny'],[6,'Zgon',2,'Zgon']]),src:'van Swieten 1988'},
+{id:'aspects',a:'Udar',n:'ASPECTS',f:'Alberta Stroke Program Early CT Score',s:'Wczesne zmiany w TK w obszarze MCA. 10 minus zajęte regiony.',max:10,base:10,i:['Jądro ogoniaste (C)','Jądro soczewkowate (L)','Torebka wewnętrzna (IC)','Wyspa (I)','M1: przednia kora MCA','M2: kora MCA bocznie od wyspy','M3: tylna kora MCA','M4: nad M1','M5: nad M2','M6: nad M3'].map(x=>c(x,-1)),
+b:[[4,2,'Rozległe wczesne zmiany (duży rdzeń zawału)'],[7,1,'Umiarkowane wczesne zmiany'],[9,0,'Niewielkie wczesne zmiany'],[10,0,'Bez wczesnych zmian']],note:'Zaznacz regiony z hipodensją lub zatarciem. Klasyczny próg gorszego rokowania to <8. Dotyczy tylko obszaru MCA. Niski wynik sam nie wyklucza trombektomii.',src:'Barber 2000'},
+{id:'mtici',a:'Udar',n:'mTICI',f:'Modified Thrombolysis in Cerebral Infarction',s:'Reperfuzja po trombektomii.',i:g([
+['0','Brak perfuzji',2,'Reperfuzja nieskuteczna'],['1','Przejście przez skrzep, minimalna perfuzja dystalna',2,'Reperfuzja nieskuteczna'],['2a','Reperfuzja mniej niż połowy obszaru',2,'Reperfuzja nieskuteczna'],['2b','Reperfuzja co najmniej połowy obszaru',0,'Reperfuzja skuteczna'],['2c','Prawie pełna, wolny przepływ lub drobne zatory dystalne',0,'Reperfuzja skuteczna, prawie całkowita'],['3','Pełna reperfuzja',0,'Reperfuzja całkowita']]),src:'Zaidat 2013, Goyal 2014'},
+{id:'abcd2',a:'Udar',n:'ABCD2',f:'Age, Blood pressure, Clinical, Duration, Diabetes',s:'Wczesne ryzyko udaru po TIA.',max:7,i:[
+q('Objawy kliniczne',['Inne','Zaburzenia mowy bez niedowładu','Jednostronny niedowład']),q('Czas trwania objawów',['Poniżej 10 min','10–59 min','60 min lub dłużej']),c('Wiek ≥60 lat'),c('RR ≥140/90 mmHg przy pierwszej ocenie'),c('Cukrzyca')],
+b:[[3,0,'Ryzyko niskie, ok. 1% w 2 dni'],[5,1,'Ryzyko umiarkowane, ok. 4% w 2 dni'],[7,2,'Ryzyko wysokie, ok. 8% w 2 dni']],note:'Nie powinna samodzielnie decydować o hospitalizacji: pomija obrazowanie, AF i zwężenie tętnicy szyjnej.',src:'Johnston 2007'},
+{id:'cha',a:'Udar',n:'CHA₂DS₂-VA',f:'oraz CHA₂DS₂-VASc (liczone razem)',s:'Ryzyko zatorowe w migotaniu przedsionków.',max:8,i:[
+q('Wiek',['Poniżej 65 lat','65–74 lata','75 lat lub więcej']),c('Niewydolność serca'),c('Nadciśnienie'),c('Cukrzyca'),c('Przebyty udar, TIA lub zatorowość',2),c('Choroba naczyniowa (zawał, PAD, blaszka w aorcie)'),{c:'Płeć żeńska (tylko VASc)',p:0,sex:1}],
+b:[[0,0,'Antykoagulacja zwykle niewskazana'],[1,1,'Rozważ antykoagulację'],[8,2,'Antykoagulacja zalecana']],x:(t,a)=>'VASc: '+(t+(a[6]?1:0)),note:'Progi dla CHA₂DS₂-VA według ESC 2024. Nie dotyczą AF z kardiomiopatią przerostową ani amyloidozą serca, gdzie antykoagulacja jest zalecana niezależnie od wyniku.',src:'Lip 2010, ESC 2024'},
+{id:'hasbled',a:'Udar',n:'HAS-BLED',f:'Ryzyko krwawienia',s:'Ryzyko dużego krwawienia przy antykoagulacji.',max:9,i:[c('Niekontrolowane nadciśnienie (skurczowe >160)'),c('Niewydolność nerek (dializa, przeszczep, kreatynina ≥200 µmol/l)'),c('Choroba wątroby (marskość albo bilirubina >2× z AST/ALT/ALP >3× normy)'),c('Przebyty udar'),c('Krwawienie w wywiadzie lub skłonność'),c('Chwiejne INR (TTR <60%)'),c('Wiek >65 lat'),c('Leki przeciwpłytkowe lub NLPZ'),c('Alkohol (≥8 porcji tygodniowo)')],
+b:[[0,0,'Ryzyko niskie'],[2,1,'Ryzyko umiarkowane'],[9,2,'Ryzyko wysokie']],note:'Wysoki wynik wskazuje czynniki do skorygowania, sam nie jest powodem odstawienia antykoagulacji.',src:'Pisters 2010'},
+{id:'rope',a:'Udar',n:'RoPE',f:'Risk of Paradoxical Embolism',s:'Czy PFO było przyczyną udaru kryptogennego.',max:10,i:[q('Wiek',[[5,'18–29 lat'],[4,'30–39 lat'],[3,'40–49 lat'],[2,'50–59 lat'],[1,'60–69 lat'],[0,'70 lat lub więcej']]),c('Bez nadciśnienia'),c('Bez cukrzycy'),c('Bez udaru i TIA w wywiadzie'),c('Niepalący'),c('Zawał korowy w obrazowaniu')],
+b:[[3,0,'Związek z PFO mało prawdopodobny (0%)'],[4,1,'Udział PFO ok. 38%'],[5,1,'Udział PFO ok. 34%'],[6,1,'Udział PFO ok. 62%'],[7,2,'Udział PFO ok. 72%'],[8,2,'Udział PFO ok. 84%'],[10,2,'Udział PFO ok. 90%']],note:'Uwaga: zaznacza się brak czynników ryzyka.',src:'Kent 2013'},
+
+{id:'ich',a:'Krwotoki',n:'ICH Score',f:'Intracerebral Hemorrhage Score',s:'Śmiertelność 30-dniowa w krwotoku śródmózgowym.',max:6,i:[q('GCS przy przyjęciu',['13–15','5–12','3–4']),c('Objętość krwiaka ≥30 ml'),c('Krew w komorach'),c('Lokalizacja podnamiotowa'),c('Wiek ≥80 lat')],
+b:[[0,0,'Śmiertelność 30-dniowa ok. 0%'],[1,1,'Śmiertelność 30-dniowa ok. 13%'],[2,1,'Śmiertelność 30-dniowa ok. 26%'],[3,2,'Śmiertelność 30-dniowa ok. 72%'],[4,2,'Śmiertelność 30-dniowa ok. 97%'],[6,2,'Śmiertelność 30-dniowa ok. 100%']],note:'To wartości przewidywane. W walidacji śmiertelność przy 1 i 2 pkt była wyższa (22% i 43%). Nie używaj jako jedynej podstawy do ograniczenia leczenia.',src:'Hemphill 2001'},
+{id:'hh',a:'Krwotoki',n:'Hunt-Hess',f:'Skala Hunta i Hessa',s:'Stan kliniczny w krwotoku podpajęczynówkowym.',i:g([['I','Bez objawów lub łagodny ból głowy, niewielka sztywność karku',0,'Dobry stan kliniczny'],['II','Umiarkowany lub silny ból głowy, sztywność karku, bez deficytu poza nerwami czaszkowymi',0,'Dobry stan kliniczny'],['III','Senność, splątanie, łagodny deficyt ogniskowy',1,'Stan pośredni'],['IV','Stupor, umiarkowany lub ciężki niedowład połowiczy',2,'Ciężki stan, złe rokowanie'],['V','Głęboka śpiączka, odmóżdżenie',2,'Bardzo ciężki stan, złe rokowanie']]),src:'Hunt i Hess 1968'},
+{id:'wfns',a:'Krwotoki',n:'WFNS',f:'World Federation of Neurosurgical Societies',s:'Stan w SAH na podstawie GCS i niedowładu.',i:g([['I','GCS 15, bez niedowładu',0,'Dobry stan kliniczny'],['II','GCS 13–14, bez niedowładu',0,'Dobry stan kliniczny'],['III','GCS 13–14, z niedowładem lub afazją',1,'Stan pośredni'],['IV','GCS 7–12',2,'Ciężki stan, złe rokowanie'],['V','GCS 3–6',2,'Bardzo ciężki stan, złe rokowanie']]),src:'Drake 1988'},
+{id:'fisher',a:'Krwotoki',n:'mFisher',f:'Zmodyfikowana skala Fishera',s:'Ryzyko objawowego skurczu naczyń po SAH (TK).',max:4,i:g([[0,'Bez krwi podpajęczynówkowej i dokomorowej',0,'Ryzyko najniższe'],[1,'Cienka warstwa, bez krwi w komorach',1,'Objawowy skurcz ok. 24%'],[2,'Cienka warstwa, krew w komorach',1,'Objawowy skurcz ok. 33%'],[3,'Gruba warstwa, bez krwi w komorach',1,'Objawowy skurcz ok. 33%'],[4,'Gruba warstwa, krew w komorach',2,'Objawowy skurcz ok. 40%']]),src:'Frontera 2006'},
+{id:'phases',a:'Krwotoki',n:'PHASES',f:'Niepęknięty tętniak',s:'5-letnie ryzyko pęknięcia tętniaka.',max:22,i:[q('Populacja',[[0,'Europa (poza Finlandią), Ameryka Północna'],[3,'Japonia'],[5,'Finlandia']]),q('Wielkość tętniaka',[[0,'Poniżej 7 mm'],[3,'7–9,9 mm'],[6,'10–19,9 mm'],[10,'20 mm lub więcej']]),q('Lokalizacja',[[0,'ICA'],[2,'MCA'],[4,'ACA, PCom lub tylny krąg']]),c('Nadciśnienie'),c('Wiek ≥70 lat'),c('SAH z innego tętniaka w wywiadzie')],
+b:[[2,0,'Ryzyko 5-letnie ok. 0,4%'],[3,0,'Ryzyko 5-letnie ok. 0,7%'],[4,0,'Ryzyko 5-letnie ok. 0,9%'],[5,0,'Ryzyko 5-letnie ok. 1,3%'],[6,1,'Ryzyko 5-letnie ok. 1,7%'],[7,1,'Ryzyko 5-letnie ok. 2,4%'],[8,1,'Ryzyko 5-letnie ok. 3,2%'],[9,1,'Ryzyko 5-letnie ok. 4,3%'],[10,2,'Ryzyko 5-letnie ok. 5,3%'],[11,2,'Ryzyko 5-letnie ok. 7,2%'],[22,2,'Ryzyko 5-letnie ok. 17,8%']],src:'Greving 2014'},
+{id:'sm',a:'Krwotoki',n:'Spetzler-Martin',f:'Malformacja tętniczo-żylna',s:'Ryzyko operacyjne AVM.',max:5,i:[q('Wielkość ogniska',[[1,'Poniżej 3 cm'],[2,'3–6 cm'],[3,'Powyżej 6 cm']]),c('Obszar elokwentny'),c('Głęboki drenaż żylny')],b:[[2,0,'Klasa A, niskie ryzyko operacyjne'],[3,1,'Klasa B, pośrednie ryzyko operacyjne'],[5,2,'Klasa C, wysokie ryzyko operacyjne']],note:'Suma punktów to stopień I–V. Klasy A–C według Spetzlera i Ponce.',src:'Spetzler i Martin 1986, Spetzler i Ponce'},
+
+{id:'gcs',a:'Przytomność',n:'GCS',f:'Glasgow Coma Scale',s:'Podstawowa ocena przytomności.',max:15,comp:['E','V','M'],i:[
+q('Otwieranie oczu (E)',[[4,'Spontaniczne'],[3,'Na głos'],[2,'Na ból'],[1,'Brak'],[0,'Nie do zbadania (obrzęk)','NT']]),
+q('Odpowiedź słowna (V)',[[5,'Zorientowany'],[4,'Splątany'],[3,'Pojedyncze słowa'],[2,'Dźwięki'],[1,'Brak'],[0,'Nie do zbadania (intubacja)','NT']]),
+q('Odpowiedź ruchowa (M)',[[6,'Spełnia polecenia'],[5,'Lokalizuje ból'],[4,'Prawidłowe zgięcie, ucieczka od bólu'],[3,'Zgięcie patologiczne'],[2,'Wyprost'],[1,'Brak'],[0,'Nie do zbadania (zwiotczenie)','NT']])],
+b:[[8,2,'Ciężkie zaburzenia przytomności'],[12,1,'Umiarkowane zaburzenia przytomności'],[14,0,'Łagodne zaburzenia przytomności'],[15,0,'Wynik prawidłowy']],nt:1,note:'Gdy składowej nie da się zbadać, podaje się same składowe, bez sumy.',src:'Teasdale i Jennett 1974'},
+{id:'four',a:'Przytomność',n:'FOUR',f:'Full Outline of UnResponsiveness',s:'Śpiączka, także u zaintubowanych. Ocenia pień i oddech.',max:16,comp:['E','M','B','R'],i:[
+q('Oczy (E)',[[4,'Otwarte, wodzi lub mruga na polecenie'],[3,'Otwarte, nie wodzi'],[2,'Otwiera na głośny głos'],[1,'Otwiera na ból'],[0,'Zamknięte mimo bólu']]),
+q('Ruch (M)',[[4,'Pokazuje kciuk, pięść lub znak V'],[3,'Lokalizuje ból'],[2,'Zgięcie na ból'],[1,'Wyprost na ból'],[0,'Brak reakcji lub uogólnione mioklonie']]),
+q('Pień (B)',[[4,'Odruchy źreniczne i rogówkowe obecne'],[3,'Jedna źrenica szeroka i sztywna'],[2,'Brak źrenicznych albo rogówkowych'],[1,'Brak źrenicznych i rogówkowych'],[0,'Brak źrenicznych, rogówkowych i kaszlowego']]),
+q('Oddech (R)',[[4,'Bez intubacji, regularny'],[3,'Bez intubacji, Cheyne’a-Stokesa'],[2,'Bez intubacji, nieregularny'],[1,'Oddycha powyżej częstości respiratora'],[0,'Oddycha z częstością respiratora lub bezdech']])],
+b:[[4,2,'Bardzo głębokie zaburzenia, wysokie ryzyko zgonu'],[16,null,'Im niżej, tym głębsze zaburzenia']],note:'Wynik 0 nie oznacza rozpoznania śmierci mózgu.',src:'Wijdicks 2005'},
+{id:'4at',a:'Przytomność',n:'4AT',f:'Szybki test majaczenia',s:'Przesiew w kierunku majaczenia, ok. 2 minuty.',max:12,i:[
+q('Czujność',[[0,'Prawidłowa lub krótka senność po obudzeniu'],[4,'Wyraźnie nieprawidłowa (senność, pobudzenie)']]),q('AMT4: wiek, data urodzenia, miejsce, rok',['Bez błędów','1 błąd','2 lub więcej błędów, nie do zbadania']),q('Miesiące wstecz od grudnia',['7 lub więcej poprawnie','Mniej niż 7 lub odmawia','Nie do zbadania']),q('Ostry początek lub zmienny przebieg',[[0,'Nie'],[4,'Tak']])],
+b:[[0,0,'Majaczenie mało prawdopodobne'],[3,1,'Możliwe zaburzenia poznawcze'],[12,2,'Możliwe majaczenie']],src:'the4AT.com, Bellelli 2014'},
+
+{id:'mmse',a:'Otępienia',n:'MMSE',f:'Mini-Mental State Examination',s:'Przesiew otępienia. Wpisz punkty z arkusza.',max:30,i:[n('Orientacja w czasie',5),n('Orientacja w miejscu',5),n('Zapamiętywanie',3),n('Uwaga i liczenie',5),n('Przypominanie',3),n('Nazywanie',2),n('Powtarzanie',1),n('Polecenie trzyetapowe',3),n('Czytanie i wykonanie',1),n('Pisanie',1),n('Rysunek',1)],
+b:[[10,2,'Ciężkie zaburzenia poznawcze'],[20,2,'Umiarkowane zaburzenia poznawcze'],[26,1,'Łagodne zaburzenia poznawcze'],[30,0,'Wynik prawidłowy']],note:'Progi według Folsteina 2001. Klasyczny próg przesiewowy to <24, inne opracowania podają inne granice. Surowy wynik, bez korekty na wiek i wykształcenie. Arkusz jest licencjonowany, dlatego są tu tylko sumy.',src:'Folstein 1975, 2001'},
+{id:'moca',a:'Otępienia',n:'MoCA',f:'Montreal Cognitive Assessment',s:'Czulsza niż MMSE w łagodnych zaburzeniach.',max:30,i:[n('Wzrokowo-przestrzenne i wykonawcze',5),n('Nazywanie',3),n('Uwaga',6),n('Język',3),n('Abstrakcja',2),n('Odroczone przypominanie',5),n('Orientacja',6),c('Wykształcenie ≤12 lat (+1)')],
+b:[[25,1,'Poniżej normy, możliwe zaburzenia poznawcze'],[30,0,'Wynik prawidłowy']],note:'Progi ciężkości różnią się między publikacjami, dlatego ich tu nie ma. Próg 26 daje sporo wyników fałszywie dodatnich, zwłaszcza u osób starszych. Arkusz wymaga certyfikacji, dlatego są tu tylko sumy.',src:'Nasreddine 2005'},
+{id:'cdr',a:'Otępienia',n:'CDR',f:'Clinical Dementia Rating: suma pól i wynik globalny',s:'Stopień zaawansowania otępienia.',max:18,i:['Pamięć','Orientacja','Ocena i rozwiązywanie problemów','Funkcjonowanie społeczne','Dom i zainteresowania'].map(l=>q(l,cd.map((p,i)=>[p,sev[i]]))).concat(q('Samoobsługa',[[0,'Pełna'],[1,'Wymaga przypominania'],[2,'Wymaga pomocy'],[3,'Wymaga stałej pomocy']])),
+b:[[0,0,'Bez otępienia (z sumy pól)'],[4,1,'Wątpliwe lub bardzo łagodne (z sumy pól)'],[9,1,'Otępienie łagodne (z sumy pól)'],[15.5,2,'Otępienie umiarkowane (z sumy pól)'],[18,2,'Otępienie ciężkie (z sumy pól)']],x:(t,a)=>'CDR globalny: '+pl(cdrG(a)),note:'Duża liczba to suma pól (CDR-SB). Pod nią jest CDR globalny według reguł Morrisa. Nietypowe układy pól wymagają oceny klinicznej.',src:'Morris 1993, O’Bryant 2008'},
+{id:'hach',a:'Otępienia',n:'Hachinski',f:'Skala niedokrwienna Hachinskiego',s:'Otępienie naczyniowe czy zwyrodnieniowe.',max:18,i:[c('Nagły początek',2),c('Skokowe pogarszanie'),c('Zmienny przebieg',2),c('Nocne splątanie'),c('Zachowana osobowość'),c('Depresja'),c('Skargi somatyczne'),c('Nietrzymanie afektu'),c('Nadciśnienie w wywiadzie'),c('Udar w wywiadzie',2),c('Inne objawy miażdżycy'),c('Ogniskowe objawy podmiotowe',2),c('Ogniskowe objawy przedmiotowe',2)],
+b:[[4,null,'Przemawia za procesem zwyrodnieniowym'],[6,null,'Wynik pośredni, możliwe otępienie mieszane'],[18,null,'Przemawia za otępieniem naczyniowym']],src:'Hachinski 1975'},
+
+{id:'hy',a:'Ruchowe',n:'Hoehn-Yahr',f:'Stadium choroby Parkinsona',s:'Szybkie określenie stadium.',max:5,i:g([[1,'Objawy jednostronne',0,'Stadium wczesne'],[2,'Objawy obustronne, bez zaburzeń równowagi',0,'Stadium wczesne'],[3,'Niestabilność postawy, samodzielny',1,'Stadium umiarkowane'],[4,'Ciężka niesprawność, stoi i chodzi bez pomocy',2,'Stadium zaawansowane'],[5,'Wózek lub łóżko bez pomocy',2,'Stadium zaawansowane']]),src:'Hoehn i Yahr 1967'},
+{id:'updrs',a:'Ruchowe',n:'MDS-UPDRS',f:'Suma części I–IV',s:'Pełna ocena parkinsonizmu. Wpisz sumy części.',max:260,i:[n('Część I: pozaruchowe',52),n('Część II: ruchowe, życie codzienne',52),n('Część III: badanie ruchowe',132),n('Część IV: powikłania ruchowe',24)],
+r:(t,a)=>{const k=[[10,21],[12,29],[32,58],[4,12]].map((z,i)=>a[i]<=z[0]?0:a[i]<=z[1]?1:2);return[Math.max(...k),k.map((x,i)=>['I','II','III','IV'][i]+': '+['łagodne','umiarkowane','ciężkie'][x]).join(', ')]},note:'Nasilenie ocenia się osobno dla każdej części. Przy części III odnotuj stan ON lub OFF. Formularz jest licencjonowany, dlatego są tu tylko sumy.',src:'Goetz 2008, Martinez-Martin 2015'},
+{id:'tfc',a:'Ruchowe',n:'UHDRS-TFC',f:'Total Functional Capacity',s:'Sprawność i stadium w chorobie Huntingtona.',max:13,i:[
+q('Praca',[[3,'Prawidłowa'],[2,'Ograniczona zdolność'],[1,'Tylko proste zadania'],[0,'Niezdolny']]),q('Finanse',[[3,'Samodzielnie'],[2,'Niewielka pomoc'],[1,'Duża pomoc'],[0,'Niezdolny']]),q('Prace domowe',[[2,'Prawidłowo'],[1,'Ograniczone'],[0,'Niezdolny']]),q('Codzienne czynności',[[3,'Prawidłowo'],[2,'Minimalne ograniczenie'],[1,'Tylko proste zadania'],[0,'Pełna opieka']]),q('Miejsce opieki',[[2,'Dom'],[1,'Dom z przewlekłą opieką'],[0,'Całodobowa opieka pielęgniarska']])],
+b:[[0,2,'Stadium V'],[2,2,'Stadium IV'],[6,1,'Stadium III'],[10,1,'Stadium II'],[13,0,'Stadium I']],note:'Tylko część funkcjonalna UHDRS. Wyższy wynik oznacza lepszą sprawność.',src:'Shoulson i Fahn 1979'},
+{id:'twstrs',a:'Ruchowe',n:'TWSTRS',f:'Toronto Western Spasmodic Torticollis Rating Scale',s:'Nasilenie dystonii szyjnej. Wpisz sumy części.',max:85,i:[n('Nasilenie',35),n('Niesprawność',30),n('Ból',20)],b:[[85,null,'Brak ustalonych progów. Porównuj przed leczeniem i po nim.']],src:'Consky i Lang 1994'},
+
+{id:'edss',a:'SM i neuromięśniowe',n:'EDSS',f:'Expanded Disability Status Scale',s:'Niesprawność w stwardnieniu rozsianym.',max:10,i:g([
+['0','Badanie prawidłowe',0],['1.0','Bez niesprawności, minimalne objawy w 1 układzie',0],['1.5','Bez niesprawności, minimalne objawy w >1 układzie',0],['2.0','Minimalna niesprawność w 1 układzie',0],['2.5','Minimalna niesprawność w 2 układach',0],['3.0','Umiarkowana w 1 lub łagodna w 3–4 układach, w pełni chodzi',0],['3.5','W pełni chodzi, umiarkowana w 1 układzie i zmiany w innych',0],['4.0','Chodzi bez pomocy i odpoczynku ok. 500 m',1],['4.5','Chodzi bez pomocy i odpoczynku ok. 300 m',1],['5.0','Chodzi bez pomocy i odpoczynku ok. 200 m',1],['5.5','Chodzi bez pomocy i odpoczynku ok. 100 m',1],['6.0','Okresowa lub stała jednostronna pomoc (laska, kula) na ok. 100 m',2],['6.5','Stała obustronna pomoc na ok. 20 m',2],['7.0','Nie przejdzie 5 m z pomocą, wózek, sam się przesiada',2],['7.5','Tylko kilka kroków, wózek, może wymagać pomocy przy przesiadaniu',2],['8.0','Łóżko, fotel lub wózek, sprawne ręce',2],['8.5','Przez większość dnia w łóżku, ręce częściowo sprawne',2],['9.0','Leżący, komunikuje się i je',2],['9.5','Leżący, nie komunikuje się skutecznie lub nie je',2],['10','Zgon z powodu SM',2]].map(o=>[...o,['Pełna zdolność chodzenia','Ograniczony dystans, chodzi bez pomocy','Chód wymaga pomocy lub jest niemożliwy'][o[2]]])),note:'Stopnie do 3.5 zależą od punktacji układów funkcjonalnych z badania neurologicznego. Tu wybierasz gotowy stopień, a do liczenia służy „EDSS z FS”.',src:'Kurtzke 1983'},
+{id:'edssfs',a:'SM i neuromięśniowe',n:'EDSS z FS',f:'EDSS liczony z układów funkcjonalnych i chodu',s:'Wylicza stopień EDSS z ocen FS i dystansu chodzenia.',i:[n('Piramidowy',6),n('Móżdżkowy',5),n('Pień mózgu',5),n('Czuciowy',6),n('Pęcherz i jelita',6),n('Wzrokowy',6),n('Mózgowy',5),{l:'Chodzenie',o:[[0,'Bez pomocy 500 m lub więcej'],[4.5,'Bez pomocy 300–499 m'],[5,'Bez pomocy 200–299 m'],[5.5,'Bez pomocy 100–199 m'],[6,'Bez pomocy poniżej 100 m'],[6,'Jednostronna pomoc, 50 m lub więcej'],[6,'Obustronna pomoc, 120 m lub więcej'],[6.5,'Jednostronna pomoc, poniżej 50 m'],[6.5,'Obustronna pomoc, 5–119 m'],[7,'Nie przejdzie 5 m z pomocą, sam się przesiada na wózek'],[7.5,'Kilka kroków, wózek, pomoc przy przesiadaniu'],[8,'Głównie łóżko lub wózek, sprawne ręce'],[8.5,'Większość dnia w łóżku, ręce częściowo sprawne'],[9,'Leżący, komunikuje się i je'],[9.5,'Leżący, nie komunikuje się lub nie je']]}],
+calc:v=>({t:edssF(v).toFixed(1),m:10}),noPts:[7],r:t=>t<4?[0,'Pełna zdolność chodzenia']:t<6?[1,'Ograniczenie istotne, chodzi bez pomocy']:[2,'Chód wymaga pomocy lub jest niemożliwy'],note:'Wpisz oceny FS z badania. Układ wzrokowy oraz pęcherz i jelita aplikacja sama przelicza według Neurostatus. Ocena 1 w układzie mózgowym nie podnosi EDSS. Do 4.0 decydują układy, potem głównie chód.',src:'Kurtzke 1983, reguły z protokołów badań klinicznych SM'},
+{id:'mgfa',a:'SM i neuromięśniowe',n:'MGFA',f:'Klasyfikacja kliniczna miastenii',s:'Postać i ciężkość miastenii.',i:g([['I','Postać oczna',0,'Miastenia oczna'],['IIa','Łagodna uogólniona, głównie kończyny i tułów',0,'Łagodna uogólniona'],['IIb','Łagodna uogólniona, głównie opuszkowa lub oddechowa',1,'Łagodna, opuszkowa'],['IIIa','Umiarkowana, głównie kończyny i tułów',1,'Umiarkowana uogólniona'],['IIIb','Umiarkowana, głównie opuszkowa lub oddechowa',2,'Umiarkowana, opuszkowa'],['IVa','Ciężka, głównie kończyny i tułów',2,'Ciężka uogólniona'],['IVb','Ciężka, głównie opuszkowa lub oddechowa (także sonda bez intubacji)',2,'Ciężka, opuszkowa'],['V','Intubacja, z wentylacją lub bez (poza rutynową pooperacyjną)',2,'Przełom miasteniczny']]),src:'Jaretzki 2000'},
+{id:'mgadl',a:'SM i neuromięśniowe',n:'MG-ADL',f:'MG Activities of Daily Living',s:'Objawy miastenii w codziennym życiu, z wywiadu.',max:24,i:[q('Mowa',['Prawidłowa','Okresowo niewyraźna lub nosowa','Stale niewyraźna lub nosowa, zrozumiała','Trudna do zrozumienia']),q('Żucie',['Prawidłowe','Męczliwość przy stałych pokarmach','Męczliwość przy miękkich pokarmach','Sonda żołądkowa']),q('Połykanie',['Prawidłowe','Rzadkie krztuszenie','Częste krztuszenie, zmiana diety','Sonda żołądkowa']),q('Oddychanie',['Prawidłowe','Duszność wysiłkowa','Duszność spoczynkowa','Respirator']),q('Mycie zębów, czesanie',['Bez trudności','Dodatkowy wysiłek, bez przerw','Wymaga przerw','Nie wykona jednej z czynności']),q('Wstawanie z krzesła',['Bez trudności','Czasem używa rąk','Zawsze używa rąk','Wymaga pomocy']),q('Dwojenie',freq),q('Opadanie powiek',freq)],
+b:[[24,null,'Im wyżej, tym cięższe objawy']],src:'Wolfe 1999, Muppidi 2011'},
+{id:'qmg',a:'SM i neuromięśniowe',n:'QMG',f:'Quantitative Myasthenia Gravis',s:'Obiektywny pomiar siły i męczliwości w miastenii.',max:39,i:[
+q('Dwojenie przy patrzeniu w bok',['Od 61 s','11–60 s','1–10 s','Od razu']),q('Opadanie powiek przy patrzeniu w górę',['Od 61 s','11–60 s','1–10 s','Od razu']),q('Zaciskanie powiek',['Prawidłowe','Pełne, słabe, z pewnym oporem','Pełne, bez oporu','Niepełne']),q('Połykanie ok. 120 ml wody',['Prawidłowe','Lekki kaszel, chrząkanie','Silny kaszel, krztuszenie, cofanie przez nos','Nie połyka']),q('Dyzartria przy liczeniu do 50',['Brak','Od 30–49','Od 10–29','Do 9']),
+q('Prawa ręka wyciągnięta (90°, siedząc)',['240 s','90–239 s','10–89 s','0–9 s']),q('Lewa ręka wyciągnięta (90°, siedząc)',['240 s','90–239 s','10–89 s','0–9 s']),q('FVC (% normy)',['≥80%','65–79%','50–64%','<50%']),q('Uścisk prawej dłoni',gr(45,30)),q('Uścisk lewej dłoni',gr(35,25)),q('Uniesiona głowa (45°, leżąc)',['120 s','30–119 s','1–29 s','0 s']),q('Prawa noga uniesiona (45°, leżąc)',['100 s','31–99 s','1–30 s','0 s']),q('Lewa noga uniesiona (45°, leżąc)',['100 s','31–99 s','1–30 s','0 s'])],
+b:[[39,null,'Im wyżej, tym cięższa miastenia. Istotna zmiana to co najmniej 3 pkt.']],note:'Zwykle po 12 h bez inhibitora cholinesterazy, jeśli to bezpieczne.',src:'Barohn 1998'},
+{id:'hughes',a:'SM i neuromięśniowe',n:'GBS-DS',f:'Skala Hughesa',s:'Niesprawność w zespole Guillaina-Barrégo.',max:6,i:g([[0,'Zdrowy',0,'Bez niesprawności'],[1,'Niewielkie objawy, może biegać',0,'Niewielka niesprawność'],[2,'Przejdzie 10 m bez pomocy, nie biega',0,'Chodzi samodzielnie'],[3,'Przejdzie 10 m z pomocą',2,'Nie chodzi samodzielnie'],[4,'Łóżko lub wózek',2,'Nie chodzi'],[5,'Wspomaganie oddechu przez część doby',2,'Wymaga wentylacji'],[6,'Zgon',2,'Zgon']]),src:'Hughes 1978'},
+{id:'mrcss',a:'SM i neuromięśniowe',n:'MRC-SS',f:'MRC sum score',s:'Suma siły 6 grup mięśni obustronnie. Potrzebna do EGRIS i mEGOS.',max:60,i:['Odwodzenie ramienia','Zgięcie łokcia','Prostowanie nadgarstka','Zgięcie biodra','Prostowanie kolana','Zgięcie grzbietowe stopy'].flatMap(x=>[n(x+', prawa',5),n(x+', lewa',5)]),b:[[35,2,'Ciężkie osłabienie'],[47,1,'Istotne osłabienie (<48)'],[59,0,'Niewielkie osłabienie'],[60,0,'Siła prawidłowa']],note:'0 brak skurczu, 1 ślad skurczu, 2 ruch bez ciężkości, 3 przeciw ciężkości, 4 przeciw oporowi, 5 norma.',src:'Kleyweg 1991'},
+{id:'egris',a:'SM i neuromięśniowe',n:'EGRIS',f:'Erasmus GBS Respiratory Insufficiency Score',s:'Ryzyko respiratora w pierwszym tygodniu GBS.',max:7,i:[q('Od początku osłabienia do przyjęcia',['Ponad 7 dni','4–7 dni','3 dni lub mniej']),q('Osłabienie twarzy lub opuszkowe',['Nie','Tak']),q('MRC sum score',['51–60','41–50','31–40','21–30','20 lub mniej'])],
+b:[[2,0,'Ryzyko niskie'],[4,1,'Ryzyko pośrednie, rozważ salę intensywnego nadzoru'],[7,2,'Ryzyko wysokie, konsultacja intensywisty']],note:'W walidacji międzynarodowej skala zawyżała ryzyko. Kontroluj też FVC, połykanie i autonomię.',src:'Walgaard 2010, Doets 2022'},
+{id:'megos',a:'SM i neuromięśniowe',n:'mEGOS',f:'Modified Erasmus GBS Outcome Score',s:'Ryzyko, że chory z GBS nie będzie samodzielnie chodził.',i:[{l:'Moment oceny',o:[[2,'Przyjęcie (zakres 0–9)'],[3,'7. dzień (zakres 0–12)']],mult:1},q('Wiek',['40 lat lub mniej','41–60 lat','Powyżej 60 lat']),q('Biegunka w ciągu 4 tygodni przed objawami',['Nie','Tak']),q('MRC sum score',['51–60','41–50','31–40','0–30'])],
+calc:a=>({t:a[1]+a[2]+a[3]*a[0],m:a[0]==2?9:12}),noPts:[0,3],b:[[12,null,'Im wyżej, tym większe ryzyko, że chory nie będzie chodził po 4 tygodniach, 3 i 6 miesiącach']],note:'Punkty za MRC zależą od momentu oceny: przy przyjęciu 0, 2, 4, 6, w 7. dniu 0, 3, 6, 9.',src:'Walgaard 2011'},
+{id:'incat',a:'SM i neuromięśniowe',n:'INCAT',f:'Inflammatory Neuropathy Cause and Treatment',s:'Niesprawność rąk i nóg w CIDP.',max:10,i:[q('Kończyny górne',['Bez problemów','Objawy, nie utrudniają zapinania, mycia włosów, sztućców ani monet','Objawy utrudniają, ale nie uniemożliwiają tych czynności','Uniemożliwiają 1–2 czynności','Uniemożliwiają 3 lub wszystkie, zachowany celowy ruch','Brak celowych ruchów obu rąk']),q('Kończyny dolne',['Chód prawidłowy','Chód zaburzony, samodzielny na zewnątrz','Zwykle jednostronna pomoc na zewnątrz','Zwykle obustronna pomoc na zewnątrz','Wózek na zewnątrz, wstaje i robi kilka kroków z pomocą','Tylko wózek, nie wstaje i nie chodzi z pomocą'])],b:[[10,null,'Im wyżej, tym większa niesprawność. Istotna zmiana to co najmniej 1 pkt (bez zmiany 0↔1 dla rąk).']],src:'Hughes 2001'},
+{id:'als',a:'SM i neuromięśniowe',n:'ALSFRS-R',f:'ALS Functional Rating Scale, revised',s:'Sprawność i tempo postępu SLA.',max:48,i:[
+['Mowa','Prawidłowa','Wyczuwalne zaburzenia','Zrozumiała po powtórzeniu','Mowa z komunikacją niewerbalną','Utrata użytecznej mowy'],['Ślinienie','Prawidłowe','Niewielki nadmiar','Umiarkowany nadmiar','Znaczny nadmiar','Stałe, wymaga chusteczki'],['Połykanie','Prawidłowe','Sporadyczne krztuszenie','Zmiana konsystencji diety','Dodatkowe żywienie dojelitowe','Wyłącznie dojelitowe lub pozajelitowe'],['Pisanie','Prawidłowe','Wolne, czytelne','Nie wszystkie słowa czytelne','Żadne słowo nie jest czytelne, trzyma długopis','Nie utrzyma długopisu'],['Krojenie i sztućce (bez gastrostomii)','Prawidłowo','Wolno, bez pomocy','Częściowa pomoc','Ktoś kroi, sam je powoli','Karmiony, pełna zależność'],['Ubieranie i higiena','Prawidłowo','Samodzielnie z wysiłkiem','Okresowa pomoc','Stała pomoc','Pełna zależność'],['Obracanie w łóżku','Prawidłowo','Wolno, bez pomocy','Sam, z dużą trudnością','Zaczyna, nie kończy sam','Pełna zależność'],['Chodzenie','Prawidłowe','Wczesne trudności','Z pomocą','Tylko ruchy bez chodzenia','Brak celowych ruchów nóg'],['Schody','Prawidłowo','Wolno','Niestabilnie lub z męczliwością','Z pomocą','Nie wchodzi'],['Duszność','Brak','Przy chodzeniu','Przy jedzeniu, myciu, ubieraniu','W spoczynku','Znaczna, rozważane wspomaganie'],['Duszność w pozycji leżącej','Brak','Niewielka, do 2 poduszek','Potrzebuje więcej niż 2 poduszek','Śpi tylko na siedząco','Nie zaśnie bez wspomagania oddechu'],['Niewydolność oddechowa','Brak','Okresowo BiPAP','BiPAP przez całą noc','BiPAP dzień i noc','Wentylacja inwazyjna']].map(([l,...o])=>q(l,o.map((x,i)=>[4-i,x]))),
+b:[[48,null,'Im niżej, tym większa niesprawność. Tempo: (48 − wynik) ÷ miesiące od początku objawów.']],note:'Przy gastrostomii w pytaniu o sztućce oceń: 4 norma, 3 niezdarnie, ale samodzielnie, 2 pomoc przy zamknięciach, 1 minimalnie pomaga opiekunowi, 0 nie wykona żadnej czynności.',src:'Cedarbaum 1999'},
+
+{id:'stess',a:'Padaczka',n:'STESS',f:'Status Epilepticus Severity Score',s:'Rokowanie w stanie padaczkowym, przed leczeniem.',max:6,i:[q('Przytomność przed leczeniem',['Przytomny, senny lub splątany','Stupor lub śpiączka']),q('Najcięższy typ napadu',['Ogniskowy, nieświadomości lub miokloniczny w IGE','Uogólniony drgawkowy','Niedrgawkowy stan padaczkowy w śpiączce']),q('Wiek',[[0,'Poniżej 65 lat'],[2,'65 lat lub więcej']]),q('Napady w wywiadzie',['Tak','Nie lub nie wiadomo'])],b:[[2,0,'Rokowanie korzystne'],[6,2,'Zwiększone ryzyko zgonu']],note:'Próg oryginalny to 3 pkt. Część badań proponuje 4 pkt.',src:'Rossetti 2006, 2008'},
+{id:'engel',a:'Padaczka',n:'Engel',f:'Wynik leczenia operacyjnego padaczki',s:'Kontrola napadów po operacji.',i:g([['I','Bez napadów upośledzających',0,'Wynik bardzo dobry'],['II','Rzadkie napady upośledzające',0,'Wynik dobry'],['III','Istotna poprawa',1,'Istotna poprawa'],['IV','Bez istotnej poprawy',2,'Bez istotnej poprawy']]),src:'Engel 1993'},
+
+{id:'idm',a:'Ból',n:'ID-Migraine',f:'Test przesiewowy',s:'Trzy pytania w kierunku migreny, ostatnie 3 miesiące.',max:3,i:[c('Nudności przy bólu głowy'),c('Światło przeszkadza przy bólu głowy'),c('Ból ograniczył aktywność co najmniej 1 dzień')],b:[[1,0,'Migrena mniej prawdopodobna'],[3,1,'Przesiew dodatni, prawdopodobna migrena']],src:'Lipton 2003'},
+{id:'midas',a:'Ból',n:'MIDAS',f:'Migraine Disability Assessment',s:'Dni utracone przez migrenę w ostatnich 3 miesiącach.',i:[n('Dni bez pracy lub szkoły',92),n('Dni z wydajnością w pracy niższą o połowę',92),n('Dni bez prac domowych',92),n('Dni z wydajnością w domu niższą o połowę',92),n('Dni bez życia rodzinnego i towarzyskiego',92)],b:[[5,0,'Stopień I, niesprawność niewielka lub brak'],[10,0,'Stopień II, niesprawność łagodna'],[20,1,'Stopień III, niesprawność umiarkowana'],[460,2,'Stopień IV, niesprawność ciężka']],note:'Tego samego dnia nie licz dwa razy.',src:'Stewart 2001'},
+{id:'hit6',a:'Ból',n:'HIT-6',f:'Headache Impact Test',s:'Wpływ bólu głowy na funkcjonowanie.',max:78,i:['Silny ból','Ograniczenie codziennych czynności','Potrzeba położenia się','Zmęczenie','Rozdrażnienie','Trudności z koncentracją'].map(l=>q(l,[[6,'Nigdy'],[8,'Rzadko'],[10,'Czasami'],[11,'Bardzo często'],[13,'Zawsze']])),b:[[49,0,'Wpływ niewielki lub brak'],[55,0,'Wpływ umiarkowany'],[59,1,'Wpływ istotny'],[78,2,'Wpływ ciężki']],note:'Tematy pytań podano skrótowo. Pełne brzmienie jest w licencjonowanym kwestionariuszu.',src:'Kosinski 2003'},
+{id:'dn4',a:'Ból',n:'DN4',f:'Douleur Neuropathique 4',s:'Czy ból ma charakter neuropatyczny.',max:10,i:[c('Ból piekący'),c('Uczucie bolesnego zimna'),c('Ból jak porażenie prądem'),c('Mrowienie'),c('Uczucie szpilek i igieł'),c('Drętwienie'),c('Swędzenie'),c('Badanie: osłabione czucie dotyku'),c('Badanie: osłabione czucie ukłucia'),c('Badanie: ból wywołany lub nasilony pocieraniem')],b:[[3,0,'Ból neuropatyczny mało prawdopodobny'],[10,1,'Prawdopodobny ból neuropatyczny']],src:'Bouhassira 2005'},
+
+{id:'mrc',a:'Funkcja i sen',n:'MRC',f:'Siła mięśniowa (Lovett)',s:'Siła pojedynczego mięśnia lub grupy.',max:5,i:g(mrc.map((x,i)=>[i,x,i<3?2:i<5?1:0,x])),src:'Medical Research Council 1976'},
+{id:'mas',a:'Funkcja i sen',n:'MAS',f:'Zmodyfikowana skala Ashwortha',s:'Nasilenie spastyczności.',i:g([['0','Bez wzrostu napięcia',0,'Bez spastyczności'],['1','Niewielki wzrost, opór na końcu zakresu ruchu',0,'Niewielka spastyczność'],['1+','Niewielki wzrost, opór przez mniej niż połowę zakresu',0,'Niewielka spastyczność'],['2','Wyraźny wzrost przez większość zakresu, ruch łatwy',1,'Umiarkowana spastyczność'],['3','Znaczny wzrost, ruch bierny trudny',2,'Ciężka spastyczność'],['4','Kończyna sztywna w zgięciu lub wyproście',2,'Usztywnienie']]),src:'Bohannon i Smith 1987'},
+{id:'barthel',a:'Funkcja i sen',n:'Barthel',f:'Indeks Barthel',s:'Samodzielność w codziennych czynnościach.',max:100,i:[
+['Jedzenie','Niezdolny','Pomoc przy krojeniu, smarowaniu lub zmodyfikowana dieta','Samodzielny'],['Przemieszczanie łóżko–krzesło','Niezdolny, nie siedzi','Duża pomoc (1–2 osoby), siedzi','Niewielka pomoc','Samodzielny'],['Higiena osobista','Wymaga pomocy','Samodzielny'],['Toaleta','Zależny','Częściowa pomoc','Samodzielny'],['Kąpiel','Zależny','Samodzielny'],['Poruszanie się po płaskim','Nie porusza się lub <50 m','Samodzielny na wózku >50 m','Chodzi z pomocą osoby >50 m','Samodzielny >50 m, także z laską'],['Schody','Niezdolny','Wymaga pomocy','Samodzielny'],['Ubieranie','Zależny','Częściowa pomoc','Samodzielny'],['Kontrola stolca','Nietrzymanie','Okresowe nietrzymanie','Pełna'],['Kontrola moczu','Nietrzymanie lub cewnik bez samoobsługi','Okresowe nietrzymanie','Pełna']].map(([l,...o])=>q(l,o.map((x,i)=>[i*5,x]))),
+b:[[20,2,'Stan bardzo ciężki'],[85,1,'Stan średnio ciężki'],[100,0,'Stan lekki']],x:t=>t<=40?'≤40: próg opieki długoterminowej NFZ':'',src:'Mahoney i Barthel 1965'},
+{id:'ess',a:'Funkcja i sen',n:'Epworth',f:'Skala senności Epworth',s:'Senność w ciągu dnia.',max:24,i:['Czytanie na siedząco','Oglądanie telewizji','Siedzenie w miejscu publicznym','Godzina jazdy jako pasażer','Odpoczynek po południu','Rozmowa na siedząco','Siedzenie po obiedzie bez alkoholu','Kilka minut postoju w samochodzie'].map(l=>q(l,['Nigdy nie zasypia','Małe prawdopodobieństwo','Umiarkowane','Duże'])),b:[[10,0,'Zakres prawidłowy'],[12,1,'Łagodna nadmierna senność'],[15,1,'Umiarkowana nadmierna senność'],[24,2,'Ciężka nadmierna senność']],note:'Norma do 10 pkt jest zgodna w źródłach, stopnie nasilenia powyżej 10 bywają dzielone inaczej.',src:'Johns 1991'}
+];
+
+// Rozpoznania: [nazwa, ICD-10, słowa dodatkowe, skale w kolejności ważności]
+const D=[
+['Udar niedokrwienny','I63','zawał mózgu trombektomia tromboliza stroke niedowład połowiczy','nihss mrs aspects mtici gcs barthel cha hasbled rope'],
+['TIA','G45','przemijający atak niedokrwienny','abcd2 nihss cha rope'],
+['Krwotok śródmózgowy','I61','ich udar krwotoczny krwiak wylew','ich gcs nihss four mrs barthel'],
+['Krwotok podpajęczynówkowy','I60','sah tętniak pęknięty wylew','hh wfns fisher gcs mrs'],
+['Niepęknięty tętniak','I67.1','mózgu wewnątrzczaszkowy','phases'],
+['Malformacja tętniczo-żylna','Q28.2','avm naczyniak','sm'],
+['Migotanie przedsionków','I48','af fa zatorowy kardiogenny antykoagulacja','cha hasbled'],
+['PFO','Q21.1','przetrwały otwór owalny udar kryptogenny','rope nihss'],
+['Śpiączka, zaburzenia przytomności','R40','coma nieprzytomny stupor uraz głowy','gcs four'],
+['Majaczenie','F05','delirium splątanie','4at'],
+['Choroba Alzheimera','G30','otępienie demencja pamięć ad','mmse moca cdr hach barthel'],
+['Otępienie naczyniowe','F01','demencja vascular','hach mmse moca cdr barthel'],
+['Łagodne zaburzenia poznawcze','F06.7','mci pamięć','moca mmse cdr'],
+['Choroba Parkinsona','G20','parkinsonizm pd','hy updrs moca barthel ess'],
+['Choroba Huntingtona','G10','pląsawica hd','tfc moca'],
+['Dystonia szyjna','G24.3','kręcz karku','twstrs'],
+['Stwardnienie rozsiane','G35','sm ms rzut demielinizacja','edssfs edss mas mrc'],
+['Miastenia','G70.0','myasthenia mg przełom miasteniczny','mgfa mgadl qmg'],
+['Zespół Guillaina-Barrégo','G61.0','gbs poliradikuloneuropatia aidp','egris megos mrcss hughes'],
+['CIDP','G61.8','przewlekła zapalna polineuropatia demielinizacyjna','incat mrcss dn4'],
+['SLA','G12.2','stwardnienie zanikowe boczne als mnd neuron ruchowy','als mrc mas'],
+['Padaczka','G40','epilepsja napady','engel stess'],
+['Stan padaczkowy','G41','status epilepticus napady','stess gcs four'],
+['Migrena','G43','ból głowy aura','idm midas hit6'],
+['Ból głowy napięciowy','G44.2','cefalea','hit6 idm'],
+['Ból neuropatyczny, polineuropatia','G62 G63 M79.2','neuropatia cukrzycowa neuralgia','dn4 mrc'],
+['Spastyczność, niedowład','G81 G82','porażenie paraplegia hemiplegia','mas mrc barthel'],
+['Nadmierna senność','G47','narkolepsja bezdech senny obs hipersomnia','ess'],
+['Osłabienie nabyte na OIT','G72.8 G62.8','polineuropatia miopatia stanu krytycznego','mrcss mrc']
+].map(([n,icd,w,s])=>({n,icd,w,s:s.split(' ')}));
+
+// Globalny CDR (Morris 1993): a = indeksy odpowiedzi, pamięć jest polem głównym
+function cdrG(a){
+ const p=by.cdr.i.map((it,i)=>it.o[a[i]][0]),M=p[0],z=p.slice(1),cnt=f=>z.filter(f).length;
+ if(M===0)return cnt(x=>x>=.5)>=2?.5:0;
+ if(M===.5)return cnt(x=>x>=1)>=3?1:.5;
+ if(cnt(x=>x===0)>=3)return .5;
+ const up=z.filter(x=>x>M),lo=z.filter(x=>x<M);
+ if(up.length<3&&lo.length<3)return M;
+ if(up.length+lo.length===5&&Math.min(up.length,lo.length)===2)return M;
+ const s=up.length>lo.length?up:lo,f=x=>s.filter(y=>y===x).length;
+ const best=[...new Set(s)].sort((x,y)=>f(y)-f(x)||Math.abs(x-M)-Math.abs(y-M))[0];
+ return Math.max(best,.5);
+}
+// EDSS z FS: v = [7 ocen FS, stopień wynikający z chodu]
+function edssF(v){
+ const fs=v.slice(0,7);fs[4]=[0,1,2,3,3,4,5][fs[4]];fs[5]=[0,1,2,2,3,3,4][fs[5]];if(fs[6]===1)fs[6]=0;
+ const k=g=>fs.filter(x=>x===g).length,hi=Math.max(...fs),k1=k(1),k2=k(2),k3=k(3);let e;
+ if(hi>=5)e=5;else if(hi===4)e=4;
+ else if(hi===3)e=k3===1?(k2===0?3:k2<=2?3.5:4):(k3===2&&k2===0?3.5:4);
+ else if(hi===2)e=k2===1?2:k2===2?2.5:k2<=4?3:k2===5?3.5:4;
+ else e=k1===0?0:k1===1?1:1.5;
+ const floor=hi;
+ return Math.max(e,floor,v[7]);
+}
+// Stan weryfikacji ze źródłami w sieci (29.12.2026): brak wpisu = punktacja potwierdzona
+const NV={edss:'opisy stopni 7.0, 7.5 i 8.5',edssfs:'górne zakresy ocen pięciu układów',midas:'dokładne brzmienie pytań',cdr:'brak stopnia 0,5 w samoobsłudze'};
+// Interpretacje: [1 = wytyczne, 0 = tylko publikacje, źródło, (wynik, odpowiedzi, obliczenie) => tekst]
+const GBS='EAN/PNS 2023 (GBS)',AHS='AHA/ASA 2023 (SAH)',DGN='niemieckie wytyczne miastenii 2023';
+const INT={
+nihss:[1,'SChN PTN 2026',t=>(t===0?'Skala nie wykrywa deficytu, ale nie wyklucza udaru, zwłaszcza tylnego krążenia. ':t<6?'Niewielki deficyt. Tromboliza nie ma dolnej granicy punktów, jeśli objawy zagrażają niepełnosprawnością. W oknie 4,5–24 h zalecenia PTN wymagają co najmniej 6 pkt. ':t<=25?'Deficyt mieści się w zakresach punktowych PTN: ≤25 przy nieznanym czasie początku i ≥6 w oknie 4,5–24 h. ':'Bardzo ciężki deficyt, powyżej limitu 25 pkt dla trombolizy przy nieznanym czasie początku i w oknie 4,5–24 h bez niedrożności dużego naczynia. ')+'O leczeniu decydują też czas, obrazowanie i przeciwwskazania.'],
+mrs:[1,'SChN PTN 2026',t=>t===6?'Zgon.':'Jeśli to stan sprzed udaru: '+(t<=1?'spełnia warunek PTN dla trombolizy w oknie 4,5–24 h (mRS 0–1).':t===2?'nie spełnia warunku 0–1 dla okna 4,5–24 h, ale spełnia 0–3 dla udaru tylnego krążenia.':t===3?'mieści się w zakresie 0–3 dla udaru tylnego krążenia. Samo mRS 3–5 nie jest przeciwwskazaniem do trombolizy.':'wykracza poza zakresy dla późnego okna, ale samo mRS 3–5 nie jest przeciwwskazaniem do trombolizy.')+' Jeśli to wynik po udarze: '+(t<=2?'chory jest samodzielny.':'chory wymaga pomocy.')],
+aspects:[1,'ESO/ESMINT 2019, zalecenia panelu ekspertów 2024 dla dużego rdzenia zawału',t=>t>=6?'Bez dużego rdzenia zawału. Wynik nie ogranicza kwalifikacji do trombektomii przy niedrożności dużego naczynia.':t>=3?'Duży rdzeń zawału. Wytyczne z 2019 r. kierowały takich chorych do badań klinicznych, ale panel z 2024 r. po nowych badaniach uznał trombektomię do 24 h za wskazaną przy ASPECTS 3–5, jeśli spełnione są pozostałe kryteria.':'Bardzo rozległy zawał. Dowody na korzyść z trombektomii przy 0–2 pkt są ograniczone, decyzja indywidualna.'],
+mtici:[1,'ESO/ESMINT i konsensus dotyczący punktów końcowych trombektomii',(t,a)=>a[0]>=4?'Reperfuzja prawie pełna lub pełna. To najlepszy wynik zabiegu, wiązany z lepszym rokowaniem niż 2b.':a[0]===3?'Próg skutecznej reperfuzji jest osiągnięty. Stopnie 2c i 3 wiążą się z lepszym rokowaniem.':'Reperfuzja poniżej progu skuteczności (2b).'],
+abcd2:[1,'ESO 2021 (TIA), PTN 2012',t=>(t>=4?'TIA wysokiego ryzyka według ESO. Przy przyczynie innej niż sercowopochodna zalecane jest krótkotrwałe podwójne leczenie przeciwpłytkowe (klopidogrel z ASA), o ile nie ma przeciwwskazań. ':t===3?'Poniżej progu wysokiego ryzyka ESO (4 pkt), ale PTN w 2012 r. uznawało już 3 pkt za duże zagrożenie. ':'Poniżej progu wysokiego ryzyka ESO (4 pkt) i PTN (powyżej 2 pkt). ')+'ESO odradza opieranie decyzji na samej skali. Potrzebna jest ocena specjalisty w ciągu 24 h i obrazowanie naczyń.'],
+cha:[1,'ESC 2024 (AF)',t=>(t===0?'Bez czynników ryzyka w skali. Antykoagulacja zwykle nie jest wskazana.':t===1?'Należy rozważyć antykoagulację doustną.':'Antykoagulacja doustna jest zalecana.')+' Samej ASA nie stosuje się w zapobieganiu udarowi w AF. Przy kardiomiopatii przerostowej lub amyloidozie serca antykoagulacja jest zalecana niezależnie od wyniku.'],
+hasbled:[1,'ACC/AHA 2023 (AF), PTN 2012',t=>(t>=3?'Wysokie ryzyko krwawienia. Potrzebne są częstsze kontrole i korekta czynników, które można zmienić: ciśnienie, chwiejne INR, NLPZ i leki przeciwpłytkowe, alkohol. ':t>0?'Ryzyko umiarkowane. Skoryguj czynniki, które można zmienić. ':'Ryzyko niskie. ')+'Wynik sam nie jest powodem odstawienia antykoagulacji.'],
+rope:[1,'ESO 2024 (PFO), klasyfikacja PASCAL',(t,a)=>(t>=7?'Wysoki RoPE. Z dużym przeciekiem lub tętniakiem przegrody związek udaru z PFO jest prawdopodobny, bez nich możliwy. ':'Niski RoPE. Z dużym przeciekiem lub tętniakiem przegrody związek jest możliwy, bez nich mało prawdopodobny i ESO odradza wtedy zamykanie PFO. ')+(a[0]>=4?'W tym wieku dowody na korzyść z zamknięcia PFO są niewystarczające.':'ESO zaleca zamknięcie PFO z leczeniem przeciwpłytkowym u wybranych chorych w wieku 18–60 lat bez innej przyczyny udaru.')],
+ich:[1,'SChN PTN 2025, AHA/ASA 2022',(t,a,r)=>r.txt+'. PTN wymienia skalę jako narzędzie prognostyczne, bez progu decyzyjnego. Nie opieraj na niej jako jedynej podstawie ograniczenia leczenia.'],
+hh:[1,AHS,(t,a)=>a[0]>=3?'Ciężki SAH. Rokowanie jest poważne, ale po leczeniu ok. 40% takich chorych osiąga korzystny wynik. Zaopatrzenie tętniaka w ciągu 24 h jest zalecane, jeśli rokowanie nie jest skrajnie złe.':'SAH o mniejszej ciężkości klinicznej. Zalecane jest zaopatrzenie tętniaka, najlepiej w ciągu 24 h.'],
+wfns:[1,AHS,(t,a)=>a[0]>=3?'Ciężki SAH. Rokowanie jest poważne, ale po leczeniu ok. 40% takich chorych osiąga korzystny wynik. Zaopatrzenie tętniaka w ciągu 24 h jest zalecane, jeśli rokowanie nie jest skrajnie złe.':'SAH o mniejszej ciężkości klinicznej. Zalecane jest zaopatrzenie tętniaka, najlepiej w ciągu 24 h.'],
+fisher:[0,'Frontera 2006',t=>t===0?'Najniższe ryzyko skurczu naczyniowego.':(t===4?'Najwyższe ryzyko objawowego skurczu, ok. 40%. ':'Ryzyko objawowego skurczu ok. '+(t===1?'24':'33')+'%. ')+'Wynik pomaga zaplanować intensywność monitorowania w kierunku opóźnionego niedokrwienia.'],
+phases:[1,'ESO 2022 (niepęknięte tętniaki)',(t,a,r)=>r.txt+'. ESO sugeruje zapobiegawcze zaopatrzenie, gdy 5-letnie ryzyko pęknięcia przewyższa ryzyko zabiegu. Decyzja należy do zespołu wielospecjalistycznego i uwzględnia preferencje chorego.'],
+sm:[0,'Spetzler i Ponce',t=>t<=2?'Klasa A. Autorzy proponują leczenie operacyjne.':t===3?'Klasa B. Autorzy proponują leczenie skojarzone.':'Klasa C. Autorzy proponują zwykle postępowanie zachowawcze, z wyjątkami: nawracające krwotoki, postępujący deficyt, tętniak związany z AVM.'],
+gcs:[1,'SChN PTN 2025, PTN 2012',t=>t<=8?'Ciężkie zaburzenia przytomności. Oceń drożność dróg oddechowych: PTN w 2012 r. wskazywało przy ≤8 na intubację. W krwotoku śródmózgowym to wskazanie do monitorowania ciśnienia wewnątrzczaszkowego.':t<=12?'Umiarkowane zaburzenia przytomności. Powtarzaj ocenę, spadek do 8 lub niżej zmienia postępowanie.':t<15?'Łagodne zaburzenia przytomności. Powtarzaj ocenę i szukaj przyczyny.':'Wynik prawidłowy. Nie wyklucza ogniskowego uszkodzenia mózgu.'],
+four:[0,'Wijdicks 2005, Iyer 2009',t=>t<=4?'Bardzo niski wynik, wiązany z wysoką śmiertelnością szpitalną. Wynik 0 wymaga dalszej oceny, ale nie jest rozpoznaniem śmierci mózgu.':t===16?'Wynik maksymalny, bez zaburzeń w skali.':'Im niższy wynik, tym głębsze zaburzenia. Najwięcej mówi zmiana w czasie, a spadek wymaga ponownej oceny.'],
+'4at':[1,'SIGN 157, NICE CG103',t=>t>=4?'Możliwe majaczenie. Potrzebna jest ocena kliniczna, potwierdzenie rozpoznania i szukanie przyczyny.':t>0?'Możliwe zaburzenia poznawcze. Wskazane dokładniejsze badanie funkcji poznawczych i wywiad od bliskich.':'Majaczenie mało prawdopodobne, ale niewykluczone, jeśli brakuje danych o zmianie stanu.'],
+mmse:[1,'NICE TA217, Folstein 2001',t=>(t>=27?'Wynik w normie. Nie wyklucza łagodnych zaburzeń, przy podejrzeniu wykonaj MoCA.':t>=21?'Jeśli rozpoznano chorobę Alzheimera, odpowiada to postaci łagodnej (21–26). NICE zaleca wtedy inhibitor cholinesterazy jako opcję.':t>=10?'Jeśli rozpoznano chorobę Alzheimera, odpowiada to postaci umiarkowanej (10–20). Opcją jest inhibitor cholinesterazy, a memantyna przy nietolerancji lub przeciwwskazaniach.':'Jeśli rozpoznano chorobę Alzheimera, odpowiada to postaci ciężkiej (<10). Opcją jest memantyna.')+' Sam wynik nie rozpoznaje otępienia, uwzględnij wiek i wykształcenie.'],
+moca:[0,'Nasreddine 2005',t=>t>=26?'Wynik w normie. Przy utrzymujących się skargach powtórz badanie po czasie.':'Poniżej normy. To wskazanie do dalszej diagnostyki, a nie rozpoznanie. Próg 26 daje sporo wyników fałszywie dodatnich.'],
+cdr:[0,'Morris 1993, O’Bryant 2008',(t,a)=>{const g=cdrG(a);return(g===0?'Bez otępienia.':g===.5?'Wątpliwe lub bardzo łagodne otępienie, typowe dla łagodnych zaburzeń poznawczych.':g===1?'Otępienie łagodne.':g===2?'Otępienie umiarkowane.':'Otępienie ciężkie.')+' O stadium decyduje wynik globalny ('+pl(g)+'), a suma pól lepiej pokazuje zmianę w czasie.'}],
+hach:[0,'Hachinski 1975',t=>(t>=7?'Przemawia za składową naczyniową.':t<=4?'Przemawia za procesem zwyrodnieniowym, np. chorobą Alzheimera.':'Wynik pośredni, możliwe otępienie mieszane.')+' Potwierdzenie wymaga neuroobrazowania.'],
+hy:[0,'Hoehn i Yahr 1967, MDS',t=>t<=2?'Wczesne stadium, równowaga zachowana.':t===3?'Pojawia się niestabilność postawy. Chory jest samodzielny, ale oceń ryzyko upadków.':'Zaawansowane stadium z dużą niesprawnością.'],
+updrs:[0,'Martinez-Martin 2015',(t,a,r)=>'Nasilenie według części: '+r.txt+'. Suma całkowita nie ma progów. Porównuj te same części w tym samym stanie, ON albo OFF.'],
+tfc:[0,'Shoulson i Fahn 1979',(t,a,r)=>r.txt+'. '+(t>=7?'Wczesna choroba, chory zachowuje znaczną część samodzielności.':t>=3?'Stadium pośrednie, potrzebna pomoc w większości podstawowych spraw.':'Stadium zaawansowane, potrzebna stała opieka.')],
+twstrs:[0,'Consky i Lang 1994',()=>'Skala nie ma progów ciężkości. Służy do porównania przed podaniem toksyny botulinowej i po nim. Spadek wyniku oznacza poprawę.'],
+edss:[1,'Sekcja SM i Neuroimmunologii PTN 2024',t=>(t<4?'Pełna zdolność chodzenia.':t<6?'Ograniczony dystans, chory chodzi bez pomocy.':'Chory wymaga pomocy w chodzeniu lub nie chodzi.')+' PTN zaleca ocenę co najmniej raz w roku. Wzrost o 0,5 lub 1 pkt, zależnie od wartości wyjściowej, utrzymujący się 3–6 miesięcy sugeruje nieskuteczność leczenia.'],
+edssfs:[1,'Sekcja SM i Neuroimmunologii PTN 2024',t=>INT.edss[2](t)],
+mgfa:[1,DGN,(t,a)=>a[0]===7?'Przełom miasteniczny. Leczenie swoiste to plazmafereza, immunoadsorpcja lub IVIG w warunkach intensywnej terapii.':(a[0]===0?'Postać oczna.':a[0]%2===0?'Przewaga objawów opuszkowych lub oddechowych. Kontroluj połykanie i FVC, bo rośnie ryzyko przełomu.':'Postać uogólniona z przewagą kończyn i tułowia.')+' O leczeniu decydują też wiek, przeciwciała, grasica i aktywność choroby.'],
+mgadl:[1,DGN+', konsensus ekspertów 2024',t=>(t===0?'Bez objawów w codziennym życiu. ':'')+'Wytyczne używają MG-ADL razem z QMG i MGFA do oceny aktywności choroby, bez jednego progu. Zmiana o co najmniej 2 pkt jest klinicznie istotna.'],
+qmg:[1,DGN,()=>'Wytyczne używają QMG razem z MG-ADL i MGFA do oceny aktywności choroby, bez jednego progu. Zmiana o co najmniej 3 pkt jest klinicznie istotna.'],
+hughes:[1,GBS,t=>t===6?'Zgon.':t>=3?'Chory nie chodzi samodzielnie, więc spełnia kryterium leczenia. Zalecane IVIg 0,4 g/kg przez 5 dni, jeśli minęły do 2 tygodni od początku osłabienia (do 4 tygodni jako dobra praktyka), albo plazmafereza do 4 tygodni.':'Chory chodzi samodzielnie, więc nie spełnia głównego kryterium leczenia. Obserwuj, czy osłabienie nie postępuje.'],
+mrcss:[0,'publikacje o osłabieniu nabytym na OIT',t=>t<36?'Ciężkie osłabienie (<36).':t<48?'Istotne osłabienie (<48). U chorego na OIT spełnia kryterium siły dla osłabienia nabytego na OIT.':t<60?'Niewielkie osłabienie, powyżej progu 48.':'Siła prawidłowa.'],
+egris:[1,GBS+', Walgaard 2010',t=>(t>=5?'Wysokie ryzyko. Skonsultuj chorego z intensywistą.':t>=3?'Ryzyko pośrednie. Rozważ salę intensywnego nadzoru.':'Ryzyko niskie, ale kontroluj chorego w fazie narastania objawów.')+' Aktualne wytyczne zalecają nowszą wersję, mEGRIS, a EGRIS zawyżała ryzyko w walidacji.'],
+megos:[1,GBS,()=>'To skala zalecana przez EAN/PNS do oceny rokowania. Im wyższy wynik, tym większe ryzyko, że chory nie będzie samodzielnie chodził. Ocena w 7. dniu przewiduje lepiej niż przy przyjęciu. Wytyczne nie podają progu zmieniającego leczenie.'],
+incat:[0,'Hughes 2001, przeglądy miar w CIDP',t=>(t===0?'Bez niesprawności w skali. ':'')+'Poprawa lub pogorszenie o co najmniej 1 pkt uznaje się za istotne, bez liczenia zmiany 0↔1 w kończynach górnych. Oceniaj razem z siłą mięśni.'],
+als:[0,'Cedarbaum 1999',t=>'Utrata '+(48-t)+' pkt względem normy. Podziel ją przez liczbę miesięcy od początku objawów, żeby poznać tempo postępu. Spadek w pytaniach o oddychanie wymaga oceny czynności oddechowej.'],
+stess:[0,'Rossetti 2008',t=>t<=2?'Rokowanie co do przeżycia korzystne.':(t===3?'Próg zwiększonego ryzyka zgonu według autorów, część badań proponuje dopiero 4 pkt.':'Zwiększone ryzyko zgonu.')+' Skala nie uwzględnia przyczyny, która silnie wpływa na rokowanie.'],
+engel:[0,'Engel 1993',(t,a)=>a[0]<=1?'Klasy I i II zalicza się zwykle do korzystnych wyników operacji.':'Klasy III i IV zalicza się zwykle do niekorzystnych wyników operacji.'],
+idm:[0,'Lipton 2003',t=>t>=2?'Wynik dodatni (czułość 81%, swoistość 75%). Potwierdź rozpoznanie kryteriami ICHD-3.':'Wynik ujemny, ale nie wyklucza migreny.'],
+midas:[1,'American Headache Society',t=>(t>=21?'Ciężka niesprawność. Leczenie profilaktyczne można rozważyć już przy 3 dniach z bólem głowy w miesiącu.':t>=6?'Niesprawność '+(t>=11?'umiarkowana':'łagodna')+'. Leczenie profilaktyczne można rozważyć przy 4–5 dniach z bólem głowy w miesiącu.':'Niewielka niesprawność. O profilaktyce decyduje głównie liczba dni z bólem, od 6 w miesiącu.')+(t>20?' Odpowiedź na leczenie to spadek MIDAS o co najmniej 30%.':t>10?' Odpowiedź na leczenie to spadek MIDAS o co najmniej 5 pkt.':'')],
+hit6:[1,'niemieckie wytyczne migreny (DGN/DMKG)',(t,a,r)=>r.txt+'. Istotna odpowiedź na profilaktykę to spadek o co najmniej 5 pkt.'],
+dn4:[1,'PTBB i PTN 2014',t=>t>=4?'Ból o prawdopodobnym charakterze neuropatycznym. Wynik nie może być jedyną podstawą rozpoznania, potrzebne są wywiad i badanie czucia.':'Ból neuropatyczny mniej prawdopodobny. Przy typowym wywiadzie nie wyklucza go.'],
+mrc:[1,'PTN 2016 (spastyczność)',t=>(t<3?'Ruch przeciw ciężkości niemożliwy.':t===3?'Ruch przeciw ciężkości, ale bez oporu.':t===4?'Niewielkie osłabienie.':'Siła prawidłowa.')+' PTN wymienia skalę do oceny efektów leczenia spastyczności, bez progu.'],
+mas:[1,'PTN 2016 (spastyczność kończyny dolnej)',(t,a)=>a[0]>=3?'Od 2 pkt zwykle kwalifikuje się chorego do toksyny botulinowej, jeśli spastyczność utrudnia funkcjonowanie i jest cel leczenia.':'Poniżej 2 pkt, zwykłego progu kwalifikacji do toksyny botulinowej.'],
+barthel:[1,'rozporządzenie o świadczeniach opiekuńczych, NFZ',(t,a,r)=>r.txt+'. '+(t<=40?'Wynik ≤40 spełnia kryterium punktowe opieki długoterminowej (ZOL, ZPO, pielęgniarska opieka domowa).':'Powyżej 40 pkt nie spełnia kryterium punktowego opieki długoterminowej NFZ.')],
+ess:[0,'Johns 1991',(t,a,r)=>t<=10?'Senność w normie. Nie wyklucza zaburzeń snu.':r.txt+'. Wskazana diagnostyka przyczyny, np. bezdechu sennego lub narkolepsji, i rozmowa o prowadzeniu pojazdów.']
+};
+const $=i=>document.getElementById(i),by=Object.fromEntries(S.map(s=>[s.id,s]));
+const esc=x=>String(x).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const norm=x=>x.toLowerCase().replace(/ł/g,'l').replace(/[₂]/g,'2').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const words=x=>norm(x).split(/[^a-z0-9.]+/).filter(Boolean);
+const hit=(tok,ws)=>ws.some(w=>w.startsWith(tok)||(tok.length>4&&w.startsWith(tok.slice(0,Math.max(4,tok.length-3))))||w.replace(/\./g,'').startsWith(tok.replace(/\./g,'')||'~'));
+const find=t=>{const k=words(t),flat=k.join('');return{d:D.filter(d=>{const w=words(d.n+' '+d.icd+' '+d.w);return k.every(x=>hit(x,w))}),s:S.filter(s=>{const w=words(s.n+' '+s.f+' '+s.id),j=words(s.n).join('');return k.every(x=>hit(x,w))||j.startsWith(flat)})}};
+
+// Obliczenie: {miss, t, m, lvl, txt, extra, comp}
+function calc(s,a){
+ const v=[];let miss=0,nt=false;const comp=[];
+ s.i.forEach((it,i)=>{const x=a[i];
+  if(it.c){v[i]=x?it.p:0;return}
+  if(it.n){const z=x===''||x==null?NaN:Number(x);if(!Number.isInteger(z)||z<it.min||z>it.max)miss++;else v[i]=z;return}
+  if(x==null){miss++;return}
+  const o=it.o[x];v[i]=o[0];if(!it.g&&o[2]==='NT')nt=true;
+  if(s.comp)comp[i]=s.comp[i]+(o[2]==='NT'?'NT':o[0]);});
+ if(miss)return{miss,tot:s.i.filter(it=>!it.c).length};
+ if(s.i[0].g){const o=s.i[0].o[a[0]];return{miss:0,t:o[0],m:s.max,lvl:o[2],txt:o[3]}}
+ let t=v.reduce((p,z)=>p+z,s.base||0),m=s.max;
+ if(s.calc)({t,m}=s.calc(v));
+ if(s.max)t=Math.min(t,s.max);
+ if(nt&&s.nt)return{miss:0,t:comp.join(' '),lvl:null,txt:'Bez sumy, bo jednej ze składowych nie da się zbadać',nosum:1};
+ const[lvl,txt]=s.r?s.r(t,v):s.b.find(z=>t<=z[0]).slice(1);
+ return{miss:0,t,m,lvl,txt,nt,extra:s.x?s.x(t,a):'',comp:comp.join(' ')};
+}
+// Skale w dokumentach PTN: 1 = zalecana lub kryterium decyzji, 0 = wymieniona. Sprawdzone 29.12.2026
+const U='Wytyczne udarowe Sekcji Chorób Naczyniowych PTN, skrót z 2012 r.: ',M='Rekomendacje Sekcji SM i Neuroimmunologii PTN, 2024: ',B='Rekomendacje PTN o toksynie botulinowej w spastyczności kończyny dolnej, 2016: ';
+const T='Wytyczne trombolizy SChN PTN 2026: ',O='Wytyczne organizacji leczenia udaru SChN PTN 2026: ',K='Wytyczne krwotoku śródmózgowego SChN PTN 2025: ';
+const PTN={nihss:[1,O+'zalecana we wczesnej fazie udaru. '+T+'bez dolnej granicy punktów, jeśli objawy zagrażają niepełnosprawnością. ≤25 przy nieznanym czasie początku i selekcji MR. W oknie 4,5–24 h ≥6 przy niedrożności M2 i 6–25 bez niedrożności ICA, M1 i tętnicy podstawnej. To jedne z kilku łącznych warunków.'],
+mrs:[1,T+'stan przed udarem jako kryterium. 0–1 w oknie 4,5–24 h, 0–3 w udarze z tylnego krążenia. Samo mRS 3–5 nie jest przeciwwskazaniem.'],
+ich:[0,K+'wymieniona jako jedno z najczęściej używanych narzędzi prognostycznych, bez progu.'],
+gcs:[1,K+'wynik ≤8 jest wskazaniem do monitorowania ciśnienia wewnątrzczaszkowego.'],abcd2:[1,U+'pomocna w decyzji o hospitalizacji po TIA. Duże zagrożenie już powyżej 2 pkt, inaczej niż w progach podanych tutaj.'],cha:[1,U+'zalecana CHA₂DS₂-VASc. Wersja VA jest nowsza i pochodzi z ESC 2024.'],hasbled:[1,U+'zalecana, ≥3 pkt to wysokie ryzyko. '+K+'wymieniona, bez progu.'],edss:[1,M+'ocena co najmniej raz w roku i kryterium nieskuteczności leczenia.'],edssfs:[1,M+'dotyczy EDSS, ocena co najmniej raz w roku.'],mas:[1,B+'do leczenia zwykle kwalifikuje wynik 2 lub więcej.'],mrc:[0,B+'wymieniona wśród skal do oceny efektów leczenia.'],dn4:[0,'Zalecenia PTBB i PTN o bólu neuropatycznym, 2014: opisana jako test przesiewowy, który nie może być jedyną podstawą rozpoznania.']};
+const tag=id=>PTN[id]?`<span class="ptn${PTN[id][0]?' z':''}">PTN</span>`:'';
+const pl=x=>String(x).replace('.',',');
+
+let st={ans:{},q:'',ptn:false},fav=[],cur=null,homeY=0;
+try{fav=JSON.parse(localStorage.getItem('skale-fav')||'[]').filter(x=>by[x])}catch(e){}
+
+const row=id=>{const s=by[id],on=fav.includes(id);return`<div class="row"><a href="#${id}"><b>${esc(s.n)}</b>${s.max?`<i>0–${s.max}</i>`:''}${tag(id)}<p>${esc(s.s)}</p></a><button class="fav" data-f="${id}" aria-pressed="${on}" aria-label="Ulubiona: ${esc(s.n)}">${on?'★':'☆'}</button></div>`}
+const rng={gcs:'3–15',hit6:'36–78',sm:'1–5',hy:'1–5'};
+const list=ids=>ids.map(row).join(''),keep=ids=>st.ptn?ids.filter(x=>PTN[x]):ids;
+const sec=(t,ids)=>(ids=keep(ids)).length?`<h2 class="dx">${t}</h2>`+list(ids):'';
+function home(){
+ const t=st.q.trim();let h='';$('pf').setAttribute('aria-pressed',st.ptn);
+ $('chips').innerHTML=D.map(d=>`<button data-d="${esc(d.n)}" aria-pressed="${d.n===t}">${esc(d.n)}</button>`).join('');
+ if(t){
+  const ex=D.find(d=>d.n===t),r=ex?{d:[ex],s:[]}:find(t);
+  const sh=new Set(r.d.flatMap(d=>d.s)),only=r.s.filter(s=>!sh.has(s.id));
+  h+=sec('Skale',only.map(s=>s.id));
+  h+=r.d.map(d=>sec(`${esc(d.n)}<small>${esc(d.icd)}</small>`,d.s)).join('');
+  if(!h)h=st.ptn?`<h2 class="dx">Brak skal ze znakiem PTN</h2><p>Wyłącz filtr, żeby zobaczyć pozostałe skale.</p>`:`<h2 class="dx">Brak wyników</h2><p>Spróbuj krótszego hasła, np. „udar”, „G35” albo „GCS”.</p>`;
+ }else{
+  h+=sec('Ulubione',fav);
+  h+=[...new Set(S.map(s=>s.a))].map(a=>sec(esc(a),S.filter(s=>s.a===a).map(s=>s.id))).join('');
+ }
+ $('list').innerHTML=h;
+ for(const k in rng)document.querySelectorAll(`a[href="#${k}"] i`).forEach(e=>e.textContent=rng[k]);
+}
+function shut(){$('src').style.paddingBottom='';$('ip').hidden=true;$('in').setAttribute('aria-expanded',false);$('in').textContent='Interpretuj'}
+function result(){
+ const s=by[cur],r=calc(s,st.ans[cur]||{});
+ $('man').hidden=true;shut();$('cp').disabled=$('in').disabled=!!r.miss;$('cp').textContent='Kopiuj';
+ if(r.miss){$('v').textContent='–';$('t').textContent=`Zostało do uzupełnienia: ${r.miss} z ${r.tot}`;return r}
+ $('v').innerHTML=esc(pl(r.t))+(r.m&&!r.nosum?`<small> / ${r.m}</small>`:'');
+ const col=['#9fe3bd','#ffd27a','#ffaba3'][r.lvl]||'#fdf6e3';
+ $('t').innerHTML=`<b style="color:${col}">${esc(r.txt)}</b>`+(r.extra?`<br>${esc(r.extra)}`:'')+(r.comp?`<br>${esc(r.comp)}`:'')+(r.nt?'<br>Zawiera elementy nie do zbadania (NT = 0 pkt)':'');
+ return r;
+}
+function open_(id){
+ cur=id;const s=by[id],a=st.ans[id]||(st.ans[id]={});
+ $('n').innerHTML=esc(s.n)+tag(id);$('pt').textContent=PTN[id]?PTN[id][1]:'';$('pt').hidden=!PTN[id];$('f').textContent=s.f;$('s').textContent=s.s;$('note').textContent=s.note||'';$('note').hidden=!s.note;$('src').textContent='Źródło: '+s.src+'. '+(NV[id]===1?'Punktacji nie potwierdzono jeszcze w źródle, porównaj z formularzem.':NV[id]?'Punktacja sprawdzona 29.12.2026, niepotwierdzone: '+NV[id]+'.':'Punktacja sprawdzona ze źródłami 29.12.2026.');
+ let h='',grp='';
+ const flush=()=>{if(grp){h+=`<fieldset><legend>${s.id==='aspects'?'Zajęte regiony':'Zaznacz, jeśli obecne'}</legend>${grp}</fieldset>`;grp=''}};
+ s.i.forEach((it,i)=>{
+  if(it.c){grp+=`<label class="o"><input type="checkbox" id="i${i}" data-i="${i}"${a[i]?' checked':''}><span>${esc(it.c)}</span><em>${it.p>0?'+'+it.p:it.p===0?'':'−1'}</em></label>`;return}
+  flush();
+  if(it.n){h+=`<div class="num"><label for="i${i}">${esc(it.n)}<small>${it.min}–${it.max}</small></label><input type="number" inputmode="numeric" min="${it.min}" max="${it.max}" step="1" id="i${i}" data-i="${i}" value="${esc(a[i]??'')}"></div>`;return}
+  const np=(s.noPts||[]).includes(i);
+  h+=`<fieldset><legend>${esc(it.l)}</legend>${s.h&&s.h[i]?`<p class="hint">${esc(s.h[i])}</p>`:''}`+it.o.map((o,k)=>`<label class="o"><input type="radio" name="r${i}" id="i${i}-${k}" data-i="${i}" value="${k}"${a[i]===k?' checked':''}><span>${esc(o[1])}</span><em>${np?'':esc(!it.g&&o[2]==='NT'?'NT':pl(o[0]))}</em></label>`).join('')+'</fieldset>';
+ });flush();
+ $('form').innerHTML=h;check();result();
+}
+function check(){document.querySelectorAll('.num input').forEach(e=>e.setAttribute('aria-invalid',e.value!==''&&!e.checkValidity()||e.validity.badInput))}
+function route(){
+ const id=decodeURIComponent(location.hash.slice(1)),on=!!by[id];
+ if(on&&!$('home').hidden)homeY=scrollY;
+ $('home').hidden=on;$('calc').hidden=!on;
+ if(on){open_(id);scrollTo(0,0)}else{cur=null;home();scrollTo(0,homeY)}
+}
+const save=()=>window.claude?.hot?.snapshot?.(()=>st);
+$('q').addEventListener('input',e=>{st.q=e.target.value;home();save()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=$('chips').scrollLeft;st.q=st.q===b.dataset.d?'':b.dataset.d;$('q').value=st.q;home();$('chips').scrollLeft=x;save()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;fav=fav.includes(f)?fav.filter(x=>x!==f):[...fav,f];try{localStorage.setItem('skale-fav',JSON.stringify(fav))}catch(_){}home()});
+$('form').addEventListener('input',e=>{const el=e.target,i=el.dataset.i;if(i==null)return;st.ans[cur][i]=el.type==='checkbox'?el.checked:el.type==='radio'?+el.value:el.value;check();result();save()});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('back').addEventListener('click',()=>{location.hash=''});
+$('pf').addEventListener('click',()=>{st.ptn=!st.ptn;home();save()});
+$('in').addEventListener('click',()=>{if(!$('ip').hidden)return shut();const s=by[cur],a=st.ans[cur],r=calc(s,a);if(r.miss)return;const[g,src,f]=INT[cur];
+ $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>`;
+ $('ip').hidden=false;$('ip').scrollTop=0;$('src').style.paddingBottom=document.querySelector('.res').offsetHeight+24+'px';$('in').textContent='Zwiń';$('in').setAttribute('aria-expanded',true)});
+$('clr').addEventListener('click',()=>{st.ans[cur]={};open_(cur);scrollTo(0,0);save()});
+$('cp').addEventListener('click',async()=>{const s=by[cur],r=calc(s,st.ans[cur]);if(r.miss)return;
+ const x=`${s.n}: ${pl(r.t)}${r.m&&!r.nosum?'/'+r.m:''}${s.i[0].g?'':r.nosum?'':' pkt'}${r.comp?` (${r.comp})`:''}. ${r.txt}${r.extra?'. '+r.extra:''}${r.nt?'. Część elementów nie do zbadania (NT)':''}`;
+ try{await navigator.clipboard.writeText(x);$('cp').textContent='Skopiowano'}catch(_){$('man').hidden=false;$('man').value=x;$('man').select()}});
+addEventListener('hashchange',route);
+function start(d){if(d&&d.ans){st={ans:d.ans,q:d.q||'',ptn:!!d.ptn}}$('q').value=st.q;route()}
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
+if(window.__T)window.__T={INT,S,D,calc,find,by,cdrG,edssF,NV};
+}
+</script>
+</body>
+</html>
