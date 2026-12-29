@@ -49,6 +49,8 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;max-width:8em}
 .dt2 td.k{font-weight:700}.dt2.p td:nth-child(2){width:56%}.dt2.wide{min-width:620px}
 .ci{border:2px solid var(--bad);border-radius:12px;padding:12px 16px;margin-top:12px}.ci ul{margin:0;padding-left:18px}.ci li{margin-top:7px}.ci li:first-child{margin-top:0}
 #drug{padding-bottom:40px}
+.sr{display:inline-block;font-size:13px;line-height:1.2;font-weight:700;border-radius:5px;padding:3px 7px;margin:3px 5px 0 0;border:1.5px solid var(--ink)}.sr.p{background:var(--ink);color:var(--bg)}.sr.c{background:var(--amber);color:var(--on);border-color:var(--amber)}
+.srs{display:block}.key2{font-size:15px;margin-top:10px;line-height:1.9}.key2 .sr{margin-right:4px}
 .dx{font-size:21px;line-height:1.2;padding:22px 0 6px}.dx small{font-size:14px;color:var(--dim);font-weight:400;margin-left:6px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 48px;border-top:1px solid var(--line)}
 .row a{color:inherit;text-decoration:none;padding:13px 0;display:block}
@@ -516,9 +518,9 @@ const PQ=[
 {k:'age',n:'Wiek (lata)',min:18,max:110},
 {k:'nihss',n:'NIHSS',min:0,max:42},
 {k:'mrs',n:'mRS przed udarem',min:0,max:5},
-{k:'dis',l:'Czy deficyt zagraża niepełnosprawnością?',o:YN,p:'Oceń względem dotychczasowego funkcjonowania, także przy niskim NIHSS (17, 18).'},
+{k:'dis',l:'Czy deficyt zagraża niepełnosprawnością?',o:YN,ot:['','{PTN 18}{ChPL}'],p:'Oceń względem dotychczasowego funkcjonowania, także przy niskim NIHSS (17, 18).'},
 {h:'2. Obrazowanie',k:'krok2'},
-{k:'img',l:'TK lub RM głowy',o:['Bez świeżej krwi','Świeża krew wewnątrz czaszki','Jeszcze nie wykonano']},
+{k:'img',l:'TK lub RM głowy',o:['Bez świeżej krwi','Świeża krew wewnątrz czaszki','Jeszcze nie wykonano'],ot:['','{PTN 27}{ChPL}','']},
 {k:'v',l:'Naczynia w angio-TK lub angio-RM',o:['Bez dużej niedrożności','Niedrożność ICA lub M1','Niedrożność M2','Niedrożność tętnicy podstawnej','Udar tylnego krążenia, tętnica podstawna drożna','Nie badano'],p:'W oknie do 4,5 h badanie naczyń nie może opóźniać leku (5).'},
 {k:'asp',n:'ASPECTS (jeśli niedrożność ICA, M1 lub M2)',min:0,max:10,opt:1,s:x=>x.v===1||x.v===2},
 {k:'evt',l:'Czy planujesz trombektomię bez istotnej zwłoki?',o:YN,s:x=>x.v>=1&&x.v<=4},
@@ -532,19 +534,19 @@ const PQ=[
 {k:'pc',n:'pc-ASPECTS',min:0,max:10,s:x=>POST(x)&&(LATE(x)||x.v===3)},
 {k:'pok',l:'Tylne krążenie: czy spełnione są wszystkie warunki?',o:YN,s:x=>LATE(x)&&POST(x),p:'Bez istotnego efektu masy w móżdżku i ostrego wodogłowia, bez wyraźnej hipodensji podostrej, bez rozległego obustronnego niedokrwienia pnia, lokalizacja potwierdzona w DWI lub jednoznaczna klinicznie (26).'},
 {h:'3. Bezpieczeństwo',k:'krok3'},
-{k:'sbp',n:'Ciśnienie skurczowe (mm Hg)',min:40,max:300},
-{k:'dbp',n:'Ciśnienie rozkurczowe (mm Hg)',min:20,max:200},
-{k:'glu',n:'Glikemia (mg/dl)',min:5,max:1500},
+{k:'sbp',n:'Ciśnienie skurczowe (mm Hg)',min:40,max:300,z:'poniżej 185 {PTN 49}{ChPL}'},
+{k:'dbp',n:'Ciśnienie rozkurczowe (mm Hg)',min:20,max:200,z:'poniżej 110 {PTN 49}{ChPL}'},
+{k:'glu',n:'Glikemia (mg/dl)',min:5,max:1500,z:'50–400 {PTN 46}{ChPL}'},
 {k:'w',n:'Masa ciała (kg)',min:30,max:250,dec:1},
-{k:'plt',n:'Płytki (tys./µl), jeśli znane',min:1,max:2000,opt:1},
-{k:'ac',l:'Leki przeciwzakrzepowe',o:['Brak lub tylko przeciwpłytkowe','Antagonista witaminy K','DOAC, ostatnia dawka ponad 48 h temu, bez zaawansowanej niewydolności nerek','DOAC do 48 h, nieznany czas lub zaawansowana niewydolność nerek','Heparyna niefrakcjonowana do 48 h i aPTT powyżej normy','Heparyna drobnocząsteczkowa w dawce leczniczej, poniżej 24 h'],p:'Leczenie przeciwpłytkowe, także podwójne, nie wyklucza trombolizy (35).'},
-{k:'inr',n:'INR',min:.5,max:20,dec:1,s:x=>x.ac===1},
+{k:'plt',n:'Płytki (tys./µl), jeśli znane',min:1,max:2000,opt:1,z:'od 100 {PTN 43}{ChPL}'},
+{k:'ac',l:'Leki przeciwzakrzepowe',o:['Brak lub tylko przeciwpłytkowe','Antagonista witaminy K','DOAC, ostatnia dawka ponad 48 h temu, bez zaawansowanej niewydolności nerek','DOAC do 48 h, nieznany czas lub zaawansowana niewydolność nerek','Heparyna niefrakcjonowana do 48 h i aPTT powyżej normy','Heparyna drobnocząsteczkowa w dawce leczniczej, poniżej 24 h'],ot:['','','','{PTN 39, 40}{ChPL}','{PTN 41}{ChPL}','{PTN 42}'],p:'Leczenie przeciwpłytkowe, także podwójne, nie wyklucza trombolizy (35).'},
+{k:'inr',n:'INR',min:.5,max:20,dec:1,s:x=>x.ac===1,z:'do 1,7 {PTN 36}{ChPL tenekteplazy}, do 1,3 {ChPL alteplazy}'},
 {c:'RED',l:'Zaznacz, jeśli występuje: odstąp od trombolizy',o:[
-['Silne podejrzenie krwotoku podpajęczynówkowego','16'],['Rozległa, wyraźna hipodensja odpowiadająca zawałowi','29'],['Ponad 10 mikrokrwawień lub rozległa syderoza','34'],['Istotne zaburzenie krzepnięcia','43'],['Krwawienie z przewodu pokarmowego lub moczowego w ciągu 1 miesiąca','67'],['Duża operacja lub rozległy uraz poza głową w ciągu 10 dni','69'],['Nakłucie lędźwiowe w ciągu 7 dni','73'],['Rozwarstwienie tętnicy wewnątrzczaszkowej','74'],['Ostre zapalenie trzustki','78'],['Zapalenie wsierdzia lub osierdzia','79'],['Nowotwór o wysokim ryzyku krwawienia','80'],['Poród lub cięcie cesarskie w ciągu 10 dni','86, 87'],['Izolowany udar siatkówki','88'],['Rozwarstwienie aorty, także podejrzewane','ChPL alteplazy, PTN tego nie omawia']]},
-{c:'YEL',l:'Zaznacz, jeśli występuje: decyzja indywidualna',o:[
-['Objawy szybko ustępują, ale nadal zagrażają niepełnosprawnością','19: można leczyć, nie czekaj na dalszą poprawę'],['Wczesne zmiany niedokrwienne na rozległym obszarze','30'],['Angiopatia amyloidowa','32'],['Przebyty udar','61, 62. ChPL: do 3 miesięcy przeciwwskazanie'],['Krwotok wewnątrzczaszkowy w wywiadzie','63, 64: warunkiem jest usunięta przyczyna'],['Zagrażające życiu krwawienie pozaczaszkowe w ciągu 3 miesięcy','65: warunkiem jest usunięta przyczyna'],['Krwawienie z przewodu pokarmowego lub moczowego 1–3 miesiące temu','66'],['Duża operacja lub uraz 11–30 dni temu','70'],['Niewielki zabieg w ciągu 1 miesiąca','72'],['Uraz głowy w ciągu 2 miesięcy','ChPL: przeciwwskazanie, brak osobnego zalecenia PTN'],['Świeży zawał serca','75'],['Czynna choroba wrzodowa lub żylaki przełyku','76: bez aktywnego krwawienia'],['Tętniak lub malformacja poza mózgiem','77'],['Retinopatia krwotoczna','81'],['Ciąża','84: przy planowanej trombektomii pomiń trombolizę']]},
-{c:'CHP',l:'Zaznacz, jeśli występuje: dodatkowe przeciwwskazania z ChPL',p:'PTN ich nie wymienia albo ocenia je łagodniej.',o:[
-['Uczulenie na alteplazę, tenekteplazę lub gentamycynę','ChPL: nie podawaj leku, na który chory jest uczulony. Gentamycyna dotyczy tylko tenekteplazy'],['Ciężka choroba wątroby: niewydolność, marskość, nadciśnienie wrotne, czynne zapalenie','ChPL obu leków'],['Przebyty udar i cukrzyca jednocześnie','ChPL obu leków'],['Nowotwór lub tętniak mózgu, operacja mózgu lub rdzenia w wywiadzie','ChPL obu leków: przeciwwskazanie. PTN 82, 83: przy łagodnym guzie, tętniaku lub malformacji mózgu sugeruje leczenie'],['Drgawki na początku udaru','ChPL alteplazy: przeciwwskazanie. Tenekteplaza: tylko gdy nie podejrzewasz choroby imitującej udar ani urazu głowy'],['Duża operacja, biopsja narządu lub ciężki uraz 1–3 miesiące temu','ChPL: przeciwwskazanie do 2 miesięcy (tenekteplaza) lub 3 miesięcy (alteplaza). PTN po 30 dniach zaleca leczyć'],['Istotne zaburzenie krzepnięcia w ciągu 6 miesięcy, obecnie wyrównane','ChPL obu leków'],['Masaż serca w ciągu 10 dni','ChPL alteplazy: przeciwwskazanie. Tenekteplaza: ostrożnie, jeśli trwał ponad 2 min'],['Wkłucie w ciągu 10 dni do naczynia, którego nie da się ucisnąć','ChPL alteplazy']]},
+['Silne podejrzenie krwotoku podpajęczynówkowego','','{PTN 16}{ChPL}'],['Rozległa, wyraźna hipodensja odpowiadająca zawałowi','','{PTN 29}'],['Ponad 10 mikrokrwawień lub rozległa syderoza','','{PTN 34}'],['Istotne zaburzenie krzepnięcia','','{PTN 43}{ChPL}'],['Krwawienie z przewodu pokarmowego lub moczowego w ciągu 1 miesiąca','ChPL alteplazy: jeśli było ciężkie','{PTN 67}{ChPL alteplazy}'],['Duża operacja lub rozległy uraz poza głową w ciągu 10 dni','','{PTN 69}{ChPL}'],['Nakłucie lędźwiowe w ciągu 7 dni','','{PTN 73}'],['Rozwarstwienie tętnicy wewnątrzczaszkowej','','{PTN 74}'],['Ostre zapalenie trzustki','','{PTN 78}{ChPL}'],['Zapalenie wsierdzia lub osierdzia','','{PTN 79}{ChPL}'],['Nowotwór o wysokim ryzyku krwawienia','','{PTN 80}{ChPL}'],['Poród lub cięcie cesarskie w ciągu 10 dni','','{PTN 86, 87}{ChPL alteplazy}'],['Izolowany udar siatkówki','','{PTN 88}'],['Rozwarstwienie aorty, także podejrzewane','PTN tego nie omawia','{ChPL alteplazy}']]},
+{c:'YEL',l:'Zaznacz, jeśli występuje: PTN pozostawia decyzję lekarzowi',p:'Jeśli obok jest znak ChPL, według ChPL to przeciwwskazanie.',o:[
+['Objawy szybko ustępują, ale nadal zagrażają niepełnosprawnością','Można leczyć, nie czekaj na dalszą poprawę','{PTN 19}{ChPL}'],['Wczesne zmiany niedokrwienne na rozległym obszarze','','{PTN 30}'],['Angiopatia amyloidowa','','{PTN 32}'],['Przebyty udar','ChPL: przeciwwskazanie do 3 miesięcy','{PTN 61, 62}{ChPL do 3 mies.}'],['Krwotok wewnątrzczaszkowy w wywiadzie','Warunkiem jest usunięta przyczyna','{PTN 63, 64}{ChPL alteplazy}'],['Zagrażające życiu krwawienie pozaczaszkowe w ciągu 3 miesięcy','Warunkiem jest usunięta przyczyna','{PTN 65}{ChPL alteplazy}'],['Krwawienie z przewodu pokarmowego lub moczowego 1–3 miesiące temu','','{PTN 66}'],['Duża operacja lub uraz 11–30 dni temu','','{PTN 70}{ChPL}'],['Niewielki zabieg w ciągu 1 miesiąca','','{PTN 72}'],['Świeży zawał serca','','{PTN 75}'],['Czynna choroba wrzodowa lub żylaki przełyku','Bez aktywnego krwawienia','{PTN 76}{ChPL}'],['Tętniak lub malformacja poza mózgiem','','{PTN 77}{ChPL}'],['Retinopatia krwotoczna','','{PTN 81}'],['Ciąża','PTN sugeruje leczyć. Przy planowanej trombektomii pomiń trombolizę','{PTN 84}']]},
+{c:'CHP',l:'Zaznacz, jeśli występuje: przeciwwskazania tylko z ChPL',p:'PTN ich nie wymienia albo zaleca inaczej.',o:[
+['Uczulenie na alteplazę, tenekteplazę lub gentamycynę','Nie podawaj leku, na który chory jest uczulony. Gentamycyna dotyczy tylko tenekteplazy','{ChPL}'],['Uraz głowy w ciągu 2 miesięcy','','{ChPL}'],['Ciężka choroba wątroby: niewydolność, marskość, nadciśnienie wrotne, czynne zapalenie','','{ChPL}'],['Przebyty udar i cukrzyca jednocześnie','','{ChPL}'],['Nowotwór lub tętniak mózgu, operacja mózgu lub rdzenia w wywiadzie','PTN 82, 83: przy łagodnym guzie, tętniaku lub malformacji mózgu sugeruje leczyć','{ChPL}'],['Drgawki na początku udaru','Tenekteplaza: tylko gdy nie podejrzewasz choroby imitującej udar ani urazu głowy','{ChPL alteplazy}'],['Duża operacja, biopsja narządu lub ciężki uraz 1–3 miesiące temu','Tenekteplaza: do 2 miesięcy, alteplaza: do 3 miesięcy. PTN po 30 dniach zaleca leczyć','{ChPL}'],['Istotne zaburzenie krzepnięcia w ciągu 6 miesięcy, obecnie wyrównane','','{ChPL}'],['Masaż serca w ciągu 10 dni','Tenekteplaza: ostrożnie, jeśli trwał ponad 2 min','{ChPL alteplazy}'],['Wkłucie w ciągu 10 dni do naczynia, którego nie da się ucisnąć','','{ChPL alteplazy}']]},
 {k:'ok',l:'Czy sprawdzono wszystkie listy przeciwwskazań?',o:['Tak, sprawdzone','Jeszcze nie']}
 ];
 const QK=Object.fromEntries(PQ.filter(q=>q.k&&!q.h).map(q=>[q.k,q]));
@@ -560,24 +562,24 @@ function doses(w){
 function strokeEval(x){
  const red=[],fix=[],warn=[],miss=[],N=k=>val(k,x),nih=N('nihss'),mrs=N('mrs');
  PQ.forEach(q=>{if(q.h||q.c||q.opt||!vis(q,x))return;if(q.o?x[q.k]==null:isNaN(N(q.k)))miss.push(q.n||q.l)});
- if(x.img===1)red.push('Świeża krew wewnątrz czaszki (27)');
+ if(x.img===1)red.push('Świeża krew wewnątrz czaszki {PTN 27}{ChPL}');
  if(x.img===2)miss.push('Wynik TK lub RM głowy');
- if(x.dis===1)red.push('Deficyt nie zagraża niepełnosprawnością (18)');
- if(x.t===5)red.push('Ponad 24 h, poza oknami leczenia w wytycznych');
- if(N('plt')<100)red.push('Płytki poniżej 100 tys./µl (43)');
- if(x.ac===1&&N('inr')>1.7)red.push('INR powyżej 1,7 (36)');
- if(x.ac===4)red.push('Heparyna niefrakcjonowana i wydłużone aPTT (41)');
- if(x.ac===5)red.push('Heparyna drobnocząsteczkowa w dawce leczniczej (42)');
- PQ.filter(q=>q.c).forEach(q=>q.o.forEach((o,i)=>{if(x[q.c+i])(q.c==='RED'?red:warn).push(o[0]+' ('+o[1]+')')}));
+ if(x.dis===1)red.push('Deficyt nie zagraża niepełnosprawnością {PTN 18}{ChPL}');
+ if(x.t===5)red.push('Ponad 24 h, poza oknami leczenia {PTN}{ChPL}');
+ if(N('plt')<100)red.push('Płytki poniżej 100 tys./µl {PTN 43}{ChPL}');
+ if(x.ac===1&&N('inr')>1.7)red.push('INR powyżej 1,7 {PTN 36}{ChPL}');
+ if(x.ac===4)red.push('Heparyna niefrakcjonowana i wydłużone aPTT {PTN 41}{ChPL}');
+ if(x.ac===5)red.push('Heparyna drobnocząsteczkowa w dawce leczniczej {PTN 42}');
+ PQ.filter(q=>q.c).forEach(q=>q.o.forEach((o,i)=>{if(x[q.c+i])(q.c==='RED'?red:warn).push(o[0]+(o[1]?'. '+o[1]:'')+' '+o[2])}));
  if(x.ok===1)miss.push('Sprawdzenie list przeciwwskazań');
- if(N('sbp')>=185||N('dbp')>=110)fix.push('Ciśnienie ma być poniżej 185/110. PTN nie zaleca rutynowego obniżania, ale w wybranych przypadkach można je szybko i bezpiecznie obniżyć (49–51)');
- if(N('glu')<50)fix.push('Wyrównaj hipoglikemię i oceń ponownie, czy objawy się utrzymują (47)');
- if(N('glu')>400)fix.push('Obniż glikemię i oceń ponownie, czy objawy się utrzymują (48)');
- if(x.ac===3)warn.push('DOAC do 48 h lub nieznany czas: jeśli można, wybierz trombektomię (39). Inaczej tromboliza po indywidualnej decyzji: przy braku aktywności leku (stężenie <50 ng/ml lub anty-Xa <0,5 U/ml, dla dabigatranu TT, dTT lub anty-IIa w normie), po idarucyzumabie przy dabigatranie albo niezależnie od stężenia (40)');
- if(nih>25&&x.t===0)warn.push('NIHSS powyżej 25: przeciwwskazanie według ChPL obu leków');
- if(x.ac===1&&N('inr')>1.3&&N('inr')<=1.7)warn.push('INR 1,3–1,7: PTN zaleca leczyć (36), ChPL tenekteplazy dopuszcza do 1,7, ale ChPL alteplazy podaje przeciwwskazanie powyżej 1,3');
- if(N('w')<=50)warn.push('Masa do 50 kg: mało danych dla tenekteplazy, oceń korzyść i ryzyko (ChPL)');
- if(N('age')>80)warn.push('Wiek powyżej 80 lat nie wyklucza leczenia (20), ale ryzyko krwawienia jest większe');
+ if(N('sbp')>=185||N('dbp')>=110)fix.push('Ciśnienie ma być poniżej 185/110. PTN nie zaleca rutynowego obniżania, ale w wybranych przypadkach można je szybko i bezpiecznie obniżyć {PTN 49–51}{ChPL}');
+ if(N('glu')<50)fix.push('Wyrównaj hipoglikemię i oceń ponownie, czy objawy się utrzymują {PTN 47}{ChPL}');
+ if(N('glu')>400)fix.push('Obniż glikemię i oceń ponownie, czy objawy się utrzymują {PTN 48}{ChPL}');
+ if(x.ac===3)warn.push('DOAC do 48 h lub nieznany czas: jeśli można, wybierz trombektomię. Inaczej tromboliza po indywidualnej decyzji: przy braku aktywności leku (stężenie <50 ng/ml lub anty-Xa <0,5 U/ml, dla dabigatranu TT, dTT lub anty-IIa w normie), po idarucyzumabie przy dabigatranie albo niezależnie od stężenia {PTN 39, 40}{ChPL}');
+ if(nih>25&&x.t===0)warn.push('NIHSS powyżej 25 {ChPL}');
+ if(x.ac===1&&N('inr')>1.3&&N('inr')<=1.7)warn.push('INR 1,3–1,7: PTN i ChPL tenekteplazy dopuszczają leczenie, alteplaza jest przeciwwskazana {ChPL alteplazy}');
+ if(N('w')<=50)warn.push('Masa do 50 kg: mało danych dla tenekteplazy, oceń korzyść i ryzyko {ChPL tenekteplazy}');
+ if(N('age')>80)warn.push('Wiek powyżej 80 lat nie wyklucza leczenia, ale ryzyko krwawienia jest większe {PTN 20}{ChPL}');
  // Ścieżka kwalifikacji
  let path='',fail=[];
  const P=N('pen'),C=N('core'),Q=N('ratio'),chk=(a,arr)=>arr.filter(z=>!z[0]).map(z=>z[1]);
@@ -595,8 +597,8 @@ function strokeEval(x){
   const best=c.sort((a,b)=>a[1].length-b[1].length)[0];if(best){path=best[0];fail=best[1]}
   if(x.v===5&&x.t===3){miss.push('Ocena naczyń (angio-TK lub angio-RM)');fail=[]}
  }
- const late=x.t>=1&&x.t<=3;
- if(late)warn.push('Oba leki są zarejestrowane do 4,5 h, dalsze okna to zastosowanie poza ChPL');
+ const late=x.t>=1&&x.t<=4;
+ if(late)warn.push('Oba leki są zarejestrowane do 4,5 h, dalsze okna i nieznany czas to zastosowanie poza rejestracją {ChPL}');
  const lvl=red.length?'r':miss.length?'m':fail.length?'n':fix.length?'f':warn.length?'y':'g';
  return{red,fix,warn,miss,path,fail,lvl};
 }
@@ -619,7 +621,9 @@ function evtEval(x){
  return h6&&age<80&&x.mass===1?['y','Trombektomia uzasadniona w wybranych przypadkach','Do 6 h, ASPECTS 0–2, wiek poniżej 80 lat, bez istotnego efektu masy. Skonsultuj ośrodek trombektomii.']:IND('ASPECTS 0–2 poza warunkami zalecenia.');
 }
 const LV={r:['r','Odstąp od trombolizy'],m:['','Uzupełnij dane do decyzji'],n:['r','Kryteria ścieżki niespełnione'],f:['y','Najpierw skoryguj parametry'],y:['y','Można leczyć po indywidualnej decyzji'],g:['g','Kryteria trombolizy spełnione']};
-const ul=a=>a.length?'<ul>'+a.map(z=>'<li>'+esc(z)+'</li>').join('')+'</ul>':'';
+const tg=z=>z.replace(/\{([^}]+)\}/g,(_,t)=>`<span class="sr ${t.startsWith('ChPL')?'c':t.startsWith('PTN')?'p':''}">${t}</span>`);
+const tx=z=>z.replace(/((?: ?\{[^}]+\})+)/g,m=>' ['+[...m.matchAll(/\{([^}]+)\}/g)].map(k=>k[1]).join('; ')+']');
+const ul=a=>a.length?'<ul>'+a.map(z=>'<li>'+tg(esc(z))+'</li>').join('')+'</ul>':'';
 const CAUSE=['Migotanie przedsionków','Zwężenie tętnicy szyjnej po stronie udaru','Udar nieserco­wopochodny bez istotnego zwężenia'.replace('\u00ad',''),'PFO bez innej przyczyny','Udar o nieustalonej przyczynie (ESUS)'];
 const SEC=[
 x=>'<p><b>Doustna antykoagulacja jest wskazana.</b> Udar daje 2 pkt w <a href="#cha">CHA₂DS₂-VA</a>, a od 2 pkt ESC ją zaleca. Preferowany DOAC, o ile nie ma mechanicznej zastawki lub istotnego zwężenia mitralnego.</p><ul><li>Wczesny start w badaniu ELAN: do 48 h przy małym lub średnim zawale, 6.–7. dzień przy dużym.</li><li>Późniejszy start: 3.–4. dzień przy małym, 6.–7. przy średnim, 12.–14. przy dużym.</li><li>Wielkość zawału oceniaj w obrazowaniu, nie według NIHSS.</li><li>Najpierw wyklucz krwawienie, a po trombolizie odczekaj 24 h i wykonaj kontrolne TK lub RM.</li></ul><small>Dawki i przeciwwskazania: <a href="#lek-noac">porównanie NOAC</a>, <a href="#lek-warfaryna">warfaryna</a>, <a href="#lek-acenokumarol">acenokumarol</a>, <a href="#lek-inr">docelowy INR</a>. ESC 2024, badanie ELAN 2023. Ryzyko krwawienia: <a href="#hasbled">HAS-BLED</a></small>',
@@ -632,10 +636,10 @@ function buildPath(){
  $('pnav').innerHTML=[['krok1','Czas'],['krok2','Obraz'],['krok3','Bezpieczeństwo'],['wynik','Wynik'],['dawka','Dawka'],['evts','Trombektomia'],['po','Po leczeniu'],['wtorna','Profilaktyka']].map(z=>`<button type="button" data-j="${z[0]}">${z[1]}</button>`).join('');
  const x=st.path;
  $('pf1').innerHTML=PQ.map(q=>{
-  if(q.h)return`<h3 id="${q.k}">${esc(q.h)}</h3>`+(q.k==='krok1'?`<div class="num" style="border:0"><label for="dt">Policz czas<small>Ostatnio widziany bez objawów</small></label></div><input type="datetime-local" class="dt" id="dt" value="${esc(x.dt||'')}"><p class="hint" id="dtx" style="margin-top:6px"></p>`:'');
-  if(q.c)return`<fieldset><legend>${esc(q.l)}</legend>${q.p?`<p class="hint">${esc(q.p)}</p>`:''}`+q.o.map((o,i)=>`<label class="o"><input type="checkbox" id="p-${q.c}${i}" data-p="${q.c+i}"${x[q.c+i]?' checked':''}><span>${esc(o[0])}</span><em></em></label>`).join('')+'</fieldset>';
-  if(q.o)return`<fieldset data-q="${q.k}"><legend>${esc(q.l)}</legend>${q.p?`<p class="hint">${esc(q.p)}</p>`:''}`+q.o.map((o,i)=>`<label class="o"><input type="radio" name="p-${q.k}" id="p-${q.k}-${i}" data-p="${q.k}" value="${i}"${x[q.k]===i?' checked':''}><span>${esc(o)}</span><em></em></label>`).join('')+'</fieldset>';
-  return`<div class="num" data-q="${q.k}"><label for="p-${q.k}">${esc(q.n)}<small>${q.k==='nihss'?'<a href="#nihss" style="color:inherit">Policz NIHSS</a>':q.k==='asp'?'<a href="#aspects" style="color:inherit">Policz ASPECTS</a>':q.min+'–'+q.max}</small></label><input type="text" inputmode="${q.dec?'decimal':'numeric'}" autocomplete="off" id="p-${q.k}" data-p="${q.k}" value="${esc(x[q.k]??'')}"></div>`}).join('');
+  if(q.h)return`<h3 id="${q.k}">${esc(q.h)}</h3>`+(q.k==='krok3'?'<p class="key2">'+tg('{PTN 16}')+' wytyczne PTN 2026 i numer zalecenia<br>'+tg('{ChPL}')+' charakterystyka alteplazy i tenekteplazy</p>':'')+(q.k==='krok1'?`<div class="num" style="border:0"><label for="dt">Policz czas<small>Ostatnio widziany bez objawów</small></label></div><input type="datetime-local" class="dt" id="dt" value="${esc(x.dt||'')}"><p class="hint" id="dtx" style="margin-top:6px"></p>`:'');
+  if(q.c)return`<fieldset><legend>${esc(q.l)}</legend>${q.p?`<p class="hint">${esc(q.p)}</p>`:''}`+q.o.map((o,i)=>`<label class="o"><input type="checkbox" id="p-${q.c}${i}" data-p="${q.c+i}"${x[q.c+i]?' checked':''}><span>${esc(o[0])}<span class="srs">${tg(o[2])}</span></span><em></em></label>`).join('')+'</fieldset>';
+  if(q.o)return`<fieldset data-q="${q.k}"><legend>${esc(q.l)}</legend>${q.p?`<p class="hint">${esc(q.p)}</p>`:''}`+q.o.map((o,i)=>`<label class="o"><input type="radio" name="p-${q.k}" id="p-${q.k}-${i}" data-p="${q.k}" value="${i}"${x[q.k]===i?' checked':''}><span>${esc(o)}${q.ot&&q.ot[i]?`<span class="srs">${tg(q.ot[i])}</span>`:''}</span><em></em></label>`).join('')+'</fieldset>';
+  return`<div class="num" data-q="${q.k}"><label for="p-${q.k}">${esc(q.n)}<small>${q.k==='nihss'?'<a href="#nihss" style="color:inherit">Policz NIHSS</a>':q.k==='asp'?'<a href="#aspects" style="color:inherit">Policz ASPECTS</a>':q.z?tg(q.z):q.min+'–'+q.max}</small></label><input type="text" inputmode="${q.dec?'decimal':'numeric'}" autocomplete="off" id="p-${q.k}" data-p="${q.k}" value="${esc(x[q.k]??'')}"></div>`}).join('');
  tick();upPath();
 }
 // Czas liczony na bieżąco, przedział wybiera się sam
@@ -676,7 +680,7 @@ function pathText(){
  o.push('Tromboliza: '+LV[r.lvl][1]+(r.path?'. Ścieżka: '+r.path:''));
  [['Przeciwwskazania',r.red],['Niespełnione warunki',r.lvl==='m'||r.lvl==='r'?[]:r.fail],['Do korekty',r.fix],['Uwagi',r.warn],['Brak danych',r.miss]].forEach(z=>{if(z[1].length)o.push(z[0]+': '+z[1].join('; '))});
  const w=val('w',x);if(!isNaN(w)&&'fyg'.includes(r.lvl)){const d=doses(w);o.push(`Dawka wyliczona dla ${pl(w)} kg: tenekteplaza ${pl(d.tnk.mg)} mg (${pl(d.tnk.ml)} ml) albo alteplaza ${pl(d.alt.tot)} mg (bolus ${pl(d.alt.bol)} mg, wlew ${pl(d.alt.inf)} mg/60 min)`)}
- o.push('Trombektomia (AHA/ASA 2026): '+E[1]);if(x.cause!=null)o.push('Przyczyna: '+CAUSE[x.cause]);return o.join('\n');
+ o.push('Trombektomia (AHA/ASA 2026): '+E[1]);if(x.cause!=null)o.push('Przyczyna: '+CAUSE[x.cause]);return tx(o.join('\n'));
 }
 const onP=e=>{const el=e.target,k=el.dataset.p,x=st.path;
  if(el.id==='dt'){x.dt=el.value;x.auto=true;if(x.t===4)x.t=null;tick();upPath();save();return}
@@ -742,27 +746,27 @@ function acEval(x){
  const w=hv('w',x),S=(...a)=>a;
  if(x.ac==null)return S('m','Wybierz lek',[]);
  const stop='Odstaw lek i odwróć działanie jak najszybciej.';
- const PC='4F-PCC 37,5–50 j./kg'+(isNaN(w)?'. Wpisz masę ciała, żeby policzyć dawkę.':', czyli '+iu(37.5*w)+'–'+iu(50*w)+' j. przy masie '+pl(w)+' kg.')+' Dawka z ESO 2019, słabe dowody. PTN jej nie podaje.';
+ const PC='4F-PCC 37,5–50 j./kg'+(isNaN(w)?'. Wpisz masę ciała, żeby policzyć dawkę.':', czyli '+iu(37.5*w)+'–'+iu(50*w)+' j. przy masie '+pl(w)+' kg.')+' Słabe dowody, PTN nie podaje dawki {ESO 2019}';
  switch(x.ac){
- case 0:return S('g','Bez leczenia odwracającego',['Kwasu traneksamowego i rFVIIa PTN nie zaleca.']);
+ case 0:return S('g','Bez leczenia odwracającego',['Kwasu traneksamowego i rFVIIa nie zaleca się {PTN}']);
  case 1:{const n=hv('inr',x);if(isNaN(n))return S('m','Wpisz INR',[stop]);
-  if(n<1.3)return S('g','INR poniżej progu leczenia',['PTN zaleca PCC i witaminę K od INR 1,3.']);
+  if(n<1.3)return S('g','INR poniżej progu leczenia',['PCC i witamina K są zalecane od INR 1,3 {PTN}']);
   const h=n>=2,a=h?20:10,b=h?50:20;
-  return S('r',isNaN(w)?'4F-PCC '+a+'–'+b+' j./kg':'4F-PCC '+iu(a*w)+'–'+iu(b*w)+' j. i witamina K 10 mg',[(isNaN(w)?'Wpisz masę ciała, żeby policzyć dawkę.':a+'–'+b+' j./kg przy masie '+pl(w)+' kg.')+(h?(isNaN(w)?' W badaniu INCH podano 30 j./kg.':' W badaniu INCH podano 30 j./kg, czyli '+iu(30*w)+' j.'):' Przy INR 1,3–1,9 dowody są słabsze.'),'Witamina K 10 mg dożylnie.','Sprawdź dawkę maksymalną w ChPL preparatu. Po podaniu kontroluj INR, bo może ponownie wzrosnąć.'])}
- case 2:return S('r','Idarucyzumab 5 g dożylnie',['Dwie dawki po 2,5 g, jedna po drugiej: wlewy po 5–10 min albo bolus. Według PTN odstęp do 15 min.','Gdy jest niedostępny, podaj 4F-PCC lub PCC.','Węgiel aktywowany można rozważyć 2–8 h po ostatniej dawce.']);
+  return S('r',isNaN(w)?'4F-PCC '+a+'–'+b+' j./kg':'4F-PCC '+iu(a*w)+'–'+iu(b*w)+' j. i witamina K 10 mg',[(isNaN(w)?'Wpisz masę ciała, żeby policzyć dawkę.':a+'–'+b+' j./kg przy masie '+pl(w)+' kg.')+(h?(isNaN(w)?' W badaniu INCH podano 30 j./kg.':' W badaniu INCH podano 30 j./kg, czyli '+iu(30*w)+' j.'):' Przy INR 1,3–1,9 dowody są słabsze.'),'Witamina K 10 mg dożylnie {PTN}','Sprawdź dawkę maksymalną w ChPL preparatu. Po podaniu kontroluj INR, bo może ponownie wzrosnąć {ESO}'])}
+ case 2:return S('r','Idarucyzumab 5 g dożylnie',['Dwie dawki po 2,5 g, jedna po drugiej: wlewy po 5–10 min albo bolus, odstęp do 15 min {PTN}{ChPL}','Gdy jest niedostępny, podaj 4F-PCC lub PCC {PTN}','Węgiel aktywowany można rozważyć 2–8 h po ostatniej dawce {PTN}']);
  case 3:case 4:{
   const d=hv('ld',x),lim=x.ac===3?5:10,hi=d>lim&&x.lt===0,o=[];let t,l='r';
   if(isNaN(d)||x.lt==null||x.prog==null||x.thr==null)return S('m','Uzupełnij dawkę, czas, progresję i ryzyko zakrzepowe',[stop]);
   const ok=x.prog===0||x.thr===1;
-  if(x.lt===2){t='4F-PCC, andeksanet bez ustalonej dawki';o.push('ChPL nie podaje schematu przy nieznanym czasie ostatniej dawki.')}
-  else if(!ok){t='4F-PCC, andeksanet niezalecany';o.push('Bez progresji i przy dużym ryzyku zakrzepowym eksperci PTN odradzają andeksanet (9 z 12).')}
-  else{t='Andeksanet, '+(hi?'duża':'mała')+' dawka albo 4F-PCC';o.push(hi?'Bolus 800 mg w ok. 30 min (30 mg/min), potem wlew 960 mg przez 120 min (8 mg/min).':'Bolus 400 mg w ok. 15 min (30 mg/min), potem wlew 480 mg przez 120 min (4 mg/min).',x.prog===0?'Progresja: eksperci PTN zalecają niezależnie od ryzyka zakrzepowego (12 z 12).':'Bez progresji, małe ryzyko zakrzepowe: eksperci PTN zalecają (9 z 12).','Zwiększa ryzyko zakrzepicy tętniczej i żylnej, a w badaniu ANNEXA-I nie poprawił sprawności ani przeżycia. Po podaniu heparyna może nie działać, co ma znaczenie przed operacją.','W USA lek wycofano w grudniu 2025, a AHA/ASA 2026 zaleca PCC. Sprawdź dostępność w swoim szpitalu.')}
-  o.push(PC,'Węgiel aktywowany można rozważyć 2–8 h po ostatniej dawce.');return S(l,t,o)}
- case 5:return S('r','4F-PCC',['Andeksanet nie jest zarejestrowany przy edoksabanie.',PC,'Węgiel aktywowany można rozważyć 2–8 h po ostatniej dawce.']);
- case 6:return S('r','Siarczan protaminy, najwyżej 50 mg',['Dożylnie, powoli, co najmniej 10 min. 1 mg neutralizuje 115 j. heparyny (ChPL Heparinum WZF). Uważaj na spadek ciśnienia i bradykardię.']);
- case 7:return S('r','Siarczan protaminy',['Zwykle 1 mg na 1 mg enoksaparyny lub na 100 j. anty-Xa, powoli. Odwraca działanie tylko częściowo.']);
- case 8:return S('y','Można rozważyć 4F-PCC',['Słabe dowody.']);
- case 9:return x.op==null?S('m','Czy planowana jest pilna operacja?',['Od tego zależy, czy rozważyć płytki.']):x.op===0?S('y','Można rozważyć przetoczenie płytek',['Dotyczy chorych zakwalifikowanych do pilnej operacji neurochirurgicznej.']):S('g','Nie przetaczaj płytek',['Bez planowanej operacji PTN tego nie zaleca.']);
+  if(x.lt===2){t='4F-PCC, andeksanet bez ustalonej dawki';o.push('Brak schematu przy nieznanym czasie ostatniej dawki {ChPL}')}
+  else if(!ok){t='4F-PCC, andeksanet niezalecany';o.push('Bez progresji i przy dużym ryzyku zakrzepowym eksperci odradzają andeksanet, 9 z 12 {PTN}')}
+  else{t='Andeksanet, '+(hi?'duża':'mała')+' dawka albo 4F-PCC';o.push(hi?'Bolus 800 mg w ok. 30 min (30 mg/min), potem wlew 960 mg przez 120 min (8 mg/min) {PTN}{ChPL}':'Bolus 400 mg w ok. 15 min (30 mg/min), potem wlew 480 mg przez 120 min (4 mg/min) {PTN}{ChPL}',x.prog===0?'Progresja: eksperci zalecają niezależnie od ryzyka zakrzepowego, 12 z 12 {PTN}':'Bez progresji, małe ryzyko zakrzepowe: eksperci zalecają, 9 z 12 {PTN}','Zwiększa ryzyko zakrzepicy tętniczej i żylnej, a w badaniu ANNEXA-I nie poprawił sprawności ani przeżycia. Po podaniu heparyna może nie działać, co ma znaczenie przed operacją {ChPL}','W USA lek wycofano w grudniu 2025, a AHA/ASA 2026 zaleca PCC. Sprawdź dostępność w swoim szpitalu.')}
+  o.push(PC,'Węgiel aktywowany można rozważyć 2–8 h po ostatniej dawce {PTN}');return S(l,t,o)}
+ case 5:return S('r','4F-PCC',['Andeksanet nie jest zarejestrowany przy edoksabanie {ChPL}',PC,'Węgiel aktywowany można rozważyć 2–8 h po ostatniej dawce {PTN}']);
+ case 6:return S('r','Siarczan protaminy, najwyżej 50 mg',['Dożylnie, powoli, co najmniej 10 min {PTN}','1 mg neutralizuje 115 j. heparyny. Uważaj na spadek ciśnienia i bradykardię {ChPL}']);
+ case 7:return S('r','Siarczan protaminy',['Zwykle 1 mg na 1 mg enoksaparyny lub na 100 j. anty-Xa, powoli. Odwraca działanie tylko częściowo {PTN}']);
+ case 8:return S('y','Można rozważyć 4F-PCC',['Słabe dowody {PTN}']);
+ case 9:return x.op==null?S('m','Czy planowana jest pilna operacja?',['Od tego zależy, czy rozważyć płytki.']):x.op===0?S('y','Można rozważyć przetoczenie płytek',['Dotyczy chorych zakwalifikowanych do pilnej operacji neurochirurgicznej {PTN}']):S('g','Nie przetaczaj płytek',['Bez planowanej operacji nie zaleca się {PTN}']);
  default:return S('r','Natychmiast przerwij wlew alteplazy',['Dalsze postępowanie: algorytm udaru, krok 7, część o pogorszeniu.']);
  }}
 function neuroEval(x){
@@ -815,7 +819,7 @@ function upH(){
 <details id="hd1"><summary>Leki dożylne na ciśnienie</summary><div class="txt"><ul><li>Urapidyl: 12,5–25 mg w bolusie lub 5–40 mg/h we wlewie.</li><li>Labetalol: 20–80 mg w bolusie co 10 min, najwyżej 300 mg, lub 0,5–2 mg/min.</li><li>Nikardypina: 5–15 mg/h.</li><li>Furosemid: 20–40 mg w bolusie.</li></ul><small>SChN PTN 2025. Labetalol i nikardypina w Polsce tylko na specjalne zapotrzebowanie.</small></div></details>
 <h3 id="hac">6. Odwrócenie działania leków</h3>${hbox(A,'SChN PTN 2025, ESO 2019, ChPL andeksanetu i idarucyzumabu.'+(x.ac===10?' <a href="#udar">Algorytm udaru</a>':''))}
 <h3 id="hnc">7. Neurochirurgia i przyczyna</h3>${hbox(N,'SChN PTN 2025, AHA/ASA 2026')}${hbox(V,'SChN PTN 2025')}
-<h3 id="hdo">8. Pierwsze dni</h3><div class="txt"><ul><li>Oddział udarowy, a w uzasadnionych przypadkach OIT lub neurochirurgia.</li><li>Kontrolne TK w pierwszej dobie, potem przy każdej zmianie stanu.</li><li>Uciskowe urządzenia pneumatyczne (IPC) od pierwszej doby u niechodzących.</li><li>Profilaktyczna heparyna po 24–48 h, jeśli krwiak jest stabilny w TK. Dawki: <a href="#lek-enoksaparyna">enoksaparyna</a>, <a href="#lek-nadroparyna">nadroparyna</a>, <a href="#lek-dalteparyna">dalteparyna</a>.</li><li>Lecz gorączkę, unikaj hiper- i hipoglikemii, hiponatremii i hipowolemii.</li><li>Przy wzroście ciśnienia śródczaszkowego można przejściowo rozważyć bolus leku hiperosmolarnego.</li><li>EEG co najmniej 24 h, gdy zaburzenia świadomości są nieproporcjonalne do uszkodzenia.</li></ul><p><b>Nie stosuj</b></p><ul><li>Steroidów.</li><li>Leków przeciwpadaczkowych, jeśli nie było napadu.</li><li>Kwasu traneksamowego i rFVIIa.</li></ul><small>SChN PTN 2025</small></div>
+<h3 id="hdo">8. Pierwsze dni</h3><div class="txt"><ul><li>Oddział udarowy, a w uzasadnionych przypadkach OIT lub neurochirurgia.</li><li>Kontrolne TK w pierwszej dobie, potem przy każdej zmianie stanu.</li><li>Uciskowe urządzenia pneumatyczne (IPC) od pierwszej doby u niechodzących.</li><li>Profilaktyczna heparyna po 24–48 h, jeśli krwiak jest stabilny w TK. Dawki: <a href="#lek-enoksaparyna">enoksaparyna</a>, <a href="#lek-nadroparyna">nadroparyna</a>, <a href="#lek-dalteparyna">dalteparyna</a>.</li><li>Lecz gorączkę, unikaj hiper- i hipoglikemii, hiponatremii i hipowolemii.</li><li>Przy wzroście ciśnienia śródczaszkowego można przejściowo rozważyć bolus leku hiperosmolarnego.</li><li>EEG co najmniej 24 h, gdy zaburzenia świadomości są nieproporcjonalne do uszkodzenia.</li></ul><p><b>Nie stosuj</b> <span class="sr p">PTN</span></p><ul><li>Steroidów.</li><li>Leków przeciwpadaczkowych, jeśli nie było napadu.</li><li>Kwasu traneksamowego i rFVIIa.</li></ul><small>SChN PTN 2025</small></div>
 <h3 id="hsec">9. Po krwotoku</h3><div class="txt"><ul><li><b>Ciśnienie:</b> długoterminowo poniżej 130/80 mm Hg.</li><li><b>Leki przeciwpłytkowe:</b> przy wyraźnym wskazaniu powrót wydaje się bezpieczny.</li><li><b>Migotanie przedsionków:</b> decyzja indywidualna. DOAC zmniejszają ryzyko niedokrwienia, ale zwiększają ryzyko dużych krwawień. Uwzględnij lokalizację krwotoku, obraz RM i wolę chorego. Pomocne: <a href="#lek-noac">dawki NOAC</a>, <a href="#cha">CHA₂DS₂-VA</a>, <a href="#hasbled">HAS-BLED</a>.</li><li><b>Zastawka mechaniczna lub LVAD:</b> powrót do antykoagulacji zwykle po 6–14 dniach.</li><li><b>Zamknięcie uszka lewego przedsionka:</b> możliwa alternatywa, ale nie wykazano, że jest równoważna antykoagulacji.</li><li><b>Statyny:</b> bilans korzyści i ryzyka jest nierozstrzygnięty, decyduj indywidualnie.</li><li><b>Alkohol:</b> odstawić lub znacznie ograniczyć.</li></ul><p>Większe ryzyko nawrotu: krwotok płatowy, mikrokrwawienia, syderoza powierzchniowa, starszy wiek, nadciśnienie.</p><small>AHA/ASA 2026. Wytyczne PTN 2025 dotyczą tylko ostrej fazy. Przy wypisie: <a href="#mrs">mRS</a>, <a href="#barthel">Barthel</a></small></div>`;
  $('hst').textContent=now.length?'Pilne działania: '+now.length+(M.length?', brakuje danych: '+M.length:''):M.length?'Uzupełnij dane: brakuje '+M.length:nx.length?'Do rozważenia: '+nx.length:'Bez pilnych interwencji';
  $('hst').style.color=now.length?'#ffaba3':M.length?'#fdf6e3':nx.length?'#ffd27a':'#9fe3bd';$('hman').hidden=true;$('hcp').textContent='Kopiuj';
@@ -825,7 +829,7 @@ function ichText(){
  HQ.forEach(q=>{if(q.h||q.abc||!vis(q,x))return;if(q.o){if(x[q.k]!=null)o.push(q.l+': '+q.o[x[q.k]])}else if(!isNaN(hv(q.k,x)))o.push(q.n+': '+pl(hv(q.k,x)))});
  if(P)o.push('ICH Score: '+P.t+'/6');
  [['Ciśnienie',bpEval(x)],['Odwrócenie działania leków',acEval(x)],['Neurochirurgia',neuroEval(x)],['Przyczyna naczyniowa',vascEval(x)]].forEach(z=>o.push(z[0]+': '+[z[1][1],...z[1][2]].map(t=>t.replace(/\.$/,'')).join('. ')+'.'));
- if(M.length)o.push('Brak danych: '+M.join('; '));return o.join('\n');
+ if(M.length)o.push('Brak danych: '+M.join('; '));return tx(o.join('\n'));
 }
 $('path2').addEventListener('input',e=>{const el=e.target,k=el.dataset.p,x=st.ich;if(!k)return;
  x[k]=el.type==='radio'?+el.value:el.value;
