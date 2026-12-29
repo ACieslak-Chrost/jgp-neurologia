@@ -28,9 +28,18 @@ header .w{position:relative;padding-block:24px 18px}
 h1{font-size:clamp(32px,8vw,44px);line-height:1.05;max-width:8em}
 #q{width:100%;margin-top:18px;height:52px;border:2px solid var(--on);border-radius:10px;background:#fff;color:#1b1608;padding:0 14px;font-size:17px}
 #q::placeholder{color:#665d47}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
-.chips button{flex:none;border:1px solid var(--line);background:none;border-radius:22px;padding:0 14px}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .w{display:grid;grid-template-columns:repeat(3,1fr)}
+.tabs button{border:0;background:none;color:var(--dim);min-height:52px;padding:0 2px;border-bottom:4px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--amber)}
+.let{font-size:17px;padding:20px 0 4px;color:var(--mid)}
+.lead{color:var(--dim);font-size:15px;padding-top:14px}
+.d{border-top:1px solid var(--line)}.d summary{display:grid;grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:10px;padding:13px 0;cursor:pointer;list-style:none}
+.d summary::-webkit-details-marker{display:none}.d summary b{font-size:18px;line-height:1.25}.d summary small{color:var(--dim);font-size:14px;margin-left:8px;white-space:nowrap}
+.d summary span{color:var(--dim);font-size:15px;line-height:1.4;display:block}
+.d summary::after{content:"";width:9px;height:9px;border:solid var(--dim);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-4px 4px 0}.d[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.d[open]{border-left:4px solid var(--amber);padding-left:12px;margin-bottom:14px}.d[open] summary span{display:none}
+.d .go{margin:0 0 12px}
 .dx{font-size:21px;line-height:1.2;padding:22px 0 6px}.dx small{font-size:14px;color:var(--dim);font-weight:400;margin-left:6px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 48px;border-top:1px solid var(--line)}
 .row a{color:inherit;text-decoration:none;padding:13px 0;display:block}
@@ -39,7 +48,7 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;max-width:8em}
 .fav{border:0;background:none;font-size:22px;color:var(--dim)}.fav[aria-pressed=true]{color:var(--mid)}
 .ptn{display:inline-block;font-size:13px;font-weight:700;line-height:1;padding:4px 7px;border-radius:5px;margin-left:8px;border:1.5px solid var(--ink);vertical-align:2px;white-space:nowrap}
 .ptn.z{background:var(--ink);color:var(--bg)}
-#pf{border:1px solid var(--line);background:none;border-radius:22px;padding:0 14px}#pf[aria-pressed=true]{background:var(--amber);color:var(--on);border-color:var(--amber);font-weight:700}
+#pf{margin-top:14px;border:1px solid var(--line);background:none;border-radius:22px;padding:0 14px}#pf[aria-pressed=true]{background:var(--amber);color:var(--on);border-color:var(--amber);font-weight:700}
 .key{color:var(--dim);font-size:14px;margin-top:8px;line-height:1.9}.key .ptn{margin-left:0;color:var(--ink)}.key .ptn.z{color:var(--bg)}
 .foot{color:var(--dim);font-size:14px;padding-block:28px 40px}
 </style>
@@ -49,7 +58,9 @@ h1{font-size:clamp(32px,8vw,44px);line-height:1.05;max-width:8em}
 <div class="w"><h1>Skale neurologiczne</h1>
 <input id="q" type="search" autocomplete="off" placeholder="Rozpoznanie, ICD-10 lub skala" aria-label="Szukaj po rozpoznaniu, kodzie ICD-10 lub nazwie skali"></div>
 </header>
-<div class="w"><div class="chips" id="chips"></div><button id="pf" type="button" aria-pressed="false">Tylko z wytycznych PTN</button><p class="key"><span class="ptn z">PTN</span> zalecana lub używana jako kryterium<br><span class="ptn">PTN</span> wymieniona, bez wyraźnego zalecenia</p><div id="list" aria-live="polite"></div>
+<div class="tabs" id="tabs"><div class="w" role="tablist" aria-label="Widok"><button type="button" role="tab" id="tab-az" data-t="az" aria-controls="list">Skale A–Z</button><button type="button" role="tab" id="tab-dx" data-t="dx" aria-controls="list">Rozpoznania</button><button type="button" role="tab" id="tab-alg" data-t="alg" aria-controls="list">Algorytmy</button></div></div>
+<div class="w"><button id="pf" type="button" aria-pressed="false">Tylko z wytycznych PTN</button><div id="list" role="tabpanel"></div>
+<p class="key" id="key" style="padding-top:20px"><span class="ptn z">PTN</span> zalecana lub używana jako kryterium<br><span class="ptn">PTN</span> wymieniona, bez wyraźnego zalecenia</p>
 <p class="foot">Pomoc w liczeniu punktów, nie zastępuje oceny klinicznej. Odpowiedzi zostają na tym urządzeniu. Nie wpisuj danych pacjenta. Brak znaku PTN oznacza, że skali nie znaleziono w sprawdzonych dokumentach, a nie że PTN jej nie zaleca. Udar: wytyczne SChN PTN 2025–2026 z udar.edu.pl. Wersji z 2019 r. nie sprawdzono. Wytyczne ASPECTS wymieniają tylko w odmianie dla tylnego krążenia (pc-ASPECTS), której tu nie ma.</p></div>
 </main>
 
@@ -280,23 +291,23 @@ b:[[20,2,'Stan bardzo ciężki'],[85,1,'Stan średnio ciężki'],[100,0,'Stan le
 
 // Rozpoznania: [nazwa, ICD-10, słowa dodatkowe, skale w kolejności ważności]
 const D=[
-['Udar niedokrwienny','I63','zawał mózgu trombektomia tromboliza stroke niedowład połowiczy','nihss mrs aspects mtici gcs barthel cha hasbled rope'],
+['Udar niedokrwienny','I63','zawał mózgu trombektomia tromboliza stroke niedowład połowiczy','nihss mrs aspects gcs mtici cha hasbled rope barthel'],
 ['TIA','G45','przemijający atak niedokrwienny','abcd2 nihss cha rope'],
 ['Krwotok śródmózgowy','I61','ich udar krwotoczny krwiak wylew','ich gcs nihss four mrs barthel'],
-['Krwotok podpajęczynówkowy','I60','sah tętniak pęknięty wylew','hh wfns fisher gcs mrs'],
+['Krwotok podpajęczynówkowy','I60','sah tętniak pęknięty wylew','wfns hh fisher gcs mrs'],
 ['Niepęknięty tętniak','I67.1','mózgu wewnątrzczaszkowy','phases'],
 ['Malformacja tętniczo-żylna','Q28.2','avm naczyniak','sm'],
 ['Migotanie przedsionków','I48','af fa zatorowy kardiogenny antykoagulacja','cha hasbled'],
 ['PFO','Q21.1','przetrwały otwór owalny udar kryptogenny','rope nihss'],
 ['Śpiączka, zaburzenia przytomności','R40','coma nieprzytomny stupor uraz głowy','gcs four'],
 ['Majaczenie','F05','delirium splątanie','4at'],
-['Choroba Alzheimera','G30','otępienie demencja pamięć ad','mmse moca cdr hach barthel'],
+['Choroba Alzheimera','G30','otępienie demencja pamięć ad','mmse moca cdr barthel hach'],
 ['Otępienie naczyniowe','F01','demencja vascular','hach mmse moca cdr barthel'],
 ['Łagodne zaburzenia poznawcze','F06.7','mci pamięć','moca mmse cdr'],
 ['Choroba Parkinsona','G20','parkinsonizm pd','hy updrs moca barthel ess'],
 ['Choroba Huntingtona','G10','pląsawica hd','tfc moca'],
 ['Dystonia szyjna','G24.3','kręcz karku','twstrs'],
-['Stwardnienie rozsiane','G35','sm ms rzut demielinizacja','edssfs edss mas mrc'],
+['Stwardnienie rozsiane','G35','sm ms rzut demielinizacja','edss edssfs mas mrc'],
 ['Miastenia','G70.0','myasthenia mg przełom miasteniczny','mgfa mgadl qmg'],
 ['Zespół Guillaina-Barrégo','G61.0','gbs poliradikuloneuropatia aidp','egris megos mrcss hughes'],
 ['CIDP','G61.8','przewlekła zapalna polineuropatia demielinizacyjna','incat mrcss dn4'],
@@ -422,26 +433,35 @@ gcs:[1,K+'wynik ≤8 jest wskazaniem do monitorowania ciśnienia wewnątrzczaszk
 const tag=id=>PTN[id]?`<span class="ptn${PTN[id][0]?' z':''}">PTN</span>`:'';
 const pl=x=>String(x).replace('.',',');
 
-let st={ans:{},q:'',ptn:false,path:{},ich:{}},fav=[],cur=null,homeY=0,pathY=0,ret='',ret0=false;
+let st={ans:{},q:'',ptn:false,path:{},ich:{},tab:'az',open:[]},fav=[],cur=null,homeY=0,pathY=0,ret='',ret0=false;
 try{fav=JSON.parse(localStorage.getItem('skale-fav')||'[]').filter(x=>by[x])}catch(e){}
+try{const t=localStorage.getItem('skale-tab');if(['az','dx','alg'].includes(t))st.tab=t}catch(e){}
 
 const row=id=>{const s=by[id],on=fav.includes(id);return`<div class="row"><a href="#${id}"><b>${esc(s.n)}</b>${s.max?`<i>0–${s.max}</i>`:''}${tag(id)}<p>${esc(s.s)}</p></a><button class="fav" data-f="${id}" aria-pressed="${on}" aria-label="Ulubiona: ${esc(s.n)}">${on?'★':'☆'}</button></div>`}
 const rng={gcs:'3–15',hit6:'36–78',sm:'1–5',hy:'1–5'};
 const list=ids=>ids.map(row).join(''),keep=ids=>st.ptn?ids.filter(x=>PTN[x]):ids;
 const sec=(t,ids)=>(ids=keep(ids)).length?`<h2 class="dx">${t}</h2>`+list(ids):'';
+const AL=h=>h.replace('<b>','<b>Algorytm: ');
+const URG=['Udar niedokrwienny','Krwotok śródmózgowy','Krwotok podpajęczynówkowy','Stan padaczkowy','Śpiączka, zaburzenia przytomności','TIA','Zespół Guillaina-Barrégo','Miastenia','Majaczenie'];
+const REST=['Padaczka','Stwardnienie rozsiane','Choroba Parkinsona','Choroba Alzheimera','Otępienie naczyniowe','Łagodne zaburzenia poznawcze','Migrena','Ból głowy napięciowy','Ból neuropatyczny, polineuropatia','CIDP','SLA','Migotanie przedsionków','PFO','Niepęknięty tętniak','Malformacja tętniczo-żylna','Spastyczność, niedowład','Dystonia szyjna','Choroba Huntingtona','Osłabienie nabyte na OIT','Nadmierna senność'];
+const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH};
+const AZ=S.map(s=>s.id).sort((a,b)=>by[a].n.localeCompare(by[b].n,'pl',{sensitivity:'base'}));
+const dxRow=n=>{const d=D.find(d=>d.n===n),ids=d.s;return`<details class="d" data-n="${esc(n)}"${st.open.includes(n)?' open':''}><summary><div><b>${esc(n)}</b><small>${esc(d.icd)}</small><span>${esc(ids.map(i=>by[i].n).join(', '))}</span></div></summary>${ALG[n]?AL(ALG[n]()):''}${list(ids)}</details>`};
 function home(){
  const t=st.q.trim();let h='';$('pf').setAttribute('aria-pressed',st.ptn);
- $('chips').innerHTML=D.map(d=>`<button data-d="${esc(d.n)}" aria-pressed="${d.n===t}">${esc(d.n)}</button>`).join('');
+ $('tabs').hidden=!!t;$('pf').hidden=!t&&st.tab!=='az';$('key').hidden=!t&&st.tab==='alg';
+ document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.t===st.tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+ $('list').setAttribute('aria-labelledby','tab-'+st.tab);
  if(t){
-  const ex=D.find(d=>d.n===t),r=ex?{d:[ex],s:[]}:find(t);
-  const sh=new Set(r.d.flatMap(d=>d.s)),only=r.s.filter(s=>!sh.has(s.id));
-  h+=sec('Skale',only.map(s=>s.id));
+  const r=find(t),sh=new Set(r.d.flatMap(d=>d.s)),only=r.s.filter(s=>!sh.has(s.id));
+  h+=r.d.map(d=>ALG[d.n]?AL(ALG[d.n]()):'').join('')+sec('Skale',only.map(s=>s.id));
   h+=r.d.map(d=>sec(`${esc(d.n)}<small>${esc(d.icd)}</small>`,d.s)).join('');
-  if(r.d.some(d=>d.n==='Krwotok śródmózgowy'))h=GOH+h;if(r.d.some(d=>d.n==='Udar niedokrwienny'))h=GO+h;
   if(!h)h=st.ptn?`<h2 class="dx">Brak skal ze znakiem PTN</h2><p>Wyłącz filtr, żeby zobaczyć pozostałe skale.</p>`:`<h2 class="dx">Brak wyników</h2><p>Spróbuj krótszego hasła, np. „udar”, „G35” albo „GCS”.</p>`;
- }else{
-  h+=GO+GOH+sec('Ulubione',fav);
-  h+=[...new Set(S.map(s=>s.a))].map(a=>sec(esc(a),S.filter(s=>s.a===a).map(s=>s.id))).join('');
+ }else if(st.tab==='alg')h='<p class="lead">Krok po kroku: dane chorego, decyzja, dawki i dalsze leczenie.</p>'+GO+GOH;
+ else if(st.tab==='dx')h='<p class="lead">Skale w każdym rozpoznaniu są ułożone od najważniejszej.</p><h2 class="dx">Stany nagłe</h2>'+URG.map(dxRow).join('')+'<h2 class="dx">Pozostałe</h2>'+REST.map(dxRow).join('');
+ else{
+  h=sec('Ulubione',fav);let L='';
+  keep(AZ).forEach(id=>{const c=by[id].n[0].toLocaleUpperCase('pl'),k=/\d/.test(c)?'0–9':c;if(k!==L){L=k;h+=`<h2 class="let">${k}</h2>`}h+=row(id)});
  }
  $('list').innerHTML=h;
  for(const k in rng)document.querySelectorAll(`a[href="#${k}"] i`).forEach(e=>e.textContent=rng[k]);
@@ -651,7 +671,7 @@ $('pnav').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b
 $('pres').addEventListener('click',()=>jump('wynik'));
 $('pclr').addEventListener('click',()=>{st.path={};st.ans.nihss={};st.ans.aspects={};buildPath();$('dtx').textContent='';scrollTo(0,0);save()});
 $('pcp').addEventListener('click',async()=>{const t=pathText();try{await navigator.clipboard.writeText(t);$('pcp').textContent='Skopiowano'}catch(_){$('pman').hidden=false;$('pman').value=t.replace(/\n/g,'. ');$('pman').select()}});
-const GO='<a class="go" href="#udar"><b>Ścieżka: udar niedokrwienny</b><span>NIHSS, kwalifikacja, dawka, trombektomia, profilaktyka</span></a>';
+const GO='<a class="go" href="#udar"><b>Udar niedokrwienny</b><span>NIHSS, kwalifikacja, dawka, trombektomia, profilaktyka</span></a>';
 // ===== Ścieżka: krwotok śródmózgowy. SChN PTN 2025, uzupełnienia AHA/ASA 2026 =====
 const XA=x=>x.ac===3||x.ac===4,TEN=x=>x.loc===0||x.loc===1;
 const HQ=[
@@ -725,7 +745,7 @@ function acEval(x){
  case 7:return S('r','Siarczan protaminy',['Zwykle 1 mg na 1 mg enoksaparyny lub na 100 j. anty-Xa, powoli. Odwraca działanie tylko częściowo.']);
  case 8:return S('y','Można rozważyć 4F-PCC',['Słabe dowody.']);
  case 9:return x.op==null?S('m','Czy planowana jest pilna operacja?',['Od tego zależy, czy rozważyć płytki.']):x.op===0?S('y','Można rozważyć przetoczenie płytek',['Dotyczy chorych zakwalifikowanych do pilnej operacji neurochirurgicznej.']):S('g','Nie przetaczaj płytek',['Bez planowanej operacji PTN tego nie zaleca.']);
- default:return S('r','Natychmiast przerwij wlew alteplazy',['Dalsze postępowanie: Ścieżka udaru, krok 7, część o pogorszeniu.']);
+ default:return S('r','Natychmiast przerwij wlew alteplazy',['Dalsze postępowanie: algorytm udaru, krok 7, część o pogorszeniu.']);
  }}
 function neuroEval(x){
  const v=hv('vol',x),g=hv('gcs',x),a=hv('age',x),m=hv('mrs',x),d=hv('dia',x),o=[];let l='g';const up=n=>{if(n==='r'||l==='g')l=n};
@@ -775,7 +795,7 @@ function upH(){
 <div class="box"><b>${P?'ICH Score: '+P.t+' / 6':'ICH Score'}</b><p>${P?esc(P.txt):x.loc===4?'Skala nie dotyczy izolowanego krwotoku do komór.':'Policzy się sam po wpisaniu GCS, objętości, lokalizacji, wieku i krwi w komorach.'}</p><small>Nie ograniczaj leczenia tylko na podstawie wyniku skali (AHA/ASA 2026).</small></div>
 <h3 id="hbp">5. Ciśnienie</h3>${hbox(B,'SChN PTN 2025, uzupełnienia AHA/ASA 2026 i ESO 2025. Monitoruj intensywnie co najmniej 24 h.')}
 <details id="hd1"><summary>Leki dożylne na ciśnienie</summary><div class="txt"><ul><li>Urapidyl: 12,5–25 mg w bolusie lub 5–40 mg/h we wlewie.</li><li>Labetalol: 20–80 mg w bolusie co 10 min, najwyżej 300 mg, lub 0,5–2 mg/min.</li><li>Nikardypina: 5–15 mg/h.</li><li>Furosemid: 20–40 mg w bolusie.</li></ul><small>SChN PTN 2025. Labetalol i nikardypina w Polsce tylko na specjalne zapotrzebowanie.</small></div></details>
-<h3 id="hac">6. Odwrócenie działania leków</h3>${hbox(A,'SChN PTN 2025, ESO 2019, ChPL andeksanetu i idarucyzumabu.'+(x.ac===10?' <a href="#udar">Ścieżka udaru</a>':''))}
+<h3 id="hac">6. Odwrócenie działania leków</h3>${hbox(A,'SChN PTN 2025, ESO 2019, ChPL andeksanetu i idarucyzumabu.'+(x.ac===10?' <a href="#udar">Algorytm udaru</a>':''))}
 <h3 id="hnc">7. Neurochirurgia i przyczyna</h3>${hbox(N,'SChN PTN 2025, AHA/ASA 2026')}${hbox(V,'SChN PTN 2025')}
 <h3 id="hdo">8. Pierwsze dni</h3><div class="txt"><ul><li>Oddział udarowy, a w uzasadnionych przypadkach OIT lub neurochirurgia.</li><li>Kontrolne TK w pierwszej dobie, potem przy każdej zmianie stanu.</li><li>Uciskowe urządzenia pneumatyczne (IPC) od pierwszej doby u niechodzących.</li><li>Profilaktyczna heparyna po 24–48 h, jeśli krwiak jest stabilny w TK.</li><li>Lecz gorączkę, unikaj hiper- i hipoglikemii, hiponatremii i hipowolemii.</li><li>Przy wzroście ciśnienia śródczaszkowego można przejściowo rozważyć bolus leku hiperosmolarnego.</li><li>EEG co najmniej 24 h, gdy zaburzenia świadomości są nieproporcjonalne do uszkodzenia.</li></ul><p><b>Nie stosuj</b></p><ul><li>Steroidów.</li><li>Leków przeciwpadaczkowych, jeśli nie było napadu.</li><li>Kwasu traneksamowego i rFVIIa.</li></ul><small>SChN PTN 2025</small></div>
 <h3 id="hsec">9. Po krwotoku</h3><div class="txt"><ul><li><b>Ciśnienie:</b> długoterminowo poniżej 130/80 mm Hg.</li><li><b>Leki przeciwpłytkowe:</b> przy wyraźnym wskazaniu powrót wydaje się bezpieczny.</li><li><b>Migotanie przedsionków:</b> decyzja indywidualna. DOAC zmniejszają ryzyko niedokrwienia, ale zwiększają ryzyko dużych krwawień. Uwzględnij lokalizację krwotoku, obraz RM i wolę chorego. Pomocne: <a href="#cha">CHA₂DS₂-VA</a>, <a href="#hasbled">HAS-BLED</a>.</li><li><b>Zastawka mechaniczna lub LVAD:</b> powrót do antykoagulacji zwykle po 6–14 dniach.</li><li><b>Zamknięcie uszka lewego przedsionka:</b> możliwa alternatywa, ale nie wykazano, że jest równoważna antykoagulacji.</li><li><b>Statyny:</b> bilans korzyści i ryzyka jest nierozstrzygnięty, decyduj indywidualnie.</li><li><b>Alkohol:</b> odstawić lub znacznie ograniczyć.</li></ul><p>Większe ryzyko nawrotu: krwotok płatowy, mikrokrwawienia, syderoza powierzchniowa, starszy wiek, nadciśnienie.</p><small>AHA/ASA 2026. Wytyczne PTN 2025 dotyczą tylko ostrej fazy. Przy wypisie: <a href="#mrs">mRS</a>, <a href="#barthel">Barthel</a></small></div>`;
@@ -799,7 +819,7 @@ $('hnav').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b
 $('hres').addEventListener('click',()=>jump('hplan'));
 $('hclr').addEventListener('click',()=>{st.ich={};st.ans.gcs={};buildH();scrollTo(0,0);save()});
 $('hcp').addEventListener('click',async()=>{const t=ichText();try{await navigator.clipboard.writeText(t);$('hcp').textContent='Skopiowano'}catch(_){$('hman').hidden=false;$('hman').value=t.replace(/\n/g,' | ');$('hman').select()}});
-const GOH='<a class="go" href="#krwotok"><b>Ścieżka: krwotok śródmózgowy</b><span>Ciśnienie, odwrócenie leków, neurochirurgia, dalsze leczenie</span></a>';
+const GOH='<a class="go" href="#krwotok"><b>Krwotok śródmózgowy</b><span>Ciśnienie, odwrócenie leków, neurochirurgia, dalsze leczenie</span></a>';
 function route(){
  const id=decodeURIComponent(location.hash.slice(1)),pa=id==='udar'?'path':id==='krwotok'?'path2':'',on=!!by[id];
  const was=['path','path2'].find(k=>!$(k).hidden)||'';
@@ -807,7 +827,7 @@ function route(){
  if(was)pathY=scrollY;
  $('home').hidden=on||!!pa;$('calc').hidden=!on;$('path').hidden=pa!=='path';$('path2').hidden=pa!=='path2';
  ret=on?was||ret:'';
- $('back').textContent=ret==='path'?'‹ Ścieżka udaru':ret==='path2'?'‹ Ścieżka krwotoku':'‹ Skale';
+ $('back').textContent=ret==='path'?'‹ Algorytm udaru':ret==='path2'?'‹ Algorytm krwotoku':'‹ Skale';
  if(pa){const from=cur;cur=null;const z=from&&calc(by[from],st.ans[from]||{}),ok=z&&!z.miss&&Object.values(st.ans[from]||{}).some(v=>v!==false&&v!=='');
   if(pa==='path'){if(ok&&from==='nihss')st.path.nihss=String(z.t);if(ok&&from==='aspects')st.path.asp=String(z.t);buildPath()}
   else{if(ok&&from==='gcs'&&!isNaN(num(z.t)))st.ich.gcs=String(z.t);buildH()}
@@ -816,21 +836,24 @@ function route(){
 }
 const save=()=>window.claude?.hot?.snapshot?.(()=>st);
 $('q').addEventListener('input',e=>{st.q=e.target.value;home();save()});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=$('chips').scrollLeft;st.q=st.q===b.dataset.d?'':b.dataset.d;$('q').value=st.q;home();$('chips').scrollLeft=x;save()});
+const setTab=t=>{st.tab=t;try{localStorage.setItem('skale-tab',t)}catch(_){}const y=$('tabs').offsetTop;home();if(scrollY>y)scrollTo(0,y);save()};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)});
+$('tabs').addEventListener('keydown',e=>{const o=['az','dx','alg'],d={ArrowRight:1,ArrowLeft:2}[e.key];if(!d)return;const t=o[(o.indexOf(st.tab)+d)%3];setTab(t);$('tab-'+t).focus()});
+$('list').addEventListener('toggle',e=>{const n=e.target.dataset&&e.target.dataset.n;if(!n)return;st.open=st.open.filter(x=>x!==n);if(e.target.open)st.open.push(n);save()},true);
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;fav=fav.includes(f)?fav.filter(x=>x!==f):[...fav,f];try{localStorage.setItem('skale-fav',JSON.stringify(fav))}catch(_){}home()});
 $('form').addEventListener('input',e=>{const el=e.target,i=el.dataset.i;if(i==null)return;st.ans[cur][i]=el.type==='checkbox'?el.checked:el.type==='radio'?+el.value:el.value;check();result();save()});
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('back').addEventListener('click',()=>{if(ret){ret0=true;location.hash=ret==='path'?'udar':'krwotok'}else location.hash=''});
 $('pf').addEventListener('click',()=>{st.ptn=!st.ptn;home();save()});
 $('in').addEventListener('click',()=>{if(!$('ip').hidden)return shut();const s=by[cur],a=st.ans[cur],r=calc(s,a);if(r.miss)return;const[g,src,f]=INT[cur];
- $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>${['nihss','aspects','mrs'].includes(cur)?GO:['ich','gcs'].includes(cur)?GOH:''}`;
+ $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>${['nihss','aspects','mrs'].includes(cur)?AL(GO):['ich','gcs'].includes(cur)?AL(GOH):''}`;
  $('ip').hidden=false;$('ip').scrollTop=0;$('src').style.paddingBottom=document.querySelector('.res').offsetHeight+24+'px';$('in').textContent='Zwiń';$('in').setAttribute('aria-expanded',true)});
 $('clr').addEventListener('click',()=>{st.ans[cur]={};open_(cur);scrollTo(0,0);save()});
 $('cp').addEventListener('click',async()=>{const s=by[cur],r=calc(s,st.ans[cur]);if(r.miss)return;
  const x=`${s.n}: ${pl(r.t)}${r.m&&!r.nosum?'/'+r.m:''}${s.i[0].g?'':r.nosum?'':' pkt'}${r.comp?` (${r.comp})`:''}. ${r.txt}${r.extra?'. '+r.extra:''}${r.nt?'. Część elementów nie do zbadania (NT)':''}`;
  try{await navigator.clipboard.writeText(x);$('cp').textContent='Skopiowano'}catch(_){$('man').hidden=false;$('man').value=x;$('man').select()}});
 addEventListener('hashchange',route);
-function start(d){if(d&&d.ans){st={ans:d.ans,q:d.q||'',ptn:!!d.ptn,path:d.path||{},ich:d.ich||{}}}$('q').value=st.q;route()}
+function start(d){if(d&&d.ans){st={ans:d.ans,q:d.q||'',ptn:!!d.ptn,path:d.path||{},ich:d.ich||{},tab:d.tab||st.tab,open:d.open||[]}}$('q').value=st.q;route()}
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
 if(window.__T)window.__T={bpEval,acEval,neuroEval,vascEval,ichPts,hMiss,abc,doses,strokeEval,evtEval,SEC,INT,S,D,calc,find,by,cdrG,edssF,NV};
 }
