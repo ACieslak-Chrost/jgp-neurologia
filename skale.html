@@ -160,6 +160,13 @@ legend{font-weight:700;font-size:17px;padding:0 0 6px}
 <div class="top"><div class="w"><button id="lback">‹ Leki</button></div></div>
 <div class="w" id="drug"></div>
 </main>
+<main id="path4" class="path" hidden>
+<div class="top"><div class="w"><button id="gback">‹ Skale</button></div></div>
+<div class="w"><h2 id="gt"></h2><p class="full" id="gl"></p>
+<p class="note">Pomoc w decyzji, nie zastępuje lekarza. Dawki sprawdź niezależnie i z ChPL. Przy każdym nowym pacjencie naciśnij „Wyczyść”.</p>
+<div class="nav" id="gnav"></div><div id="gf"></div><div id="ge" class="pe"></div></div>
+<div class="res pb"><div class="w"><div id="gst" class="pst" aria-live="polite"></div><input id="gman" readonly hidden aria-label="Podsumowanie do skopiowania" style="width:100%;height:44px;margin-top:6px"><div class="act"><button id="gclr" type="button">Wyczyść</button><button id="gcp" type="button">Kopiuj</button><button id="gres" type="button" style="background:#f4b52e;color:#1b1608;border-color:#f4b52e;font-weight:700">Do planu</button></div></div></div>
+</main>
 
 <script>
 {
@@ -448,7 +455,7 @@ gcs:[1,K+'wynik ≤8 jest wskazaniem do monitorowania ciśnienia wewnątrzczaszk
 const tag=id=>PTN[id]?`<span class="ptn${PTN[id][0]?' z':''}">PTN</span>`:'';
 const pl=x=>String(x).replace('.',',');
 
-let st={ans:{},q:'',ptn:false,path:{},ich:{},tab:'az',open:[]},fav=[],cur=null,homeY=0,pathY=0,ret='',ret0=false;
+let st={ans:{},q:'',ptn:false,path:{},ich:{},al:{},tab:'az',open:[]},fav=[],cur=null,homeY=0,pathY=0,ret='',ret0=false;
 try{fav=JSON.parse(localStorage.getItem('skale-fav')||'[]').filter(x=>by[x])}catch(e){}
 try{const t=localStorage.getItem('skale-tab');if(['az','dx','alg','lek'].includes(t))st.tab=t}catch(e){}
 
@@ -456,12 +463,12 @@ const row=id=>{const s=by[id],on=fav.includes(id);return`<div class="row"><a hre
 const rng={gcs:'3–15',hit6:'36–78',sm:'1–5',hy:'1–5'};
 const list=ids=>ids.map(row).join(''),keep=ids=>st.ptn?ids.filter(x=>PTN[x]):ids;
 const sec=(t,ids)=>(ids=keep(ids)).length?`<h2 class="dx">${t}</h2>`+list(ids):'';
-const AL=h=>h.replace('<b>','<b>Algorytm: ');
+const ALG0=h=>h.replace('<b>','<b>Algorytm: ');
 const URG=['Udar niedokrwienny','Krwotok śródmózgowy','Krwotok podpajęczynówkowy','Stan padaczkowy','Śpiączka, zaburzenia przytomności','TIA','Zespół Guillaina-Barrégo','Miastenia','Majaczenie'];
 const REST=['Padaczka','Stwardnienie rozsiane','Choroba Parkinsona','Choroba Alzheimera','Otępienie naczyniowe','Łagodne zaburzenia poznawcze','Migrena','Ból głowy napięciowy','Ból neuropatyczny, polineuropatia','CIDP','SLA','Migotanie przedsionków','PFO','Niepęknięty tętniak','Malformacja tętniczo-żylna','Spastyczność, niedowład','Dystonia szyjna','Choroba Huntingtona','Osłabienie nabyte na OIT','Nadmierna senność'];
-const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH};
+const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH,'Stan padaczkowy':()=>GOA('stan-padaczkowy'),TIA:()=>GOA('tia')};
 const AZ=S.map(s=>s.id).sort((a,b)=>by[a].n.localeCompare(by[b].n,'pl',{sensitivity:'base'}));
-const dxRow=n=>{const d=D.find(d=>d.n===n),ids=d.s;return`<details class="d" data-n="${esc(n)}"${st.open.includes(n)?' open':''}><summary><div><b>${esc(n)}</b><small>${esc(d.icd)}</small><span>${esc(ids.map(i=>by[i].n).join(', '))}</span></div></summary>${ALG[n]?AL(ALG[n]()):''}${list(ids)}</details>`};
+const dxRow=n=>{const d=D.find(d=>d.n===n),ids=d.s;return`<details class="d" data-n="${esc(n)}"${st.open.includes(n)?' open':''}><summary><div><b>${esc(n)}</b><small>${esc(d.icd)}</small><span>${esc(ids.map(i=>by[i].n).join(', '))}</span></div></summary>${ALG[n]?ALG0(ALG[n]()):''}${list(ids)}</details>`};
 function home(){
  const t=st.q.trim();let h='';$('pf').setAttribute('aria-pressed',st.ptn);
  $('tabs').hidden=!!t;$('pf').hidden=!t&&st.tab!=='az';$('key').hidden=!t&&(st.tab==='alg'||st.tab==='lek');
@@ -469,11 +476,11 @@ function home(){
  $('list').setAttribute('aria-labelledby','tab-'+st.tab);
  if(t){
   const r=find(t),sh=new Set(r.d.flatMap(d=>d.s)),only=r.s.filter(s=>!sh.has(s.id));
-  h+=r.d.map(d=>ALG[d.n]?AL(ALG[d.n]()):'').join('')+sec('Skale',only.map(s=>s.id));
+  h+=r.d.map(d=>ALG[d.n]?ALG0(ALG[d.n]()):'').join('')+sec('Skale',only.map(s=>s.id));
   const lf=lekFind(t),li=/^inr/i.test(t)||/^zastaw/i.test(t)?[{id:'inr',n:'Docelowy INR',b:'Wskazania, zastawki, otyłość, nerki, wątroba'}]:[];lf.unshift(...li);if(lf.length)h=(r.d.length?h:'')+'<h2 class="dx">Leki</h2>'+lf.map(lrow).join('')+(r.d.length?'':h);
   h+=r.d.map(d=>sec(`${esc(d.n)}<small>${esc(d.icd)}</small>`,d.s)).join('');
   if(!h)h=st.ptn?`<h2 class="dx">Brak skal ze znakiem PTN</h2><p>Wyłącz filtr, żeby zobaczyć pozostałe skale.</p>`:`<h2 class="dx">Brak wyników</h2><p>Spróbuj krótszego hasła, np. „udar”, „G35” albo „GCS”.</p>`;
- }else if(st.tab==='alg')h='<p class="lead">Krok po kroku: dane chorego, decyzja, dawki i dalsze leczenie.</p>'+GO+GOH;
+ }else if(st.tab==='alg')h='<p class="lead">Krok po kroku: dane chorego, decyzja, dawki i dalsze leczenie.</p>'+GO+GOH+Object.keys(AL).map(GOA).join('');
  else if(st.tab==='lek')h=lekList();
  else if(st.tab==='dx')h='<p class="lead">Skale w każdym rozpoznaniu są ułożone od najważniejszej.</p><h2 class="dx">Stany nagłe</h2>'+URG.map(dxRow).join('')+'<h2 class="dx">Pozostałe</h2>'+REST.map(dxRow).join('');
  else{
@@ -693,6 +700,7 @@ $('pnav').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b
 $('pres').addEventListener('click',()=>jump('wynik'));
 $('pclr').addEventListener('click',()=>{st.path={};st.ans.nihss={};st.ans.aspects={};buildPath();$('dtx').textContent='';scrollTo(0,0);save()});
 $('pcp').addEventListener('click',async()=>{const t=pathText();try{await navigator.clipboard.writeText(t);$('pcp').textContent='Skopiowano'}catch(_){$('pman').hidden=false;$('pman').value=t.replace(/\n/g,'. ');$('pman').select()}});
+const RN=r=>r==='path'?['udar','Algorytm udaru']:r==='path2'?['krwotok','Algorytm krwotoku']:r?[r,'Algorytm: '+AL[r].t]:null;
 const GO='<a class="go" href="#udar"><b>Udar niedokrwienny</b><span>NIHSS, kwalifikacja, dawka, trombektomia, profilaktyka</span></a>';
 // ===== Ścieżka: krwotok śródmózgowy. SChN PTN 2025, uzupełnienia AHA/ASA 2026 =====
 const XA=x=>x.ac===3||x.ac===4,TEN=x=>x.loc===0||x.loc===1;
@@ -842,6 +850,151 @@ $('hres').addEventListener('click',()=>jump('hplan'));
 $('hclr').addEventListener('click',()=>{st.ich={};st.ans.gcs={};buildH();scrollTo(0,0);save()});
 $('hcp').addEventListener('click',async()=>{const t=ichText();try{await navigator.clipboard.writeText(t);$('hcp').textContent='Skopiowano'}catch(_){$('hman').hidden=false;$('hman').value=t.replace(/\n/g,' | ');$('hman').select()}});
 const GOH='<a class="go" href="#krwotok"><b>Krwotok śródmózgowy</b><span>Ciśnienie, odwrócenie leków, neurochirurgia, dalsze leczenie</span></a>';
+// ===== Silnik algorytmów: AL[id] = {t,l,nav,q,ev(x,v)}; ev zwraca {s:[poziom,tekst], b:[[id,tytuł,bloki]]}
+// blok: [poziom, nagłówek, [punkty], źródło] albo {html}
+const AL={},gq=(id,k)=>AL[id].q.find(q=>q.k===k);
+let gid='';
+const gv=(id,x)=>k=>{const q=gq(id,k);if(!q||!vis(q,x))return NaN;const z=num(x[k]);return z>=q.min&&z<=q.max&&(q.dec||Number.isInteger(z))?z:NaN};
+const gx=()=>st.al[gid]||(st.al[gid]={});
+const gMiss=(id,x)=>{const v=gv(id,x);return AL[id].q.filter(q=>q.k&&!q.h&&!q.c&&!q.dt&&!q.opt&&vis(q,x)&&(q.o?x[q.k]==null:isNaN(v(q.k)))).map(q=>q.n||q.l)};
+const sinceMin=x=>{if(!x.t0)return NaN;const m=(Date.now()-new Date(x.t0))/6e4;return m>=0&&m<14400?m:NaN};
+const loc16=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function gField(q,x){
+ if(q.h)return`<h3 id="${q.k}">${esc(q.h)}</h3>`;
+ if(q.dt)return`<div class="num" style="border:0"><label for="g-${q.k}">${esc(q.l)}</label></div><input type="datetime-local" class="dt" id="g-${q.k}" data-p="${q.k}" value="${esc(x[q.k]||'')}"><button type="button" id="gnow" style="margin-top:8px;border:1px solid var(--line);background:none;border-radius:22px;padding:0 16px">Zaczął się teraz</button><p class="hint" id="gclk" style="margin-top:6px"></p>`;
+ if(q.c)return`<fieldset><legend>${esc(q.l)}</legend>${q.p?`<p class="hint">${esc(q.p)}</p>`:''}`+q.o.map((o,i)=>`<label class="o"><input type="checkbox" id="g-${q.c+i}" data-p="${q.c+i}"${x[q.c+i]?' checked':''}><span>${esc(o[0])}${o[1]?`<span class="srs">${tg(o[1])}</span>`:''}</span><em></em></label>`).join('')+'</fieldset>';
+ if(q.o)return`<fieldset data-q="${q.k}"><legend>${esc(q.l)}</legend>${q.p?`<p class="hint">${esc(q.p)}</p>`:''}`+q.o.map((o,i)=>`<label class="o"><input type="radio" name="g-${q.k}" id="g-${q.k}-${i}" data-p="${q.k}" value="${i}"${x[q.k]===i?' checked':''}><span>${esc(o)}${q.ot&&q.ot[i]?`<span class="srs">${tg(q.ot[i])}</span>`:''}</span><em></em></label>`).join('')+'</fieldset>';
+ return`<div class="num" data-q="${q.k}"><label for="g-${q.k}">${esc(q.n)}<small>${q.z?tg(q.z):pl(q.min)+'–'+q.max+(q.opt?', opcjonalnie':'')}</small></label><input type="text" inputmode="${q.dec?'decimal':'numeric'}" autocomplete="off" id="g-${q.k}" data-p="${q.k}" value="${esc(x[q.k]??'')}"></div>`;
+}
+const gBlock=b=>b.html?b.html:`<div class="box ${b[0]}"><b>${esc(b[1])}</b>${ul(b[2]||[])}${b[3]?`<small>${b[3]}</small>`:''}</div>`;
+function buildG(id){gid=id;const a=AL[id],x=gx();$('gt').textContent=a.t;$('gl').textContent=a.l;$('gf').innerHTML=a.q.map(q=>gField(q,x)).join('');upG()}
+function upG(){
+ const a=AL[gid],x=gx(),v=gv(gid,x),M=gMiss(gid,x),r=a.ev(x,v,M),op=[...document.querySelectorAll('#ge details[open]')].map(e=>e.id);
+ document.querySelectorAll('#gf [data-q]').forEach(e=>e.hidden=!vis(gq(gid,e.dataset.q),x));
+ document.querySelectorAll('#gf .num input').forEach(e=>{if(e.inputMode)e.setAttribute('aria-invalid',e.value.trim()!==''&&isNaN(v(e.dataset.p)))});
+ $('ge').innerHTML=r.b.map((z,i)=>`<h3 id="${z[0]}">${a.q.filter(q=>q.h).length+i+1}. ${esc(z[1])}</h3>`+z[2].map(gBlock).join('')).join('');
+ $('gnav').innerHTML=a.q.filter(q=>q.h).map(q=>[q.k,q.m]).concat(r.b.map(z=>[z[0],z[3]||z[1]])).map(z=>`<button type="button" data-j="${z[0]}">${esc(z[1])}</button>`).join('');
+ op.forEach(i=>{if($(i))$(i).open=true});gClock();
+ $('gst').textContent=r.s[1];$('gst').style.color={r:'#ffaba3',y:'#ffd27a',g:'#9fe3bd'}[r.s[0]]||'#fdf6e3';$('gman').hidden=true;$('gcp').textContent='Kopiuj';
+}
+function gClock(){if(!$('gclk'))return;const m=sinceMin(gx());$('gclk').textContent=isNaN(m)?(gx().t0?'Sprawdź datę i godzinę':''):`Trwa ${m>=60?Math.floor(m/60)+' h ':''}${Math.floor(m%60)} min.`}
+setInterval(()=>{if(!$('path4').hidden&&gid&&gx().t0){const y=scrollY;upG();if(scrollY!==y)scrollTo(0,y)}},15000);
+function gText(){
+ const a=AL[gid],x=gx(),v=gv(gid,x),M=gMiss(gid,x),r=a.ev(x,v,M),o=[a.t+' ('+a.src+')'];const m=sinceMin(x);if(!isNaN(m))o.push('Czas od początku: '+Math.floor(m)+' min');
+ a.q.forEach(q=>{if(q.h||q.dt||!vis(q,x))return;if(q.c){const z=q.o.filter((_,i)=>x[q.c+i]).map(t=>t[0]);if(z.length)o.push(q.l+': '+z.join('; '))}else if(q.o){if(x[q.k]!=null)o.push(q.l+': '+q.o[x[q.k]])}else if(!isNaN(v(q.k)))o.push(q.n+': '+pl(v(q.k)))});
+ r.b.forEach(z=>z[2].forEach(b=>{if(!b.html&&!b.skip)o.push(z[1]+': '+[b[1],...(b[2]||[])].map(t=>t.replace(/\.$/,'')).join('. ')+'.')}));
+ if(M.length)o.push('Brak danych: '+M.join('; '));return tx(o.join('\n'));
+}
+$('path4').addEventListener('input',e=>{const el=e.target,k=el.dataset.p,x=gx();if(!k)return;x[k]=el.type==='radio'?+el.value:el.type==='checkbox'?el.checked:el.value;upG();save()});
+$('path4').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)return jump(b.dataset.j);if(e.target.id==='gnow'){gx().t0=loc16(new Date());$('g-t0').value=gx().t0;upG();save()}});
+$('gback').addEventListener('click',()=>{location.hash=''});
+$('gres').addEventListener('click',()=>jump(AL[gid].plan));
+$('gclr').addEventListener('click',()=>{const c=AL[gid].clr||[];st.al[gid]={};c.forEach(k=>st.ans[k]={});buildG(gid);scrollTo(0,0);save()});
+$('gcp').addEventListener('click',async()=>{const t=gText();try{await navigator.clipboard.writeText(t);$('gcp').textContent='Skopiowano'}catch(_){$('gman').hidden=false;$('gman').value=t.replace(/\n/g,' | ');$('gman').select()}});
+const GOA=id=>`<a class="go" href="#${id}"><b>${esc(AL[id].t)}</b><span>${esc(AL[id].c)}</span></a>`;
+const mg=z=>pl(Math.round(z*10)/10),mgr=z=>iu(z);
+
+// ===== Stan padaczkowy: DGN S2k 2020 (AWMF 2022), ChPL =====
+const CONV=x=>x.typ===0;
+AL['stan-padaczkowy']={t:'Stan padaczkowy',c:'Benzodiazepina, lek drugiego rzutu, OIT, dawki na kg',l:'Dorośli. Od pierwszej dawki do leczenia na OIT.',src:'DGN S2k 2020, ChPL',plan:'gplan',clr:['stess'],
+q:[
+{h:'1. Napad',k:'gk1',m:'Napad'},
+{k:'t0',dt:1,l:'Początek napadu'},
+{k:'typ',l:'Typ napadu',o:['Uogólniony drgawkowy','Ogniskowy z zaburzeniem świadomości','Ogniskowy z zachowaną świadomością','Niedrgawkowy w śpiączce','Nieświadomości lub miokloniczny']},
+{k:'et',l:'Co już podano?',o:['Nic','1 dawkę benzodiazepiny, napad trwa','2 dawki benzodiazepiny, napad trwa','Benzodiazepinę i lek drugiego rzutu, napad trwa','Znieczulenie ogólne od ponad 24 h, napady trwają lub wracają','Napad ustąpił'],p:'Midazolam domięśniowo lub donosowo podaje się tylko raz. Jeśli go podano, wybierz „2 dawki”.'},
+{k:'w',n:'Masa ciała (kg)',min:30,max:250,dec:1},
+{k:'iv',l:'Dostęp dożylny',o:YN,s:x=>x.et===0||x.et===1},
+{h:'2. Co ogranicza wybór leku',k:'gk2',m:'Ograniczenia'},
+{c:'LIM',l:'Zaznacz, jeśli występuje',o:[['Ciąża lub możliwa ciąża','{ChPL walproinianu}'],['Zapalenie wątroby obecnie, ciężkie w wywiadzie lub w rodzinie','{ChPL walproinianu}'],['Porfiria, choroba mitochondrialna lub zaburzenie cyklu mocznikowego','{ChPL walproinianu}{DGN}'],['Leczenie karbapenemem','{ChPL walproinianu}{DGN}'],['Blok przedsionkowo-komorowy II lub III stopnia','{ChPL fenytoiny}{DGN}'],['Bradykardia zatokowa, blok zatokowo-przedsionkowy lub zespół Adamsa-Stokesa','{ChPL fenytoiny}'],['CrCl poniżej 80 ml/min','{ChPL lewetyracetamu}']]}
+],
+ev(x,v,M){
+ const w=v('w'),W=!isNaN(w),m=sinceMin(x),L=i=>!!x['LIM'+i],b=[];
+ const cap=(k,mx)=>Math.min(w*k,mx),big=w>40;
+ // Stopień 1
+ const ivB=W?[`Klonazepam ${mg(cap(.015,1))} mg dożylnie, 0,5–1 ml/min {DGN}`,`Diazepam ${mg(cap(.15,10))===mg(cap(.2,10))?mg(cap(.2,10)):mg(cap(.15,10))+'–'+mg(cap(.2,10))} mg dożylnie {DGN}`,`Midazolam ${mg(cap(.2,10))} mg dożylnie {DGN}`,`Lorazepam ${mg(cap(.1,4))} mg dożylnie, jeśli jest dostępny {DGN}`]:['Wpisz masę ciała, żeby policzyć dawki.'];
+ const imB=W?[`Midazolam ${big?10:5} mg domięśniowo lub donosowo, jeden raz {DGN}`,`Gdy go nie ma: diazepam doodbytniczo ${mg(cap(.2,20))}–${mg(cap(.5,20))} mg, jeden raz {DGN}`]:['Wpisz masę ciała, żeby policzyć dawki.'];
+ const benzo=(h,l)=>[l,h,(x.iv===1?imB:x.iv===0?ivB:['Zaznacz, czy jest dostęp dożylny.']).concat(x.iv===0?['Wybierz jeden lek. Tę samą dawkę można powtórzyć raz po 5 min {DGN}']:[]),'Podaj pełną dawkę. Zbyt mała pierwsza dawka to najczęstszy błąd. Obserwuj oddech.'];
+ // Stopień 2
+ const sec=()=>{
+  if(!W)return[['','Wpisz masę ciała',['Bez niej nie da się policzyć dawek.']]];
+  const vp=[L(0)&&'ciąża lub możliwa ciąża',L(1)&&'choroba wątroby',L(2)&&'porfiria, choroba mitochondrialna lub cykl mocznikowy'].filter(Boolean),ph=[L(4)&&'blok AV',L(5)&&'bradykardia lub blok zatokowo-przedsionkowy'].filter(Boolean),pd=w*20,o=[];
+  o.push(['g',`Lewetyracetam ${mgr(cap(60,4500))} mg`,['60 mg/kg, najwyżej 4500 mg, wlew co najmniej 10 min {DGN}','Użycie poza rejestracją. ChPL: jedna dawka do 1500 mg, wlew 15 min {ChPL}'].concat(L(6)?['Pierwszej dawki nie opóźniaj. Dawkę podtrzymującą zmniejsz do CrCl {ChPL}']:[])]);
+  o.push(vp.length?['r','Walproinian: nie podawaj',['Powód: '+vp.join(', ')+' {ChPL}'].concat(L(0)?['W ciąży tylko wtedy, gdy nie ma innej możliwości {ChPL}']:[])]:L(3)?['y','Walproinian: niezalecany z karbapenemem',['Karbapenem obniża stężenie walproinianu o 60–100% {ChPL}']]:['g',`Walproinian ${mgr(cap(40,3000))} mg`,['40 mg/kg, najwyżej 3000 mg, wlew co najmniej 10 min {DGN}','ChPL: zwykle 10–20 mg/kg w 5–10 min, opisywano do 40 mg/kg. Potem wlew do '+mgr(6*w)+' mg/h (6 mg/kg/h) {ChPL}','Z lamotryginą: wlew do 100 mg/h {ChPL}']]);
+  o.push(ph.length?['r','Fenytoina: nie podawaj',['Powód: '+ph.join(', ')+' {ChPL}']]:x.typ===4?['r','Fenytoina: nie podawaj',['Może nasilić napady nieświadomości i miokloniczne {ChPL}']]:['y',`Fenytoina ${mgr(pd)} mg`,[`20 mg/kg, najwyżej 50 mg/min, czyli co najmniej ${Math.ceil(pd/50)} min {DGN}`,`ChPL Epanutin: ${mgr(230)} mg do 23 mg/min, najwyżej 17 mg/kg na dobę, tu ${mgr(17*w)} mg {ChPL}`,'Osobna linia, bez glukozy, z filtrem. Stałe EKG i ciśnienie {DGN}{ChPL}']]);
+  o.push(L(4)?['r','Lakozamid: nie podawaj',['Blok przedsionkowo-komorowy II lub III stopnia {DGN}']]:['y',`Lakozamid ${mgr(5*w)} mg`,['5 mg/kg w co najmniej 15 min, pod kontrolą EKG. Niektórzy podają najwyżej 200 mg na 15 min {DGN}']]);
+  o.push(['y',`Fenobarbital ${mgr(15*w)}–${mgr(20*w)} mg`,['15–20 mg/kg, najwyżej 100 mg/min. Bądź gotowa do intubacji {DGN}'].concat(vp.length||L(3)?[]:['Ostrożnie po walproinianie: ryzyko zatrucia {DGN}'])]);
+  return o};
+ // Stopień 3
+ const an=W?[['r','Znieczulenie ogólne pod kontrolą EEG',[`Propofol: bolus ${mgr(2*w)} mg, potem ${mgr(4*w)}–${mgr(10*w)} mg/h (4–10 mg/kg/h) {DGN}`,`Midazolam: bolus ${mg(.2*w)} mg, potem do ${mg(2.9*w)} mg/h (2,9 mg/kg/h) {DGN}`,`Tiopental: bolus ${mgr(5*w)} mg, potem ${mg(.5*w)}–${mgr(5*w)} mg/h (0,5–5 mg/kg/h), zwykle z noradrenaliną {DGN}`],'Bolus i wlew przez 24 h. Dawkę ustala zapis EEG. Propofol powyżej 4 mg/kg/h przekracza zwykły limit sedacji: ryzyko zespołu popropofolowego rośnie z dawką i czasem.']]:[['','Wpisz masę ciała',['Bez niej nie da się policzyć dawek.']]];
+ const foc=x.typ===1||x.typ===2;
+ const plan=[],e=x.et,T=[];
+ if(e===5)plan.push(['g','Napad ustąpił',['Sprawdź, czy chory odzyskuje przytomność. Jeśli nie, pilne EEG: możliwy niedrgawkowy stan padaczkowy {DGN}','Szukaj przyczyny i włącz leczenie podtrzymujące.']]);
+ else if(e===4)plan.push(['r','Superoporny stan padaczkowy',['Konsultacja ośrodka referencyjnego i leczenie przyczyny.','Dieta ketogenna przez sondę: zalecana {DGN}','Do rozważenia: ketamina dożylnie, izofluran, perampanel, topiramat, elektrowstrząsy {DGN}','Nie stosuj hipotermii ani allopregnanolonu {DGN}','Oznacz przeciwciała, m.in. anty-NMDA, LGI1, GABA-A {DGN}']]);
+ else if(e===3)plan.push(foc?['y','Oporny stan ogniskowy: najpierw kolejny lek dożylny',['Od znieczulenia ogólnego można odstąpić {DGN}','Podaj lek drugiego rzutu, którego chory jeszcze nie dostał.']]:['r','Oporny stan padaczkowy: OIT, intubacja, znieczulenie',['Zacznij w ciągu 60 min od niepowodzenia dwóch leków {DGN}','Ciągłe EEG podczas wprowadzania, leczenia i odstawiania {DGN}']]);
+ else if(e===2)plan.push(['r','Podaj teraz lek drugiego rzutu',['W ciągu 30 min od pełnej dawki benzodiazepiny {DGN}','Pierwszy wybór: lewetyracetam lub walproinian {DGN}','Wezwij anestezjologa, jeśli drgawki trwają.']]);
+ else if(e===1)plan.push(['r','Powtórz benzodiazepinę',['Raz, po 5 min od pierwszej dawki {DGN}','Przygotuj już lek drugiego rzutu.']]);
+ else if(e===0)plan.push(!isNaN(m)&&m<5?['y','Zabezpiecz chorego i czekaj',['Napad do 5 min zwykle ustępuje sam. Benzodiazepinę podaj w 5. minucie.','Zmierz glikemię, przygotuj lek i dostęp dożylny.']]:['r','Podaj teraz benzodiazepinę',['Napad trwający ponad 5 min leczy się jak stan padaczkowy {DGN}','Drogi oddechowe, tlen, monitor, glikemia.']]);
+ else plan.push(['','Zaznacz, co już podano',['Od tego zależy następny krok.']]);
+ if(!isNaN(m)&&e!=null&&e<4&&m>=30&&CONV(x))plan.push(['r','Napad drgawkowy trwa od '+Math.floor(m)+' min',['Od 30. minuty rośnie ryzyko trwałego uszkodzenia mózgu {ILAE}']]);
+ if(M.length)plan.push(['','Brakuje danych',M]);
+ b.push(['gplan','Plan',plan]);
+ if(e===0||e===1||e==null)b.push(['gb1','Benzodiazepina',[benzo(e===1?'Druga dawka':'Pierwsza dawka',e==null?'':'r')]]);
+ if(e!==4&&e!==5)b.push(['gb2','Lek drugiego rzutu',sec(),'Drugi rzut']);
+ if(e===2||e===3||e===4)b.push(['gb3','Znieczulenie na OIT',an,'OIT']);
+ b.push(['gdg','Diagnostyka',[['','Równolegle z leczeniem',['TK głowy, a RM później, jeśli przyczyna jest nieznana {DGN}','Glikemia, elektrolity z magnezem, morfologia, próby wątrobowe i nerkowe, CK, TSH, toksykologia {DGN}','Stężenie leków przeciwpadaczkowych, jeśli chory je bierze.','Gorączka: markery zapalne i posiewy {DGN}. Podejrzenie zapalenia opon lub mózgu: nakłucie lędźwiowe.','EEG, gdy przytomność nie wraca. W śpiączce rozpoznanie według kryteriów salzburskich {DGN}']]]]);
+ b.push(['gpr','Rokowanie i dalsze leczenie',[{html:'<div class="txt"><ul><li>Rokowanie: <a href="#stess">STESS</a>. Przytomność: <a href="#gcs">GCS</a>, <a href="#four">FOUR</a>.</li><li>Nie ograniczaj leczenia tylko na podstawie skali.</li><li>Po ustąpieniu kontynuuj lek drugiego rzutu w dawce podtrzymującej.</li>'+(L(6)?'<li>Lewetyracetam podtrzymująco: CrCl 50–79: 500–1000 mg, 30–49: 250–750 mg, poniżej 30: 250–500 mg, zawsze 2 razy na dobę. <span class="sr c">ChPL</span></li>':'')+'</ul></div>'}],'Dalej']);
+ const p=plan[0];return{s:[p[0],e==null&&M.length?'Uzupełnij dane: brakuje '+M.length:p[1]],b}}};
+
+// ===== TIA: ESO 2021, ChPL klopidogrelu, PTN 2012 =====
+AL.tia={t:'TIA',c:'Ryzyko, leczenie przeciwpłytkowe, diagnostyka',l:'Ocena ryzyka, leczenie w pierwszej dobie i szukanie przyczyny.',src:'ESO 2021',plan:'tplan',clr:['abcd2'],
+q:[
+{h:'1. Objawy',k:'tk1',m:'Objawy'},
+{k:'res',l:'Czy objawy ustąpiły całkowicie?',o:YN},
+{k:'when',l:'Czas od początku objawów',o:['Do 24 h','Powyżej 24 h do 7 dni','Powyżej 7 dni']},
+{k:'cl',l:'Najcięższy objaw',o:['Jednostronny niedowład','Zaburzenia mowy bez niedowładu','Inne'],ot:['2 pkt','1 pkt','0 pkt']},
+{k:'du',l:'Jak długo trwały objawy?',o:['Do 5 min','Powyżej 5 do 9 min','10–59 min','60 min lub dłużej'],ot:['0 pkt','0 pkt','1 pkt','2 pkt']},
+{k:'age',n:'Wiek (lata)',min:18,max:110},
+{k:'bp',l:'Ciśnienie od 140/90 mm Hg przy pierwszej ocenie',o:YN},
+{k:'dm',l:'Cukrzyca',o:YN},
+{k:'rec',l:'Kolejny epizod w ostatnich dniach',o:YN},
+{h:'2. Badania i przyczyna',k:'tk2',m:'Badania'},
+{k:'img',l:'TK lub RM głowy',o:['Bez krwi i świeżego zawału','Świeży zawał','Krew wewnątrz czaszki','Jeszcze nie wykonano']},
+{k:'af',l:'Migotanie przedsionków lub inne źródło zatoru w sercu',o:['Tak','Nie stwierdzono','Nie badano']},
+{k:'st',l:'Zwężenie tętnicy szyjnej lub mózgowej po stronie objawów',o:['70–99%','50–69%','Poniżej 50% lub brak','Nie badano']}
+],
+ev(x,v,M){
+ const a=v('age'),full=x.cl!=null&&x.du!=null&&!isNaN(a)&&x.bp!=null&&x.dm!=null,P=full?[2,1,0][x.cl]+[0,0,1,2][x.du]+(a>=60?1:0)+(x.bp===0?1:0)+(x.dm===0?1:0):NaN;
+ const why=[P>=4&&'ABCD2 co najmniej 4',x.cl<=1&&x.du>=1&&'niedowład lub zaburzenia mowy ponad 5 min',x.rec===0&&'nawracające epizody',x.st<=1&&'istotne zwężenie tętnicy'].filter(Boolean),hi=why.length>0;
+ const b=[],plan=[];
+ const strk=x.res===1,inf=x.img===1,bl=x.img===2;
+ if(bl)plan.push(['r','To nie jest TIA: krwawienie',['Nie podawaj leków przeciwpłytkowych. Przejdź do algorytmu krwotoku.']]);
+ else if(strk)plan.push(['r','Traktuj jak udar',['Objawy trwają: od razu oceń trombolizę i trombektomię w algorytmie udaru.']]);
+ else if(inf)plan.push(['r','Świeży zawał w obrazowaniu: to udar',['Dalej według algorytmu udaru, krok profilaktyki wtórnej.']]);
+ else if(x.res==null)plan.push(['','Zaznacz, czy objawy ustąpiły',['Jeśli nie ustąpiły, postępuj jak w udarze.']]);
+ else plan.push(hi?['r','TIA dużego ryzyka',['Powód: '+why.join(', ')+' {ESO}']]:M.filter(z=>!/TK lub RM/.test(z)).length?['','Uzupełnij dane do oceny ryzyka',[]]:['g','Bez cech dużego ryzyka',['Nadal potrzebna jest szybka ocena i szukanie przyczyny.']]);
+ if(!strk&&!inf&&!bl&&x.res===0){
+  plan.push(['y',x.when===0?'Ocena specjalisty do 24 h od objawów':'Pilna ocena specjalisty',['Zalecana u każdego chorego z TIA {ESO}',hi?'Oddział udarowy lub szybka poradnia TIA: ESO uznaje oba rozwiązania za rozsądne {ESO}':'Najlepiej poradnia TIA {ESO}',P>2?'Starsze zalecenia polskie: hospitalizacja już powyżej 2 pkt ABCD2 {PTN 2012}':'']. map(z=>Array.isArray(z)?z.filter(Boolean):z)]);
+ }
+ if(M.length)plan.push(['','Brakuje danych',M]);
+ b.push(['tplan','Plan',plan]);
+ b.push(['tab','ABCD2',[[isNaN(P)?'':P>=6?'r':P>=4?'y':'g',isNaN(P)?'Policzy się samo':'ABCD2: '+P+' / 7',isNaN(P)?['Uzupełnij objawy, czas, wiek, ciśnienie i cukrzycę.']:[P<=3?'Ryzyko udaru ok. 1% w 2 dni.':P<=5?'Ryzyko udaru ok. 4% w 2 dni.':'Ryzyko udaru ok. 8% w 2 dni.','Nie opieraj decyzji na samej skali {ESO}']]]]);
+ const D=[];
+ if(bl||strk||inf)D.push(['','Leczenie według innego algorytmu',[bl?'Krwotok śródmózgowy.':'Udar niedokrwienny.']]);
+ else if(x.img==null||x.img===3)D.push(['y','Najpierw wyklucz krwawienie',['Jeśli obrazowanie opóźni się o ponad 24 h, a ryzyko niedokrwienia jest duże, można wcześniej włączyć jeden lek przeciwpłytkowy {ESO}']]);
+ else if(x.af===0)D.push(['r','Leczenie przeciwkrzepliwe',['Nie dodawaj ASA ani klopidogrelu w celu zapobiegania udarowi {ESC 2024}','TIA daje 2 pkt w CHA₂DS₂-VA, a od 2 pkt antykoagulacja jest zalecana {ESC 2024}']]);
+ else if(P>=4&&x.when===0)D.push(['r','Klopidogrel z ASA przez 21 dni',['Klopidogrel 300 mg, potem 75 mg raz na dobę {ChPL}','ASA 75–100 mg raz na dobę {ChPL}','Start w ciągu 24 h. Po 21 dniach zostaje jeden lek {ESO}{ChPL}',x.af===2?'Rytm serca nie był badany. Po wykryciu migotania zmień na lek przeciwkrzepliwy.':'']. filter(Boolean)]);
+ else if(P>=4)D.push(['y','Podwójne leczenie: decyzja indywidualna',['Zalecenie dotyczy startu w ciągu 24 h. Później korzyść jest mniej pewna {ESO}','Jeśli z niego rezygnujesz: jeden lek przeciwpłytkowy.']]);
+ else if(isNaN(P))D.push(['','Uzupełnij ABCD2',['Od wyniku zależy, czy podać jeden, czy dwa leki.']]);
+ else D.push(['g','Jeden lek przeciwpłytkowy',['ASA 75 mg lub klopidogrel 75 mg raz na dobę {ChPL}','Podwójnego leczenia eksperci nie zalecają przy małym ryzyku lub niepewnym rozpoznaniu {ESO}'].concat(hi?['ABCD2 jest poniżej 4, ale są inne cechy dużego ryzyka ('+why.join(', ')+'). Rozważ podwójne leczenie indywidualnie.']:[])]);
+ D.push({html:'<p class="hint" style="margin-top:10px">Karty leków: <a href="#lek-asa" style="color:inherit">ASA</a>, <a href="#lek-klopidogrel" style="color:inherit">klopidogrel</a>, <a href="#lek-noac" style="color:inherit">NOAC</a>, <a href="#lek-inr" style="color:inherit">docelowy INR</a>. Algorytmy: <a href="#udar" style="color:inherit">udar niedokrwienny</a>, <a href="#krwotok" style="color:inherit">krwotok śródmózgowy</a>.</p>'});
+ b.push(['tlek','Leczenie',D]);
+ const g=[];
+ if(x.st===0)g.push(['r','Zwężenie szyjne 70–99%: endarterektomia zalecana',['Najlepiej w ciągu 2 tygodni {ESO}','Stentowanie można rozważyć przed 70. rokiem życia {ESO}']]);
+ if(x.st===1)g.push(['y','Zwężenie szyjne 50–69%: endarterektomia sugerowana',['Najlepiej w ciągu 2 tygodni {ESO}']]);
+ g.push(['','Do wykonania',['Naczynia szyjne i mózgowe: USG lub angio-TK. Zwężenie od 50% w USG potwierdź w angio-TK lub angio-RM {ESO}','RM z DWI, jeśli jest możliwa: odróżnia TIA od udaru {ESO}','EKG, a przy prawidłowym wyniku dłuższe monitorowanie rytmu.','Echokardiografia przy podejrzeniu źródła w sercu.','Glikemia, HbA1c, lipidogram, morfologia, kreatynina.'],'Punkty bez znaku to zwykła praktyka, nie zalecenie z ESO TIA 2021.']);
+ b.push(['tdg','Diagnostyka',g]);
+ b.push(['tpr','Profilaktyka',[{html:'<div class="txt"><ul><li>Ciśnienie poniżej 130/80 mm Hg, jeśli nie ma zwiększonego ryzyka powikłań.</li><li>Statyna, LDL poniżej 70 mg/dl (1,8 mmol/l).</li><li>Przy cukrzycy HbA1c poniżej 7%.</li><li>Nie stosuj ASA z klopidogrelem dłużej niż 90 dni.</li><li>Skale: <a href="#cha">CHA₂DS₂-VA</a>, <a href="#hasbled">HAS-BLED</a>, <a href="#rope">RoPE</a>.</li></ul><small>ESO 2022</small></div>'}]]);
+ return{s:[plan[0][0],plan[0][1]],b}}};
 // ===== Leki przeciwzakrzepowe: dawki i przeciwwskazania z ChPL (punkty 4.2, 4.3, wybrane 4.4 i 4.5) =====
 const HB='Stany z dużym ryzykiem poważnego krwawienia: czynny lub niedawny wrzód, nowotwór o dużym ryzyku krwawienia, niedawny uraz lub operacja mózgu, rdzenia lub oka, niedawny krwotok wewnątrzczaszkowy, żylaki przełyku, malformacja tętniczo-żylna, tętniak, duże wady naczyń mózgu lub rdzenia';
 const AC2='Równoczesny inny lek przeciwzakrzepowy, poza okresem zmiany leczenia i małymi dawkami heparyny do cewnika',HS='Nadwrażliwość na lek lub substancje pomocnicze',CB='Czynne, istotne krwawienie';
@@ -956,19 +1109,20 @@ function drug(id){
 }
 const lekFind=t=>{const f=z=>z.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l'),q=f(t);return q.length<3?[]:LK.filter(d=>f([d.n,d.b,d.g,SYN[d.id]||''].join(' ')).split(/[ ,()]+/).some(w=>w.startsWith(q))||f(d.n).includes(q))};
 const SYN={tenekteplaza:'tnk tromboliza udar trombolityczne',alteplaza:'rtpa rt-pa tpa tromboliza trombolityczne',asa:'aspiryna polocard',apiksaban:'doac noac',rywaroksaban:'doac noac',dabigatran:'doac noac',edoksaban:'doac noac',warfaryna:'vka',acenokumarol:'vka',enoksaparyna:'hdcz lmwh heparyna neoparin',nadroparyna:'hdcz lmwh heparyna',dalteparyna:'hdcz lmwh heparyna',heparyna:'hnf ufh',klopidogrel:'zyllt'};
-$('lback').addEventListener('click',()=>{if(ret){ret0=true;location.hash=ret==='path'?'udar':'krwotok'}else location.hash=lret&&lret!==location.hash.slice(5)?'lek-'+lret:''});
+$('lback').addEventListener('click',()=>{if(ret){ret0=true;location.hash=RN(ret)[0]}else location.hash=lret&&lret!==location.hash.slice(5)?'lek-'+lret:''});
 let lret='',curL='';
 function route(){
- const id=decodeURIComponent(location.hash.slice(1)),lk=/^lek-/.test(id)&&(id==='lek-noac'||id==='lek-inr'||LK.some(d=>'lek-'+d.id===id))?id.slice(4):'',pa=id==='udar'?'path':id==='krwotok'?'path2':'',on=!!by[id];
- const was=['path','path2'].find(k=>!$(k).hidden)||'';
+ const id=decodeURIComponent(location.hash.slice(1)),lk=/^lek-/.test(id)&&(id==='lek-noac'||id==='lek-inr'||LK.some(d=>'lek-'+d.id===id))?id.slice(4):'',pa=id==='udar'?'path':id==='krwotok'?'path2':AL[id]?'path4':'',on=!!by[id];
+ const was=['path','path2'].find(k=>!$(k).hidden)||(!$('path4').hidden?gid:'');
  if((on||pa||lk)&&!$('home').hidden)homeY=scrollY;
  if(was)pathY=scrollY;
- const wl=$('path3').hidden?'':curL;$('home').hidden=on||!!pa||!!lk;$('path3').hidden=!lk;$('calc').hidden=!on;$('path').hidden=pa!=='path';$('path2').hidden=pa!=='path2';
+ const wl=$('path3').hidden?'':curL;$('home').hidden=on||!!pa||!!lk;$('path3').hidden=!lk;$('calc').hidden=!on;$('path').hidden=pa!=='path';$('path2').hidden=pa!=='path2';$('path4').hidden=pa!=='path4';
  ret=on||lk?was||ret:'';lret=(wl==='noac'||wl==='inr')&&lk&&lk!=='noac'&&lk!=='inr'?wl:'';curL=lk;
- $('back').textContent=ret==='path'?'‹ Algorytm udaru':ret==='path2'?'‹ Algorytm krwotoku':'‹ Skale';
- if(lk){cur=null;$('lback').textContent=ret==='path'?'‹ Algorytm udaru':ret==='path2'?'‹ Algorytm krwotoku':lret==='noac'?'‹ Porównanie NOAC':lret?'‹ Docelowy INR':'‹ Leki';drug(lk);scrollTo(0,0);return}
+ $('back').textContent=ret?'‹ '+RN(ret)[1]:'‹ Skale';
+ if(lk){cur=null;$('lback').textContent=ret?'‹ '+RN(ret)[1]:lret==='noac'?'‹ Porównanie NOAC':lret?'‹ Docelowy INR':'‹ Leki';drug(lk);scrollTo(0,0);return}
  if(pa){const from=cur;cur=null;const z=from&&calc(by[from],st.ans[from]||{}),ok=z&&!z.miss&&Object.values(st.ans[from]||{}).some(v=>v!==false&&v!=='');
   if(pa==='path'){if(ok&&from==='nihss')st.path.nihss=String(z.t);if(ok&&from==='aspects')st.path.asp=String(z.t);buildPath()}
+  else if(pa==='path4'){if(ok&&from==='abcd2'&&id==='tia'){const q=st.ans.abcd2,t=st.al.tia||(st.al.tia={});t.cl=[2,1,0][q[0]];if(q[1]>0)t.du=q[1]+1;t.bp=q[3]?0:1;t.dm=q[4]?0:1}buildG(id)}
   else{if(ok&&from==='gcs'&&!isNaN(num(z.t)))st.ich.gcs=String(z.t);buildH()}
   scrollTo(0,ret0?pathY:0);ret0=false;return}
  if(on){open_(id);scrollTo(0,0)}else{cur=null;home();scrollTo(0,homeY)}
@@ -982,19 +1136,19 @@ $('list').addEventListener('toggle',e=>{const n=e.target.dataset&&e.target.datas
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;fav=fav.includes(f)?fav.filter(x=>x!==f):[...fav,f];try{localStorage.setItem('skale-fav',JSON.stringify(fav))}catch(_){}home()});
 $('form').addEventListener('input',e=>{const el=e.target,i=el.dataset.i;if(i==null)return;st.ans[cur][i]=el.type==='checkbox'?el.checked:el.type==='radio'?+el.value:el.value;check();result();save()});
 $('form').addEventListener('submit',e=>e.preventDefault());
-$('back').addEventListener('click',()=>{if(ret){ret0=true;location.hash=ret==='path'?'udar':'krwotok'}else location.hash=''});
+$('back').addEventListener('click',()=>{if(ret){ret0=true;location.hash=RN(ret)[0]}else location.hash=''});
 $('pf').addEventListener('click',()=>{st.ptn=!st.ptn;home();save()});
 $('in').addEventListener('click',()=>{if(!$('ip').hidden)return shut();const s=by[cur],a=st.ans[cur],r=calc(s,a);if(r.miss)return;const[g,src,f]=INT[cur];
- $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>${['nihss','aspects','mrs'].includes(cur)?AL(GO):['ich','gcs'].includes(cur)?AL(GOH):''}`;
+ $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>${['nihss','aspects','mrs'].includes(cur)?ALG0(GO):['ich','gcs'].includes(cur)?ALG0(GOH):cur==='stess'?ALG0(GOA('stan-padaczkowy')):cur==='abcd2'?ALG0(GOA('tia')):''}`;
  $('ip').hidden=false;$('ip').scrollTop=0;$('src').style.paddingBottom=document.querySelector('.res').offsetHeight+24+'px';$('in').textContent='Zwiń';$('in').setAttribute('aria-expanded',true)});
 $('clr').addEventListener('click',()=>{st.ans[cur]={};open_(cur);scrollTo(0,0);save()});
 $('cp').addEventListener('click',async()=>{const s=by[cur],r=calc(s,st.ans[cur]);if(r.miss)return;
  const x=`${s.n}: ${pl(r.t)}${r.m&&!r.nosum?'/'+r.m:''}${s.i[0].g?'':r.nosum?'':' pkt'}${r.comp?` (${r.comp})`:''}. ${r.txt}${r.extra?'. '+r.extra:''}${r.nt?'. Część elementów nie do zbadania (NT)':''}`;
  try{await navigator.clipboard.writeText(x);$('cp').textContent='Skopiowano'}catch(_){$('man').hidden=false;$('man').value=x;$('man').select()}});
 addEventListener('hashchange',route);
-function start(d){if(d&&d.ans){st={ans:d.ans,q:d.q||'',ptn:!!d.ptn,path:d.path||{},ich:d.ich||{},tab:d.tab||st.tab,open:d.open||[]}}$('q').value=st.q;route()}
+function start(d){if(d&&d.ans){st={ans:d.ans,q:d.q||'',ptn:!!d.ptn,path:d.path||{},ich:d.ich||{},al:d.al||{},tab:d.tab||st.tab,open:d.open||[]}}$('q').value=st.q;route()}
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
-if(window.__T)window.__T={LK,lekFind,bpEval,acEval,neuroEval,vascEval,ichPts,hMiss,abc,doses,strokeEval,evtEval,SEC,INT,S,D,calc,find,by,cdrG,edssF,NV};
+if(window.__T)window.__T={AL,gv,gMiss,LK,lekFind,bpEval,acEval,neuroEval,vascEval,ichPts,hMiss,abc,doses,strokeEval,evtEval,SEC,INT,S,D,calc,find,by,cdrG,edssF,NV};
 }
 </script>
 </body>
