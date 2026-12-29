@@ -338,6 +338,8 @@ const D=[
 ['SLA','G12.2','stwardnienie zanikowe boczne als mnd neuron ruchowy','als mrc mas'],
 ['Pierwszy napad drgawek','R56','drgawki utrata przytomności omdlenie padaczka prawo jazdy','gcs'],
 ['Ból głowy, objawy alarmowe','R51','klasterowy piorunujący olbrzymiokomórkowe zapalenie tętnic skroniowa gca cefalea','idm midas hit6'],
+['Zaburzenia widzenia, dwojenie','H53 H46 H34','ślepota oko zapalenie nerwu wzrokowego obrzęk tarczy zator tętnicy siatkówki nadciśnienie śródczaszkowe iih horner jaskra diplopia','nihss abcd2 edss'],
+['Ból kręgosłupa, rwa kulszowa','M54 G83.4','ogon koński ucisk rdzenia dyskopatia ropień nadtwardówkowy korzeniowy lędźwiowy krzyż','mrc dn4'],
 ['Padaczka','G40','epilepsja napady','engel stess'],
 ['Stan padaczkowy','G41','status epilepticus napady','stess gcs four'],
 ['Migrena','G43','ból głowy aura','idm midas hit6'],
@@ -468,9 +470,9 @@ const rng={gcs:'3–15',hit6:'36–78',sm:'1–5',hy:'1–5'};
 const list=ids=>ids.map(row).join(''),keep=ids=>st.ptn?ids.filter(x=>PTN[x]):ids;
 const sec=(t,ids)=>(ids=keep(ids)).length?`<h2 class="dx">${t}</h2>`+list(ids):'';
 const ALG0=h=>h.replace('<b>','<b>Algorytm: ');
-const URG=['Udar niedokrwienny','Krwotok śródmózgowy','Krwotok podpajęczynówkowy','Krwiak nad- i podtwardówkowy','Stan padaczkowy','Zapalenie opon lub mózgu','Pierwszy napad drgawek','Ból głowy, objawy alarmowe','Śpiączka, zaburzenia przytomności','TIA','Zespół Guillaina-Barrégo','Miastenia','Majaczenie'];
+const URG=['Udar niedokrwienny','Krwotok śródmózgowy','Krwotok podpajęczynówkowy','Krwiak nad- i podtwardówkowy','Stan padaczkowy','Zapalenie opon lub mózgu','Pierwszy napad drgawek','Ból głowy, objawy alarmowe','Zaburzenia widzenia, dwojenie','Ból kręgosłupa, rwa kulszowa','Śpiączka, zaburzenia przytomności','TIA','Zespół Guillaina-Barrégo','Miastenia','Majaczenie'];
 const REST=['Padaczka','Stwardnienie rozsiane','Choroba Parkinsona','Choroba Alzheimera','Otępienie naczyniowe','Łagodne zaburzenia poznawcze','Migrena','Ból głowy napięciowy','Ból neuropatyczny, polineuropatia','CIDP','SLA','Migotanie przedsionków','PFO','Niepęknięty tętniak','Malformacja tętniczo-żylna','Spastyczność, niedowład','Dystonia szyjna','Choroba Huntingtona','Osłabienie nabyte na OIT','Nadmierna senność'];
-const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH,'Stan padaczkowy':()=>GOA('stan-padaczkowy'),TIA:()=>GOA('tia'),'Krwotok podpajęczynówkowy':()=>GOA('sah'),'Zespół Guillaina-Barrégo':()=>GOA('gbs'),'Zapalenie opon lub mózgu':()=>GOA('zom'),'Pierwszy napad drgawek':()=>GOA('napad'),'Ból głowy, objawy alarmowe':()=>GOA('bol-glowy'),Migrena:()=>GOA('bol-glowy'),'Krwiak nad- i podtwardówkowy':()=>GOA('krwiak')};
+const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH,'Stan padaczkowy':()=>GOA('stan-padaczkowy'),TIA:()=>GOA('tia'),'Krwotok podpajęczynówkowy':()=>GOA('sah'),'Zespół Guillaina-Barrégo':()=>GOA('gbs'),'Zapalenie opon lub mózgu':()=>GOA('zom'),'Pierwszy napad drgawek':()=>GOA('napad'),'Ból głowy, objawy alarmowe':()=>GOA('bol-glowy'),Migrena:()=>GOA('bol-glowy'),'Krwiak nad- i podtwardówkowy':()=>GOA('krwiak'),'Zaburzenia widzenia, dwojenie':()=>GOA('widzenie'),'Ból kręgosłupa, rwa kulszowa':()=>GOA('kregoslup')};
 const AZ=S.map(s=>s.id).sort((a,b)=>by[a].n.localeCompare(by[b].n,'pl',{sensitivity:'base'}));
 const dxRow=n=>{const d=D.find(d=>d.n===n),ids=d.s;return`<details class="d" data-n="${esc(n)}"${st.open.includes(n)?' open':''}><summary><div><b>${esc(n)}</b><small>${esc(d.icd)}</small><span>${esc(ids.map(i=>by[i].n).join(', '))}</span></div></summary>${ALG[n]?ALG0(ALG[n]()):''}${list(ids)}</details>`};
 function home(){
@@ -1350,6 +1352,102 @@ ev(x,v,M){
  if(r===2)O.push(['','Embolizacja tętnicy oponowej środkowej',['Dodana do drenażu zmniejsza ryzyko nawrotu wymagającego kolejnego zabiegu. Zważ ryzyko samego zabiegu {SNIS}']],['r','Deksametazon: nie rutynowo',['W badaniach więcej niekorzystnych wyników i powikłań. Nie zastępuje drenażu {SVIN}']],['','Leki przeciwzakrzepowe po krwiaku',['Moment powrotu ustal indywidualnie z neurochirurgiem: ryzyko zatoru wobec nawrotu krwiaka.']]);
  O.push({html:'<p class="hint" style="margin-top:10px">Algorytmy: <a href="#krwotok" style="color:inherit">krwotok śródmózgowy i odwrócenie leków</a>, <a href="#stan-padaczkowy" style="color:inherit">stan padaczkowy</a>. Skale: <a href="#gcs" style="color:inherit">GCS</a>, <a href="#four" style="color:inherit">FOUR</a>.</p>'});
  b.push(['xop','Dalsze leczenie',O]);
+ return{s:[P[0][0],P[0][1]],b}}};
+// ===== Zaburzenia widzenia: AHA/ASA 2026, ESO 2025, EULAR, konsensus IIH 2018, przeglądy zapalenia nerwu wzrokowego =====
+AL.widzenie={t:'Zaburzenia widzenia',c:'Utrata widzenia, dwojenie, obrzęk tarczy: co jest pilne',l:'Dorośli. Od objawu do pilnego badania i leczenia.',src:'AHA/ASA 2026, ESO 2025, EULAR, konsensus IIH 2018',plan:'wplan',clr:[],
+q:[
+{h:'1. Objaw',k:'wk1',m:'Objaw'},
+{k:'ty',l:'Główny objaw',o:['Utrata widzenia w jednym oku, trwa','Utrata widzenia w jednym oku, już ustąpiła','Ubytek pola po tej samej stronie w obu oczach','Dwojenie','Obrzęk tarcz, zamglenia lub zaćmienia w obu oczach','Zygzaki, migotanie, mroczek, ustąpiły do 60 min']},
+{k:'on',l:'Od początku objawów',o:['Do 4,5 h','Powyżej 4,5 do 24 h','Powyżej 24 h']},
+{k:'te',l:'Jak się zaczęło?',o:['Nagle, w sekundy lub minuty','W ciągu godzin lub dni','Stopniowo, przez tygodnie'],s:x=>x.ty===0||x.ty===3},
+{k:'pa',l:'Ból oka',o:['Bez bólu','Ból przy ruchach oka','Silny ból, czerwone oko lub nudności'],s:x=>x.ty===0},
+{k:'mo',l:'Czy dwojenie znika po zasłonięciu dowolnego oka?',o:YN,s:x=>x.ty===3},
+{k:'age',n:'Wiek (lata)',min:18,max:110},
+{h:'2. Objawy towarzyszące',k:'wk2',m:'Towarzyszące'},
+{c:'c',l:'Zaznacz, jeśli występuje',o:[['Nowy ból głowy lub skroni, ból przy żuciu, wysokie CRP lub OB'],['Błyski, nowe męty lub zasłona w polu widzenia'],['Inny deficyt neurologiczny lub silny ból głowy'],['Szeroka źrenica lub opadająca powieka po stronie objawów'],['Wąska źrenica z opadaniem powieki, ból szyi'],['Dwojenie lub opadanie powieki zmienne, nasila się z wysiłkiem'],['Alkoholizm, niedożywienie, wymioty lub operacja bariatryczna'],['Ciśnienie od 180/120 mm Hg']]},
+{h:'3. Podejrzenie zapalenia nerwu wzrokowego',k:'wk3',m:'Zapalenie nerwu'},
+{c:'z',l:'Cechy nietypowe',p:'Wypełnij, jeśli ból przy ruchach oka i utrata widzenia w ciągu godzin lub dni.',o:[['Oba oczy'],['Bez poczucia światła lub bardzo ciężka utrata widzenia'],['Brak bólu'],['Znaczny obrzęk tarczy lub krwotoki przy tarczy'],['Pogarsza się ponad 2 tygodnie albo bez poprawy po 3 tygodniach'],['Nawrót po odstawieniu sterydu'],['Nowotwór lub choroba układowa']]}
+],
+ev(x,v,M){
+ const c=i=>!!x['c'+i],a=v('age'),ty=x.ty,b=[],P=[],T=[],aty=[0,1,2,3,4,5,6].filter(i=>x['z'+i]).length>0||a>50;
+ const gca=a>=50&&(c(0)&&(ty<=1||ty===3)),on=ty===0&&x.te===1&&x.pa===1,art=ty===0&&x.te===0&&x.pa!==2;
+ if(gca)P.push(['r','Podejrzenie zapalenia olbrzymiokomórkowego: steroid od razu',['Metyloprednizolon 0,25–1 g dożylnie na dobę do 3 dni, potem prednizon 40–60 mg na dobę {EULAR}','Nie czekaj na USG, biopsję ani wynik OB. Drugie oko jest zagrożone.','Okulista i reumatolog tego samego dnia.']]);
+ if(c(7))P.push(['r','Bardzo wysokie ciśnienie: wyklucz nadciśnienie złośliwe',['Dno oka, kreatynina, mocz. Może dawać obrzęk tarcz i zaburzenia widzenia {IIH 2018}']]);
+ if(ty===0){
+  if(x.pa===2)P.push(['r','Podejrzenie ostrej jaskry: okulista natychmiast',['Zmierz ciśnienie w oku. Typowo: czerwone oko, szeroka nieruchoma źrenica, zamglona rogówka.','Bez leków rozszerzających źrenicę.']]);
+  else if(c(1))P.push(['r','Podejrzenie odwarstwienia siatkówki: okulista dziś',['Badanie dna oka po rozszerzeniu źrenicy. Do tego czasu ogranicz wysiłek.']]);
+  if(art)P.push(['r','Nagła, niebolesna utrata widzenia: traktuj jak udar',['Pilne dno oka: zator tętnicy siatkówki, niedokrwienie nerwu wzrokowego, wylew do ciała szklistego.','Zator tętnicy siatkówki: oddział udarowy, naczynia szyjne, EKG, RM z DWI.',a>=50?'Od 50 lat zawsze oznacz CRP i OB pod kątem zapalenia olbrzymiokomórkowego.':''].filter(Boolean)]);
+  else if(on)P.push(aty?['r','Nietypowe zapalenie nerwu wzrokowego: leczenie bez zwłoki',['Oddział neurologiczny, RM i przeciwciała. Szczegóły w kroku Leczenie.']]:['y','Prawdopodobne typowe zapalenie nerwu wzrokowego',['RM głowy i oczodołów z kontrastem, konsultacja okulisty.']]);
+  else if(x.pa!==2&&x.te===2)P.push(['y','Stopniowa utrata widzenia: ucisk nerwu lub choroba oka',['RM głowy i oczodołów z kontrastem, dno oka, pole widzenia. Pomyśl o guzie, także przysadki.']]);
+  else if(x.pa!==2&&x.te===1)P.push(['y','Utrata widzenia w ciągu godzin lub dni',['Pilny okulista. Niedokrwienie nerwu, zapalenie nerwu, zakrzep żyły siatkówki.','RM głowy i oczodołów, jeśli dno oka nie tłumaczy objawów.']]);
+  else if(x.pa!==2)P.push(['r','Utrata widzenia w jednym oku: okulista dziś',['Uzupełnij początek i ból, aby zawęzić przyczynę.']]);
+ }
+ if(ty===1)P.push(['r','Przejściowe zaniewidzenie: postępuj jak w TIA',['Pilnie naczynia szyjne, EKG, RM z DWI. Dalej algorytm TIA.','ABCD2 nie ocenia dobrze objawów z siatkówki. Nie opieraj się na wyniku.',a>=50?'Oznacz CRP i OB pod kątem zapalenia olbrzymiokomórkowego.':''].filter(Boolean)]);
+ if(ty===2)P.push(['r','Niedowidzenie połowicze: ścieżka udaru',[x.on===0?'Do 4,5 h: od razu kwalifikacja do trombolizy w algorytmie udaru.':x.on===1?'Do 24 h: sprawdź kwalifikację i niedrożność dużego naczynia w algorytmie udaru.':'TK lub RM głowy i naczyń.','Wyklucz też krwotok, guz i zapalenie.']]);
+ if(ty===3){
+  if(x.mo===1)P.push(['g','Dwojenie jednooczne: zwykle przyczyna w oku',['Skieruj do okulisty. Obrazowanie głowy zwykle nie jest potrzebne.']]);
+  if(c(3))P.push(['r','Podejrzenie porażenia nerwu III: angio-TK natychmiast',['Wyklucz tętniaka tętnicy łączącej tylnej. Prawidłowa źrenica nie wyklucza tętniaka.','Silny ból głowy: algorytm krwotoku podpajęczynówkowego, przy niedoczynności hormonalnej wylew do przysadki.']]);
+  if(c(5))P.push(['y','Zmienne dwojenie: podejrzenie miastenii',['Oceń połykanie, mowę i oddech. Test z lodem przy opadaniu powieki, przeciwciała przeciw receptorowi acetylocholiny.']]);
+  if(c(6))P.push(['r','Podejrzenie encefalopatii Wernickego: tiamina dożylnie teraz',['Przed podaniem glukozy, bez czekania na wynik. Dawkę ustal według ChPL i lokalnego schematu.','Nie wymaga pełnej triady objawów.']]);
+  if(c(2))P.push(['r','Dwojenie z innym deficytem: pień mózgu',['Ścieżka udaru, angio-TK z tętnicą podstawną, RM.']]);
+  if(x.mo!==1&&!c(2)&&!c(3)&&!c(5)&&!c(6))P.push(['y','Dwojenie obuoczne bez zaznaczonych cech pilnych',['Zbadaj ruchy oczu, źrenice, dno oka. Obrzęk tarczy z porażeniem nerwu VI: wysokie ciśnienie śródczaszkowe.','RM głowy. U osób z cukrzycą lub nadciśnieniem częste jest porażenie niedokrwienne, zwykle ustępuje do 3 miesięcy.']]);
+ }
+ if(c(4))P.push(['r','Zespół Hornera z bólem: wyklucz rozwarstwienie tętnicy szyjnej',['Pilnie angio-TK lub angio-RM szyi i głowy.']]);
+ if(ty===4)P.push(['r','Obrzęk tarcz: RM z wenografią do 24 h',['Gdy RM jest niedostępny, TK i wenografia TK {IIH 2018}','Potem nakłucie z pomiarem ciśnienia, na boku. Nieprawidłowe: powyżej 25 cm H₂O {IIH 2018}','Wcześniej zmierz ciśnienie tętnicze i oznacz morfologię {IIH 2018}']]);
+ if(ty===5)P.push([c(2)||a>=50?'y':'g',c(2)||a>=50?'Pierwsza aura po 50. roku życia lub z deficytem: obrazowanie':'Prawdopodobna aura migrenowa',[c(2)||a>=50?'Wyklucz TIA, zakrzepicę zatok i zmianę w mózgu.':'Typowo narasta przez co najmniej 5 min, trwa 5–60 min, w obu oczach.','Leczenie: algorytm bólu głowy.']]);
+ if(ty==null)P.push(['','Wybierz główny objaw',[]]);
+ if(M.length)P.push(['','Brakuje danych',M]);
+ b.push(['wplan','Plan',P]);
+ b.push(['wba','Badania',[['','U każdego',['Ostrość każdego oka osobno, pole widzenia, źrenice z testem na przemian oświetlanych oczu, ruchy oczu, dno oka.','Ciśnienie tętnicze, glikemia.','Od 50 lat: CRP i OB.']]]]);
+ if(art)T.push(['y','Zator tętnicy środkowej siatkówki: tromboliza niepewna',['Korzyść z trombolizy do 4,5 h jest niepewna {AHA 2026}','Badania THEIA i TenCRAOS nie potwierdziły korzyści. ESO nie wspiera rutynowego podawania {ESO}',x.on===0?'Decyzja indywidualna z ośrodkiem udarowym i okulistą, tylko przy pewnym rozpoznaniu.':'Po 4,5 h nie dotyczy.','Dalej profilaktyka jak po udarze.']]);
+ if(ty===0&&!art&&x.pa!==2){
+  T.push(aty?['r','Zapalenie nietypowe: metyloprednizolon 1 g na dobę',['Dożylnie 3–5 dni, po wykluczeniu zakażenia. Nie czekaj na przeciwciała.','Przeciwciała AQP4 i MOG we krwi, metodą komórkową. Pobierz przed plazmaferezą i immunoglobulinami.','Ciężki rzut lub słaba odpowiedź: wczesna plazmafereza.','Neuromyelitis lub MOG: dalszy steroid doustny i leczenie zapobiegawcze ustala neurolog.']]:['','Zapalenie typowe: steroid przyspiesza poprawę',['Metyloprednizolon 1 g dożylnie na dobę przez 3 dni skraca czas poprawy. Końcowego widzenia nie zmienia {ONTT}','Obserwacja bez leku też jest możliwa. Decyzję podejmij z chorym.','Nie podawaj samego prednizonu 1 mg/kg doustnie: więcej nawrotów {ONTT}','RM głowy pokazuje ryzyko stwardnienia rozsianego.']]);
+ }
+ if(ty===4)T.push(['','Idiopatyczne nadciśnienie śródczaszkowe',['Rozpoznanie po wykluczeniu zakrzepicy zatok i innych przyczyn.','Redukcja masy ciała to jedyne leczenie wpływające na przebieg {IIH 2018}','Acetazolamid: zwykle początek 250–500 mg 2 razy na dobę, dawkę zwiększa się stopniowo {IIH 2018}','Sprawdź leki: tetracykliny, izotretynoina i witamina A, lit, odstawienie sterydu {IIH 2018}']],['r','Widzenie szybko się pogarsza: neurochirurg lub okulista teraz',['Zastawka komorowo-otrzewnowa, a do zabiegu drenaż lędźwiowy {IIH 2018}','Bez sterydów i bez powtarzanych nakłuć jako leczenia {IIH 2018}']]);
+ T.push({html:'<p class="hint" style="margin-top:10px">Algorytmy: <a href="#udar" style="color:inherit">udar niedokrwienny</a>, <a href="#tia" style="color:inherit">TIA</a>, <a href="#sah" style="color:inherit">krwotok podpajęczynówkowy</a>, <a href="#bol-glowy" style="color:inherit">ból głowy</a>.</p>'});
+ b.push(['wle','Leczenie',T]);
+ return{s:[P[0][0],P[0][1]],b}}};
+
+// ===== Ból kręgosłupa: GIRFT 2023 (ogon koński), NICE NG234 2023, IDSA 2015, NICE NG59 =====
+AL.kregoslup={t:'Ból kręgosłupa',c:'Ogon koński, ucisk rdzenia, zakażenie, rwa kulszowa',l:'Dorośli. Najpierw objawy, które wymagają rezonansu dziś.',src:'GIRFT 2023, NICE NG234 2023, IDSA 2015, NICE NG59 2020',plan:'kplan',clr:[],
+q:[
+{h:'1. Objawy neurologiczne',k:'kk1',m:'Neurologiczne'},
+{k:'se',l:'Odcinek',o:['Szyjny','Piersiowy','Lędźwiowo-krzyżowy']},
+{c:'n',l:'Zaznacz, jeśli występuje',p:'Zapytaj o każdy objaw wprost. Chory często sam o nich nie powie.',o:[['Zmienione czucie krocza, odbytu lub narządów płciowych'],['Trudność z rozpoczęciem mikcji, zatrzymanie, nieczucie przepływu moczu lub nietrzymanie'],['Nieczucie wypełnienia odbytnicy lub nietrzymanie stolca'],['Nowe zaburzenia czynności seksualnych'],['Ciężkie lub narastające osłabienie obu nóg'],['Rwa obustronna'],['Osłabienie jednej kończyny, np. opadająca stopa'],['Poziom czucia, spastyczność, objaw Babińskiego lub zaburzony chód']]},
+{k:'pvr',n:'Mocz po mikcji w USG (ml)',min:0,max:2000,opt:1},
+{h:'2. Możliwa przyczyna',k:'kk2',m:'Przyczyna'},
+{c:'p',l:'Zaznacz, jeśli występuje',o:[['Nowotwór obecnie lub w wywiadzie'],['Ból nocny, stały, narastający lub utrata masy ciała'],['Gorączka, wysokie CRP lub świeże zakażenie'],['Niedobór odporności, narkotyki dożylne lub niedawny zabieg przy kręgosłupie'],['Uraz, osteoporoza lub długie leczenie sterydem'],['Lek przeciwkrzepliwy lub świeże nakłucie, nagły ból'],['Nagły, rozdzierający ból lub tętniący brzuch']]},
+{k:'sep',l:'Sepsa lub niestabilność krążenia',o:YN},
+{h:'3. Rodzaj bólu',k:'kk3',m:'Rodzaj'},
+{k:'ra',l:'Promieniowanie',o:['Ból miejscowy','Promieniuje do kończyny, korzeniowy']},
+{k:'du',l:'Czas trwania',o:['Do 6 tygodni','6–12 tygodni','Powyżej 12 tygodni']}
+],
+ev(x,v,M){
+ const n=i=>!!x['n'+i],p=i=>!!x['p'+i],r=v('pvr'),b=[],P=[],T=[];
+ const ces=[0,1,2,3,4].some(n)||r>200,cord=n(7)||(n(4)&&x.se!==2&&x.se!=null),neu=ces||cord||n(6)||n(5),inf=p(2)||p(3),can=p(0);
+ if(p(6))P.push(['r','Wyklucz rozwarstwienie lub tętniaka aorty',['Pilnie angio-TK aorty, ciśnienie na obu ramionach.']]);
+ if(cord)P.push(['r','Podejrzenie ucisku rdzenia: RM całego kręgosłupa teraz',[can?'Najpóźniej w 24 h. Pilny kontakt z neurochirurgiem i onkologiem {NICE}':'Pilnie, z konsultacją neurochirurga. Gdy nie ma ucisku: zapalenie lub niedokrwienie rdzenia.']]);
+ if(ces&&!(cord&&x.se!==2))P.push(['r','Podejrzenie ogona końskiego: RM do 4 h od zlecenia',['Odcinek lędźwiowo-krzyżowy, a przy nowotworze lub niejasnym poziomie cały kręgosłup {GIRFT}','Potwierdzony ucisk: operacja jak najszybciej. Przy zatrzymaniu moczu do 24 h od RM {GIRFT}','Zapisz czucie w okolicy odbytu. Badanie palcem nie jest warunkiem skierowania {GIRFT}']]);
+ if(neu&&can)P.push(['r','Deksametazon 16 mg jak najszybciej',['Doustnie lub dożylnie, potem 16 mg na dobę do operacji lub radioterapii {NICE}','Odstaw, jeśli RM wykluczy ucisk {NICE}','Podejrzenie chłoniaka lub szpiczaka: uzgodnij z hematologiem.','Operacja albo radioterapia w ciągu 24 h, jeśli operacja nie jest możliwa {NICE}']]);
+ if(inf)P.push(neu||x.sep===0?['r','Podejrzenie zakażenia z deficytem lub sepsą: RM i antybiotyk teraz',['Najpierw 2 posiewy krwi, potem od razu antybiotyk dożylny {IDSA}','RM z kontrastem całego kręgosłupa, neurochirurg: ropień nadtwardówkowy wymaga odbarczenia.','Lek działający na gronkowce i pałeczki Gram-ujemne, np. wankomycyna z cefalosporyną III generacji. Dawki ustal z mikrobiologiem.']]:['r','Podejrzenie zakażenia kręgosłupa: posiewy i RM',['CRP, OB, 2 posiewy krwi, RM z kontrastem {IDSA}','Bez deficytu i sepsy: wstrzymaj antybiotyk do ustalenia bakterii, jeśli to możliwe {IDSA}','Ropień nadtwardówkowy w RM lub nowy deficyt: antybiotyk i neurochirurg od razu.']]);
+ if(p(5))P.push(['r','Możliwy krwiak nadtwardówkowy kręgosłupa: RM natychmiast',['Oznacz krzepnięcie, przygotuj odwrócenie leku przeciwkrzepliwego. Neurochirurg teraz.']]);
+ if(p(4))P.push(['r','Możliwe złamanie: TK kręgosłupa',['Unieruchom przy silnym bólu, deficycie lub poważnym urazie. Przy osteoporozie wystarcza mały uraz.']]);
+ if(can&&!neu)P.push(['y','Nowotwór i ból kręgosłupa bez deficytu: RM do tygodnia',['Całego kręgosłupa {NICE}','Konsultacja onkologiczna w ciągu 24 h, jeśli ból jest silny, nocny lub mechaniczny {NICE}','Steroidu nie podawaj rutynowo {NICE}','Nowy deficyt: tryb pilny, deksametazon.']]);
+ else if(p(1)&&!can&&!neu&&!inf)P.push(['y','Ból nocny lub utrata masy ciała: szukaj przyczyny',['Morfologia, CRP, OB, wapń, białka. RM w trybie szybkim.']]);
+ if(!ces&&!cord&&n(5))P.push(['y','Rwa obustronna: możliwy początek ogona końskiego',['Zbadaj czucie krocza, mocz po mikcji. Niski próg do pilnego RM.']]);
+ if(!ces&&!cord&&n(6))P.push(['y','Osłabienie jednej kończyny: RM i neurochirurg szybko',['Ciężki lub narastający niedowład: ten sam dzień.']]);
+ if(!P.length)P.push(x.se==null||x.ra==null?['','Uzupełnij odcinek i rodzaj bólu',['Zaznacz objawy alarmowe, jeśli występują.']]:['g','Bez zaznaczonych objawów alarmowych',['Nie zlecaj rutynowo obrazowania {NICE}','Powiedz choremu, kiedy wrócić natychmiast: zmiana czucia w kroczu, problem z moczem lub stolcem, osłabienie nóg, gorączka.']]);
+ if(M.length)P.push(['','Brakuje danych',M]);
+ b.push(['kplan','Plan',P]);
+ b.push(['kpe','Pęcherz',[isNaN(r)?['','Zmierz mocz po mikcji',['USG pęcherza pomaga ocenić ryzyko, ale nie zastępuje RM {GIRFT}']]:r>200?['r','Zalega '+iu(r)+' ml: duże podejrzenie ogona końskiego',['Powyżej 200 ml ogon koński jest około 20 razy bardziej prawdopodobny {GIRFT}',r>600?'Powyżej 600 ml i brak mikcji: załóż cewnik {GIRFT}':''].filter(Boolean)]:['','Zalega '+iu(r)+' ml: nie wyklucza ogona końskiego',['Przy objawach z krocza, pęcherza lub odbytnicy RM jest nadal potrzebny {GIRFT}']]]]);
+ if(neu||inf||p(4)||p(5)||p(6))T.push(['','Najpierw przyczyna',['Leczenie przeciwbólowe prowadź równolegle, ale nie odkładaj obrazowania.']]);
+ else{
+  T.push(['g','Ruch i NLPZ',['Nie zalecaj leżenia. Utrzymanie aktywności i ćwiczenia.','NLPZ w najmniejszej skutecznej dawce, jak najkrócej {NICE}','Uwaga: wrzód, choroba nerek i serca, leczenie przeciwkrzepliwe.']]);
+  T.push(['y','Czego NICE nie zaleca',x.ra===1?['W rwie kulszowej: gabapentynoidy, inne leki przeciwpadaczkowe, steroidy doustne i benzodiazepiny {NICE}','W przewlekłej rwie: opioidy {NICE}','W Polsce gabapentynoidy stosuje się często. To decyzja lekarza, dowody są słabe.']:['Sam paracetamol, gabapentynoidy, a w bólu przewlekłym opioidy {NICE}','Zastrzyki dokręgosłupowe w bólu bez rwy {NICE}']]);
+  if(x.ra===1)T.push(['','Silna lub przedłużająca się rwa',['Ostra i silna: rozważ zastrzyk nadtwardówkowy ze sterydem i lekiem znieczulającym {NICE}','Bez poprawy po leczeniu zachowawczym, a RM pasuje do objawów: konsultacja w sprawie operacji {NICE}',x.du>=1?'Trwa ponad 6 tygodni: RM, jeśli wynik zmieni postępowanie.':''].filter(Boolean)]);
+ }
+ T.push({html:'<p class="hint" style="margin-top:10px">Skale: <a href="#mrc" style="color:inherit">MRC</a>, <a href="#dn4" style="color:inherit">DN4</a>. Algorytm: <a href="#krwotok" style="color:inherit">odwrócenie leków przeciwkrzepliwych</a>.</p>'});
+ b.push(['kle','Leczenie',T]);
  return{s:[P[0][0],P[0][1]],b}}};
 // ===== Leki przeciwzakrzepowe: dawki i przeciwwskazania z ChPL (punkty 4.2, 4.3, wybrane 4.4 i 4.5) =====
 const HB='Stany z dużym ryzykiem poważnego krwawienia: czynny lub niedawny wrzód, nowotwór o dużym ryzyku krwawienia, niedawny uraz lub operacja mózgu, rdzenia lub oka, niedawny krwotok wewnątrzczaszkowy, żylaki przełyku, malformacja tętniczo-żylna, tętniak, duże wady naczyń mózgu lub rdzenia';
