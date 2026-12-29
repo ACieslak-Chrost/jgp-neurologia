@@ -317,6 +317,7 @@ const D=[
 ['TIA','G45','przemijający atak niedokrwienny','abcd2 nihss cha rope'],
 ['Krwotok śródmózgowy','I61','ich udar krwotoczny krwiak wylew','ich gcs nihss four mrs barthel'],
 ['Krwotok podpajęczynówkowy','I60','sah tętniak pęknięty wylew','wfns hh fisher gcs mrs'],
+['Krwiak nad- i podtwardówkowy','S06.4 S06.5 I62.0','nadtwardówkowy podtwardówkowy przewlekły uraz głowy edh sdh csdh wodniak','gcs four mrs'],
 ['Niepęknięty tętniak','I67.1','mózgu wewnątrzczaszkowy','phases'],
 ['Malformacja tętniczo-żylna','Q28.2','avm naczyniak','sm'],
 ['Migotanie przedsionków','I48','af fa zatorowy kardiogenny antykoagulacja','cha hasbled'],
@@ -467,9 +468,9 @@ const rng={gcs:'3–15',hit6:'36–78',sm:'1–5',hy:'1–5'};
 const list=ids=>ids.map(row).join(''),keep=ids=>st.ptn?ids.filter(x=>PTN[x]):ids;
 const sec=(t,ids)=>(ids=keep(ids)).length?`<h2 class="dx">${t}</h2>`+list(ids):'';
 const ALG0=h=>h.replace('<b>','<b>Algorytm: ');
-const URG=['Udar niedokrwienny','Krwotok śródmózgowy','Krwotok podpajęczynówkowy','Stan padaczkowy','Zapalenie opon lub mózgu','Pierwszy napad drgawek','Ból głowy, objawy alarmowe','Śpiączka, zaburzenia przytomności','TIA','Zespół Guillaina-Barrégo','Miastenia','Majaczenie'];
+const URG=['Udar niedokrwienny','Krwotok śródmózgowy','Krwotok podpajęczynówkowy','Krwiak nad- i podtwardówkowy','Stan padaczkowy','Zapalenie opon lub mózgu','Pierwszy napad drgawek','Ból głowy, objawy alarmowe','Śpiączka, zaburzenia przytomności','TIA','Zespół Guillaina-Barrégo','Miastenia','Majaczenie'];
 const REST=['Padaczka','Stwardnienie rozsiane','Choroba Parkinsona','Choroba Alzheimera','Otępienie naczyniowe','Łagodne zaburzenia poznawcze','Migrena','Ból głowy napięciowy','Ból neuropatyczny, polineuropatia','CIDP','SLA','Migotanie przedsionków','PFO','Niepęknięty tętniak','Malformacja tętniczo-żylna','Spastyczność, niedowład','Dystonia szyjna','Choroba Huntingtona','Osłabienie nabyte na OIT','Nadmierna senność'];
-const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH,'Stan padaczkowy':()=>GOA('stan-padaczkowy'),TIA:()=>GOA('tia'),'Krwotok podpajęczynówkowy':()=>GOA('sah'),'Zespół Guillaina-Barrégo':()=>GOA('gbs'),'Zapalenie opon lub mózgu':()=>GOA('zom'),'Pierwszy napad drgawek':()=>GOA('napad'),'Ból głowy, objawy alarmowe':()=>GOA('bol-glowy'),Migrena:()=>GOA('bol-glowy')};
+const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH,'Stan padaczkowy':()=>GOA('stan-padaczkowy'),TIA:()=>GOA('tia'),'Krwotok podpajęczynówkowy':()=>GOA('sah'),'Zespół Guillaina-Barrégo':()=>GOA('gbs'),'Zapalenie opon lub mózgu':()=>GOA('zom'),'Pierwszy napad drgawek':()=>GOA('napad'),'Ból głowy, objawy alarmowe':()=>GOA('bol-glowy'),Migrena:()=>GOA('bol-glowy'),'Krwiak nad- i podtwardówkowy':()=>GOA('krwiak')};
 const AZ=S.map(s=>s.id).sort((a,b)=>by[a].n.localeCompare(by[b].n,'pl',{sensitivity:'base'}));
 const dxRow=n=>{const d=D.find(d=>d.n===n),ids=d.s;return`<details class="d" data-n="${esc(n)}"${st.open.includes(n)?' open':''}><summary><div><b>${esc(n)}</b><small>${esc(d.icd)}</small><span>${esc(ids.map(i=>by[i].n).join(', '))}</span></div></summary>${ALG[n]?ALG0(ALG[n]()):''}${list(ids)}</details>`};
 function home(){
@@ -1303,6 +1304,52 @@ ev(x,v,M){
  if(x.dn===1)T.push(['y','Możliwy ból z nadużywania leków',['Tryptany najwyżej 10 dni w miesiącu, wszystkie leki doraźne do 9 dni {PTN 2024}','Zaplanuj odstawienie i leczenie zapobiegawcze.']]);
  T.push({html:'<p class="hint" style="margin-top:10px">Skale: <a href="#idm" style="color:inherit">ID-Migraine</a>, <a href="#midas" style="color:inherit">MIDAS</a>, <a href="#hit6" style="color:inherit">HIT-6</a>. Algorytmy: <a href="#sah" style="color:inherit">krwotok podpajęczynówkowy</a>, <a href="#zom" style="color:inherit">zapalenie opon lub mózgu</a>.</p>'});
  b.push(['cle','Leczenie',T]);
+ return{s:[P[0][0],P[0][1]],b}}};
+// ===== Krwiak nadtwardówkowy i podtwardówkowy: BTF 2006, SNIS 2026, SVIN 2025 =====
+AL.krwiak={t:'Krwiak nad- i podtwardówkowy',c:'Kto do operacji, objętość ABC/2, obserwacja, krwiak przewlekły',l:'Dorośli. Decyzja o operacji według TK i stanu chorego.',src:'BTF 2006, SNIS 2026, SVIN 2025',plan:'xplan',clr:[],
+q:[
+{h:'1. Krwiak w TK',k:'xk1',m:'TK'},
+{k:'ro',l:'Rodzaj',o:['Nadtwardówkowy','Podtwardówkowy ostry','Podtwardówkowy przewlekły lub podostry']},
+{k:'th',n:'Grubość, najszersze miejsce (mm)',min:1,max:80,dec:1},
+{k:'ml',n:'Przesunięcie linii środkowej (mm)',min:0,max:40,dec:1},
+{k:'aa',n:'Najdłuższy wymiar krwiaka (cm)',min:.5,max:20,dec:1,s:x=>x.ro===0},
+{k:'cc',n:'Wysokość krwiaka: liczba warstw razy ich grubość (cm)',min:.5,max:20,dec:1,s:x=>x.ro===0},
+{h:'2. Stan chorego',k:'xk2',m:'Stan'},
+{k:'gcs',n:'GCS teraz',min:3,max:15},
+{k:'de',l:'Spadek GCS o 2 pkt lub więcej od urazu',o:YN},
+{k:'pu',l:'Źrenice nierówne albo szerokie i sztywne',o:YN},
+{k:'fo',l:'Deficyt ogniskowy lub inne objawy krwiaka',o:YN},
+{c:'c',l:'Zaznacz, jeśli występuje',o:[['Lek przeciwkrzepliwy'],['Lek przeciwpłytkowy'],['Ciśnienie śródczaszkowe powyżej 20 mm Hg w pomiarze'],['Nawrót po operacji']]}
+],
+ev(x,v,M){
+ const c=i=>!!x['c'+i],r=x.ro,t=v('th'),m=v('ml'),g=v('gcs'),A=v('aa'),C=v('cc'),V=A*C*(t/10)/2,b=[],P=[],O=[],pu=x.pu===0,fo=x.fo===0,de=x.de===0;
+ const why=[];let L='',obs=false;
+ if(r===0){if(V>30)why.push('objętość powyżej 30 cm³');if(g<9&&pu)why.push('GCS poniżej 9 i nierówne źrenice');obs=V<30&&t<15&&m<5&&g>8&&x.fo===1&&!pu}
+ if(r===1){if(t>10)why.push('grubość powyżej 10 mm');if(m>5)why.push('przesunięcie powyżej 5 mm');if(g<9&&!why.length){if(de)why.push('GCS poniżej 9 i spadek o co najmniej 2 pkt');if(pu)why.push('GCS poniżej 9 i zmiana źrenic');if(c(2))why.push('GCS poniżej 9 i ciśnienie śródczaszkowe powyżej 20 mm Hg')}}
+ const inc=r===0?isNaN(V)||isNaN(m)||isNaN(g)||x.pu==null||x.fo==null:r===1?isNaN(t)||isNaN(m)||isNaN(g):false;
+ if(r==null)P.push(['','Wybierz rodzaj krwiaka',[]]);
+ else if(r===2){
+  if(g<9||pu||de)P.push(['r','Pilnie neurochirurg: operacja teraz',['Zaburzenia przytomności, spadek GCS lub zmiana źrenic wskazują na wgłobienie.']]);
+  else if(fo||g<15)P.push(['r','Krwiak objawowy: operacja',['Trepanacja z drenem podtwardówkowym to standard {SVIN}','Skonsultuj neurochirurga dziś.']]);
+  else if(isNaN(g)||x.fo==null)P.push(['','Uzupełnij GCS i objawy',['Od nich zależy, czy operować.']]);
+  else P.push([t>10||m>5?'y':'g','Bez objawów: decyzja neurochirurga',[t>10||m>5?'Krwiak jest gruby lub przesuwa linię środkową. Rozważ zabieg mimo braku objawów.':'Mały krwiak: możliwa obserwacja i kontrolne TK {SVIN}']]);
+  if(c(3))P.push(['y','Nawrót: rozważ embolizację tętnicy oponowej środkowej',['Razem z ponownym drenażem {SNIS}']]);
+ }
+ else if(why.length)P.push(['r','Operacja jak najszybciej',['Powód: '+why.join(', ')+' {BTF}',r===0?'Kraniotomia usuwa krwiak pełniej {BTF}':g<9?'W śpiączce: kraniotomia, w razie potrzeby bez wszycia płata kości, z plastyką opony {BTF}':'Dotyczy każdego GCS {BTF}']]);
+ else if(r===0&&obs)P.push(['g','Można obserwować na oddziale neurochirurgii',['Do 30 cm³, poniżej 15 mm, przesunięcie poniżej 5 mm, GCS powyżej 8, bez deficytu {BTF}','Kolejne TK i ścisła obserwacja. Pogorszenie: natychmiast TK i neurochirurg {BTF}']]);
+ else if(r===1&&!inc)P.push([g<9?'r':'y',g<9?'Śpiączka bez kryteriów operacji: OIT i pomiar ciśnienia':'Bez kryteriów operacji: obserwacja neurochirurgiczna',[g<9?'Monitoruj ciśnienie śródczaszkowe u każdego z GCS poniżej 9 {BTF}':'Powtórz TK i oceniaj GCS oraz źrenice.','Do operacji: grubość powyżej 10 mm, przesunięcie powyżej 5 mm, spadek GCS lub zmiana źrenic.',(fo||pu||de)?'Są objawy lub pogorszenie: neurochirurg teraz, mimo małego krwiaka.':''].filter(Boolean)]);
+ else if(inc&&!(r===0&&!isNaN(t)&&(t>=15||m>=5)))P.push(['','Uzupełnij wymiary i stan',['Decyzji o operacji nie opóźniaj, jeśli chory się pogarsza.']]);
+ else P.push(['r','Nie spełnia warunków obserwacji: neurochirurg teraz',['Powód: '+([t>=15&&'grubość od 15 mm',m>=5&&'przesunięcie od 5 mm',g<9&&'GCS poniżej 9',fo&&'deficyt',pu&&'zmiana źrenic',V===30&&'objętość 30 cm³'].filter(Boolean).join(', ')||'niepełne dane')+' {BTF}']]);
+ if(r!=null&&r<2&&(pu||de)&&!why.length&&r===0)P.push(['r','Pogorszenie lub zmiana źrenic: alarm neurochirurgiczny',['Nie czekaj na pełne wymiary.']]);
+ if(c(0))P.push(['r','Odwróć działanie leku przeciwkrzepliwego',['Od razu, przed operacją. Dawki: algorytm krwotoku śródmózgowego, krok odwrócenia leków.']]);
+ if(c(1))P.push(['y','Odstaw lek przeciwpłytkowy',['Przetoczenie płytek ustal z neurochirurgiem, gdy planowana jest operacja.']]);
+ if(M.length)P.push(['','Brakuje danych',M]);
+ b.push(['xplan','Plan',P]);
+ if(r===0)b.push(['xob','Objętość',[isNaN(V)?['','Policzy się sama',['Wzór ABC/2: długość × grubość × wysokość, podzielone przez 2.']]:[V>30?'r':'','Ok. '+pl(Math.round(V*10)/10)+' cm³',['Wzór ABC/2. Przy nieregularnym kształcie wynik jest przybliżony.','Próg operacji: powyżej 30 cm³ {BTF}']]]]);
+ O.push(['','Opieka',['Częsta ocena GCS, źrenic i siły. Głowa uniesiona ok. 30°, unikaj spadków ciśnienia i hipoksji.','Powtórz TK przy każdym pogorszeniu.','Szukaj innych urazów, także kręgosłupa szyjnego.']]);
+ if(r===2)O.push(['','Embolizacja tętnicy oponowej środkowej',['Dodana do drenażu zmniejsza ryzyko nawrotu wymagającego kolejnego zabiegu. Zważ ryzyko samego zabiegu {SNIS}']],['r','Deksametazon: nie rutynowo',['W badaniach więcej niekorzystnych wyników i powikłań. Nie zastępuje drenażu {SVIN}']],['','Leki przeciwzakrzepowe po krwiaku',['Moment powrotu ustal indywidualnie z neurochirurgiem: ryzyko zatoru wobec nawrotu krwiaka.']]);
+ O.push({html:'<p class="hint" style="margin-top:10px">Algorytmy: <a href="#krwotok" style="color:inherit">krwotok śródmózgowy i odwrócenie leków</a>, <a href="#stan-padaczkowy" style="color:inherit">stan padaczkowy</a>. Skale: <a href="#gcs" style="color:inherit">GCS</a>, <a href="#four" style="color:inherit">FOUR</a>.</p>'});
+ b.push(['xop','Dalsze leczenie',O]);
  return{s:[P[0][0],P[0][1]],b}}};
 // ===== Leki przeciwzakrzepowe: dawki i przeciwwskazania z ChPL (punkty 4.2, 4.3, wybrane 4.4 i 4.5) =====
 const HB='Stany z dużym ryzykiem poważnego krwawienia: czynny lub niedawny wrzód, nowotwór o dużym ryzyku krwawienia, niedawny uraz lub operacja mózgu, rdzenia lub oka, niedawny krwotok wewnątrzczaszkowy, żylaki przełyku, malformacja tętniczo-żylna, tętniak, duże wady naczyń mózgu lub rdzenia';
