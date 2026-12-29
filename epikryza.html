@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;form-action 'none'">
+<title>Epikryza neurologiczna</title>
+<style>
+:root{--ink:#21131f;--mut:#665563;--plum:#4a1942;--soft:#f6eef4;--line:#d9c8d5;--hot:#ffc83d}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+header{background:var(--plum);color:#fff;padding:12px 24px;display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap}
+h1{font-size:20px;margin:0}header .sp{flex:1}header label{display:flex;gap:8px;align-items:center}
+header select{background:#fff;color:var(--ink);height:36px;border-radius:7px;border:0;padding:0 8px}
+.bt{height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:600}
+header .bt{background:none;color:#fff;border-color:#ffffff80}.pri{background:var(--hot)!important;color:var(--ink)!important;border-color:var(--hot)!important}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,.8fr);align-items:start}
+form{padding:4px 24px 80px;min-width:0}
+aside{position:sticky;top:0;height:100vh;background:var(--soft);padding:16px 22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+section{border-bottom:1px solid var(--line);padding:18px 0}h2{font-size:18px;margin:0 0 10px}aside h2{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;margin:0 0 12px;align-items:end}.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.f input,.f select,.f textarea,textarea{font-size:15px;color:var(--ink);border:1px solid #a893a4;border-radius:7px;background:#fff;padding:7px 9px;width:100%}
+.f input,.f select{height:38px}.w1{width:92px}.w2{width:180px}.wf{flex:1 1 300px}textarea{resize:vertical;min-height:62px;display:block}
+.gr{display:grid;grid-template-columns:118px 1fr;gap:4px 12px;margin:0 0 9px}.gr>span{padding-top:6px;color:var(--mut);font-size:14px}
+.ch{display:flex;flex-wrap:wrap;gap:6px}.ch button{min-height:33px;padding:3px 11px;border-radius:17px;border:1px solid var(--line);background:#fff;text-align:left}
+.ch button:hover{border-color:var(--plum)}.ch button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+.ch .q{border-radius:6px;font-size:13px;min-height:28px;border-style:dashed;padding:2px 9px}
+.t{border-left:0;background:var(--soft);border-radius:9px;padding:10px 12px;margin:10px 0}.th{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px}.th input{width:120px;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:#fff}.th button{border:0;background:none;text-decoration:underline;color:var(--mut)}.th b{flex:1}
+.note{background:#fff3cf;border-radius:8px;padding:9px 12px;margin:10px 0}
+#out{flex:1 1 55%;min-height:180px;font:16px/1.55 Georgia,"Times New Roman",serif;padding:18px 20px;resize:none;border-color:var(--line)}
+#chk{flex:0 1 auto;max-height:32vh;overflow:auto}#chk ul{margin:6px 0 0;padding-left:20px}#chk li{margin:3px 0}#chk .bad{font-weight:600}
+.m{color:var(--mut);font-size:13px;margin:0}.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}[hidden]{display:none!important}
+@media(max-width:950px){.two{display:block}aside{position:static;height:auto}#out{height:420px;flex:none}form{padding-bottom:20px}}
+@media(max-width:560px){.gr{grid-template-columns:1fr}form,aside,header{padding-left:16px;padding-right:16px}}
+</style></head><body>
+<header><h1>Epikryza neurologiczna</h1><label>Szablon <select id="tpl"><option value="u">Udar / TIA</option><option value="p">Padaczka</option><option value="o">Ogólny</option></select></label><span class="sp"></span><button class="bt" id="new">Nowy pacjent</button></header>
+<div class="two"><form id="f" onsubmit="return false" autocomplete="off"></form>
+<aside><h2>Tekst epikryzy</h2><div class="note" id="man" hidden style="margin:0">Tekst poprawiony ręcznie, formularz już go nie zmienia. <button class="bt" id="reb">Ułóż od nowa</button></div>
+<textarea id="out" aria-label="Tekst epikryzy" spellcheck="true" placeholder="Tekst pojawi się tutaj, gdy zaczniesz wypełniać formularz."></textarea>
+<div class="act"><button class="bt pri" id="cp">Kopiuj tekst</button><span class="m" id="cnt" role="status"></span></div>
+<div id="chk"></div><p class="m">Program niczego nie zapisuje i nie wysyła. Po zamknięciu karty tekst znika. Nie wpisuj nazwiska ani numeru PESEL.</p></aside></div>
+<script>
+{const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+// {y|a} = forma męska | żeńska
+const X=[
+['Świadomość','sw',1,['przytomn{y|a}','podsypiając{y|a}','w stanie soporu','nieprzytomn{y|a}']],
+['Kontakt','ko',1,['w pełnym kontakcie logicznym','w prostym kontakcie słownym','w ograniczonym kontakcie słowno-logicznym','bez kontaktu słownego']],
+['Orientacja','or',1,['zorientowan{y|a} auto- i allopsychicznie','częściowo zorientowan{y|a}','zdezorientowan{y|a}']],
+['Polecenia','po',1,['spełnia polecenia','polecenia spełnia wybiórczo','nie spełnia poleceń']],
+['Mowa','mo',0,['mowa prawidłowa','mowa dyzartryczna','afazja ruchowa','afazja czuciowa','afazja czuciowo-ruchowa','częściowa afazja']],
+['Opony','op',1,['bez objawów oponowych','objawy oponowe dodatnie']],
+['Źrenice','zr',1,['źrenice równe, symetryczne, prawidłowo reaktywne','anizokoria P>L','anizokoria L>P']],
+['Oczy','oc',0,['zwrot gałek ocznych w prawo','zwrot gałek ocznych w lewo','niedowidzenie połowicze prawostronne','niedowidzenie połowicze lewostronne','oczopląs','dwojenie']],
+['Nn. czaszkowe','nc',0,['bez uchwytnych cech uszkodzenia nerwów czaszkowych','ośrodkowy niedowład n. VII po stronie prawej','ośrodkowy niedowład n. VII po stronie lewej','obwodowy niedowład n. VII po stronie prawej','obwodowy niedowład n. VII po stronie lewej','dysfagia']],
+['Siła','SILA'],
+['Napięcie','na',1,['napięcie mięśniowe prawidłowe','napięcie mięśniowe wzmożone','napięcie mięśniowe obniżone']],
+['Odruchy','od',1,['odruchy ścięgniste symetryczne','odruchy ścięgniste osłabione','odruchy ścięgniste wygórowane','asymetria odruchów P>L','asymetria odruchów L>P']],
+['Babiński','ba',1,['objaw Babińskiego nieobecny','objaw Babińskiego po stronie prawej','objaw Babińskiego po stronie lewej','objaw Babińskiego obustronnie']],
+['Czucie','cz',0,['bez zaburzeń czucia','niedoczulica prawostronna','niedoczulica lewostronna','dystalna niedoczulica kończyn dolnych']],
+['Zborność','zb',0,['bez zaburzeń zborności','ataksja kończyn prawych','ataksja kończyn lewych','próba Romberga dodatnia']],
+['Chód','cd',1,['chodzi samodzielnie','chodzi z asekuracją','chodzi przy pomocy balkonika','porusza się na wózku','niepionizowan{y|a}']]];
+const LI=[['PKG','prawej kończyny górnej'],['PKD','prawej kończyny dolnej'],['LKG','lewej kończyny górnej'],['LKD','lewej kończyny dolnej']];
+const HI=['nadciśnienie tętnicze','cukrzyca typu 2','migotanie przedsionków','zaburzenia lipidowe','choroba niedokrwienna serca','niewydolność serca','przebyty udar mózgu','przebyty TIA','POChP','otyłość','nikotynizm','ZZA','padaczka'];
+const REA={u:['z powodu podejrzenia udaru niedokrwiennego mózgu','z powodu podejrzenia udaru krwotocznego mózgu','z powodu przemijającego niedokrwienia mózgu','z powodu zaburzeń mowy','z powodu niedowładu połowiczego'],p:['z powodu napadu padaczkowego','z powodu nawracających napadów padaczkowych','z powodu stanu padaczkowego','z powodu pierwszego w życiu napadu z utratą przytomności'],o:['celem diagnostyki','z powodu zawrotów głowy i zaburzeń równowagi','z powodu bólu głowy','z powodu zespołu bólowego kręgosłupa lędźwiowego','z powodu osłabienia kończyn dolnych']};
+const CI={u:'Np. Objawy wystąpiły nagle o godz. … Ostatni raz w dotychczasowym zdrowiu widziany o godz. …',p:'Np. przebieg i czas trwania napadu, świadkowie, dotychczasowe leczenie, czynniki prowokujące.',o:'Np. Od 3 lat uczucie sztywności kończyn dolnych, dotychczasowa diagnostyka.'};
+// id: [nazwa, początek zdania, rodzaj, gotowe zwroty]; rodzaj: i=przy przyjęciu, d=diagnostyka, k=kontrolne
+const TS={
+tk:['TK głowy','TK głowy','i',['nie uwidoczniono świeżego krwawienia ani cech świeżego niedokrwienia','ognisko niedokrwienne w ']],
+at:['Angio-TK','angio-TK tętnic domózgowych i mózgowych','i',['bez niedrożności dużych naczyń','niedrożność ','stenoza ']],
+us:['USG Doppler','USG Doppler tętnic szyjnych i kręgowych','d',['blaszki miażdżycowe bez znaczenia hemodynamicznego','bez istotnych zwężeń','podejrzenie krytycznego zwężenia ']],
+he:['Holter EKG','Holter EKG','d',['nie zarejestrowano migotania przedsionków','zarejestrowano migotanie przedsionków']],
+hr:['Holter RR','Holter RR','d',['prawidłowe wartości ciśnienia tętniczego','podwyższone wartości ciśnienia tętniczego']],
+uk:['UKG','UKG','d',['jamy serca prawidłowych wielkości i proporcji','prawidłowa kurczliwość LK','bez istotnej wady zastawkowej','EF … %']],
+mr:['MR głowy','MR głowy','x',['obraz mózgowia w granicach normy','ognisko niedokrwienne w ']],
+ee:['EEG','EEG','x',['zapis w granicach normy','zmiany zlokalizowane w ','czynność napadowa ']],
+en:['ENG / EMG','ENG/EMG','x',['nie stwierdzono cech polineuropatii','cechy polineuropatii ','cechy radikulopatii ']],
+pm:['PMR','badaniu ogólnym płynu mózgowo-rdzeniowego','x',['płyn wodojasny','cytoza …','białko …']],
+tl:['TK kręgosłupa','TK kręgosłupa','x',[]],ml:['MR kręgosłupa','MR kręgosłupa','x',[]],
+la:['Laboratoryjne','badaniach laboratoryjnych','x',['bez istotnych odchyleń','CRP …','stężenie leku przeciwpadaczkowego …']],
+ok:['Kontrolne TK głowy','kontrolnym TK głowy','k',['bez cech krwawienia','ewolucja zmian niedokrwiennych','ukrwotocznienie ogniska ']],
+in:['Inne badanie','','x',[]]};
+const SUG={u:['tk','at','us','he','hr','uk','ok','mr','la','in'],p:['tk','mr','ee','la','he','pm','ok','in'],o:['tk','mr','ee','en','pm','la','tl','ml','us','he','hr','uk','at','ok','in']};
+const KO=['kardiologicznie','logopedycznie','neurologopedycznie','angiochirurgicznie','neurochirurgicznie','internistycznie','okulistycznie','laryngologicznie','psychologicznie','psychiatrycznie','urologicznie'];
+const LE={u:['W ramach profilaktyki wtórnej zastosowano ASA.','W ramach profilaktyki wtórnej zastosowano podwójne leczenie przeciwpłytkowe.','Włączono NOAC.','Odroczono włączenie NOAC.','Zastosowano statynę.'],p:['Włączono leczenie przeciwpadaczkowe: ','Zmodyfikowano leczenie przeciwpadaczkowe: ','W trakcie hospitalizacji nie obserwowano napadów.'],o:['Zastosowano leczenie objawowe.','Zastosowano leczenie przeciwbólowe.','Zastosowano farmakoterapię i fizykoterapię.']};
+const PR=['Uzyskano poprawę stanu neurologicznego.','Przebieg hospitalizacji bez powikłań.','Hospitalizacja powikłana zapaleniem płuc, zastosowano antybiotykoterapię.','Hospitalizacja powikłana zakażeniem układu moczowego, zastosowano antybiotykoterapię.'];
+const WY={dom:'Do domu',wz:'Do domu na własne żądanie',reh:'Na oddział rehabilitacji',dps:'Do DPS / ZOL',inn:'Przekazanie do innego oddziału',zg:'Zgon'};
+const ZA={u:['Kontrola w Poradni Neurologicznej.','Kontrola w POZ.','Regularne pomiary ciśnienia tętniczego.','Kontrola kardiologiczna.','Kontynuacja rehabilitacji ruchowej.','Kontynuacja terapii logopedycznej.','Zaprzestanie palenia tytoniu.'],p:['Kontrola w Poradni Neurologicznej.','Regularne przyjmowanie leków przeciwpadaczkowych, nie odstawiać samodzielnie.','Unikanie niedoboru snu i alkoholu.','Zakaz prowadzenia pojazdów do czasu decyzji lekarza.','Unikanie pracy na wysokości i kąpieli bez nadzoru.'],o:['Kontrola w Poradni Neurologicznej.','Kontrola w POZ.','Rehabilitacja ruchowa.']};
+
+const blank=t=>({tpl:t,sex:'',age:'',rea:'',cir:'',hi:[],hix:'',wd:'',rr:'',as:'',sp:'',te:'',ek:'',fx:'',a:{l:{},x:'',nih:'',mrs:''},b:{l:{},x:'',nih:'',mrs:''},side:'',ts:[],tl:'',tld:'',tm:'',kon:[],konx:'',reh:'',le:'',pr:'',wy:'',wyx:'',st:'',za:'',cop:false,okb:false});
+let S=blank('u'),manual=false;
+const G=s=>s.replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,k)=>S.sex==='k'?k:m);
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s,dot=s=>{s=s.trim();return!s?'':/[.!?…]$/.test(s)?s:s+'.'};
+const get=k=>k.split('.').reduce((o,x)=>o[x],S),set=(k,v)=>{const p=k.split('.'),l=p.pop();p.reduce((o,x)=>o[x],S)[l]=v};
+const inp=(k,l,c,ph,ex)=>`<label class="f ${c||'wf'}">${l}<input data-k="${k}" placeholder="${E(ph||'')}" ${ex||''}></label>`;
+const sel=(k,l,o,c)=>`<label class="f ${c||'w2'}">${l}<select data-k="${k}"><option value="">wybierz</option>${o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>`;
+const area=(k,l,ph)=>`<label class="f">${l}<textarea data-k="${k}" placeholder="${E(ph||'')}"></textarea></label>`;
+const chips=(k,o,one)=>`<div class="ch">${o.map(v=>`<button type="button" data-c="${k}" data-v="${E(v)}" ${one?'data-one="1"':''} aria-pressed="false">${E(G(v))}</button>`).join('')}</div>`;
+const quick=(k,o,rep)=>o.length?`<div class="ch" style="margin:6px 0 10px">${o.map(v=>`<button type="button" class="q" data-q="${k}" ${rep?'data-rep="1"':''} data-v="${E(v)}">+ ${E(v.trim())}</button>`).join('')}</div>`:'';
+const exam=p=>X.map(x=>x[1]==='SILA'?`<div class="gr"><span>Siła (Lovett)</span><div><div class="row" style="margin:0">${LI.map(l=>`<label class="f" style="width:118px">${l[0]}<select data-k="${p}.l.${l[0]}"><option value="">nie podano</option><option value="5">5/5</option><option value="d">dryft</option>${[4,3,2,1].map(n=>`<option value="${n}">${n}/5</option>`).join('')}<option value="0">porażenie</option></select></label>`).join('')}<button type="button" class="bt" data-five="${p}">Wszystkie 5/5</button></div></div></div>`:`<div class="gr"><span>${x[0]}</span>${chips(p+'.'+x[1],x[3],x[2])}</div>`).join('')
+ +`<div class="row" style="margin-top:12px">${inp(p+'.x','Inne odchylenia','wf','własnymi słowami')}${inp(p+'.nih','NIHSS','w1','0–42','inputmode="numeric" maxlength="2"')}${inp(p+'.mrs',p==='a'?'mRS przed zachorowaniem':'mRS przy wypisie','w2','0–5','inputmode="numeric" maxlength="1"')}</div>`;
+const num=k=>get(k)===''||get(k)==null?null:+get(k);
+function build(){const u=S.tpl==='u';X.forEach(x=>{if(x[1]!=='SILA')for(const p of['a','b'])S[p][x[1]]=S[p][x[1]]||(x[2]?'':[])});
+$('f').innerHTML=`
+<section><h2>Pacjent i powód przyjęcia</h2><div class="row"><div class="f">Płeć<div class="ch"><button type="button" data-c="sex" data-v="m" data-one="1">Mężczyzna</button><button type="button" data-c="sex" data-v="k" data-one="1">Kobieta</button></div></div>${inp('age','Wiek','w1','lata','inputmode="numeric" maxlength="3"')}${inp('rea','Przyjęty do Oddziału…','wf','z powodu …')}</div>${quick('rea',REA[S.tpl],1)}${area('cir',u?'Początek i okoliczności zachorowania':'Okoliczności i wywiad obecny',CI[S.tpl])}</section>
+<section><h2>Wywiad chorobowy</h2>${chips('hi',HI)}<div class="row" style="margin-top:10px">${inp('hix','Inne choroby, zabiegi','wf','po przecinku')}</div></section>
+<section><h2>Stan ogólny przy przyjęciu</h2><div class="row">${sel('wd','Wydolność',[['w','wydolny krążeniowo-oddechowo'],['n','cechy niewydolności krążeniowo-oddechowej']],'wf')}${inp('rr','RR (mmHg)','w1','130/80')}${inp('as','AS (/min)','w1','72')}${inp('sp','SpO2 (%)','w1','98')}${inp('te','Temp. (°C)','w1','36,6')}</div><div class="row">${inp('ek','EKG','wf','np. rytm zatokowy, migotanie przedsionków')}${inp('fx','Inne w badaniu fizykalnym','wf','np. nad polami płucnymi świsty')}</div></section>
+<section><h2>Badanie neurologiczne przy przyjęciu</h2>${exam('a')}</section>
+<section><h2>Badania dodatkowe</h2><div class="ch" id="ta">${SUG[S.tpl].map(i=>`<button type="button" class="q" data-t="${i}">+ ${TS[i][0]}</button>`).join('')}</div><div id="tl"></div>${u?`<div class="row" style="margin-top:12px">${sel('side','Strona ogniska (tylko do kontroli zgodności)',[['L','lewa półkula'],['P','prawa półkula'],['T','tylny dół / pień'],['N','nie uwidoczniono']],'wf')}</div>`:''}</section>
+<section><h2>Leczenie, konsultacje i przebieg</h2>${u?`<div class="row">${sel('tl','Tromboliza',[['nie','nie stosowano'],['alteplaza','alteplaza'],['tenekteplaza','tenekteplaza']])}${inp('tld','Dawka z jednostką','w2','')}${inp('tm','Trombektomia mechaniczna','wf','np. TICI 3, albo pozostaw puste')}</div>`:''}
+<div class="gr"><span>Konsultacje</span>${chips('kon',KO)}</div><div class="row">${inp('konx','Zalecenia lub wynik konsultacji','wf','pełnym zdaniem')}${sel('reh','Rehabilitacja',[['ruchowo','ruchowo'],['ruchowo i neurologopedycznie','ruchowo i neurologopedycznie'],['neurologopedycznie','neurologopedycznie']])}</div>
+${area('le','Leczenie','Pełnymi zdaniami')}${quick('le',LE[S.tpl])}${area('pr','Przebieg i powikłania','Pełnymi zdaniami')}${quick('pr',PR)}</section>
+<section><h2>Wypis</h2><div class="row">${sel('wy','Tryb',Object.entries(WY),'wf')}<span id="wx" class="wf" style="display:flex">${inp('wyx','Szczegóły','wf','np. nazwa oddziału, okoliczności')}</span>${sel('st','Stan ogólny',[['dobrym','dobry'],['dość dobrym','dość dobry'],['średnim','średni'],['ciężkim stabilnym','ciężki, stabilny']])}</div>
+<div id="bx"><h2 style="margin-top:16px">Badanie neurologiczne w dniu wypisu</h2><button type="button" class="bt" id="cpy">Skopiuj badanie z przyjęcia</button><div class="note" id="cf" hidden><label><input type="checkbox" id="okb"> Skopiowane badanie porównano ze stanem w dniu wypisu i poprawiono</label></div><div style="margin-top:12px">${exam('b')}</div></div></section>
+<section><h2>Zalecenia</h2>${area('za','Jedno zalecenie w wierszu. Puste pole: w tekście zostanie „z zaleceniami”.','')}${quick('za',ZA[S.tpl])}</section>`;
+ tests();sync();draw()}
+function tests(){$('tl').innerHTML=S.ts.map((t,i)=>{const d=TS[t.id];return`<div class="t"><div class="th"><b>${t.id==='in'?`<input data-tn="${i}" style="width:min(260px,100%)" aria-label="Nazwa badania" placeholder="nazwa badania" value="${E(t.n)}">`:d[0]}</b><input data-td="${i}" value="${E(t.d)}" placeholder="data" aria-label="Data badania"><button type="button" data-tx="${i}">Usuń</button></div><textarea data-tr="${i}" id="tr${i}" aria-label="Wynik: ${d[0]}" placeholder="Wynik">${E(t.r)}</textarea>${d[3].length?`<div class="ch" style="margin-top:6px">${d[3].map(v=>`<button type="button" class="q" data-tq="${i}" data-v="${E(v)}">+ ${E(v.trim())}</button>`).join('')}</div>`:''}</div>`}).join('')}
+function sync(){document.querySelectorAll('[data-k]').forEach(e=>{if(e!==document.activeElement)e.value=get(e.dataset.k)||''});
+ document.querySelectorAll('[data-c]').forEach(b=>{const v=get(b.dataset.c);b.setAttribute('aria-pressed',Array.isArray(v)?v.includes(b.dataset.v):v===b.dataset.v);if(b.dataset.c!=='sex')b.textContent=G(b.dataset.v)});
+ $('wx').style.display=['inn','zg'].includes(S.wy)?'flex':'none';$('bx').hidden=S.wy==='zg';$('cf').hidden=!S.cop;$('okb').checked=S.okb}
+function force(l){const v=k=>l[k]||'';if(LI.every(x=>v(x[0])==='5'))return['siła mięśniowa kończyn górnych i dolnych prawidłowa'];
+ const o=[],one=(n,s)=>n==='0'?'porażenie '+s:n==='d'?'dryft '+s:`niedowład ${s} ${n}/5 wg Lovetta`;
+ for(const[a,s]of[['P','prawych kończyn'],['L','lewych kończyn']]){const g=v(a+'KG'),d=v(a+'KD');if(g&&g===d&&g!=='5')o.push(one(g,s));else for(const q of['KG','KD']){const n=v(a+q);if(n&&n!=='5')o.push(one(n,LI.find(x=>x[0]===a+q)[1]))}}
+ if(o.length&&LI.every(x=>v(x[0]))&&LI.some(x=>v(x[0])==='5'))o.push('siła pozostałych kończyn prawidłowa');
+ else if(!o.length)LI.forEach(x=>{if(v(x[0])==='5')o.push('siła '+x[1]+' prawidłowa')});return o}
+const find=p=>{const e=S[p],o=[];X.forEach(x=>{if(x[1]==='SILA')o.push(...force(e.l));else{const v=e[x[1]];o.push(...[].concat(v||[]))}});if(e.x.trim())o.push(e.x.trim().replace(/\.$/,''));return o.map(s=>G(s==='w stanie soporu'?'w stanie soporu':s))};
+const scal=p=>{const a=[];if(S[p].nih!=='')a.push('NIHSS '+S[p].nih+' pkt');if(S[p].mrs!=='')a.push((p==='a'?'mRS przed zachorowaniem ':'mRS ')+S[p].mrs+' pkt');return a.length?' '+a.join(', ')+'.':''};
+const lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' i '+a[a.length-1];
+function text(){const P=[],pac=G('Pacjent{|ka}'),u=S.tpl==='u';let s='';
+ if(S.sex&&(S.age||S.rea))P.push(dot(`${pac}${S.age?' '+S.age+'-letni'+G('{|a}'):''} ${G('przyjęt{y|a}')} do Oddziału${S.rea.trim()?' '+S.rea.trim():''}`)+(S.cir.trim()?' '+dot(S.cir):''));else if(S.cir.trim())P.push(dot(S.cir));
+ const h=[...S.hi];if(S.hix.trim())h.push(S.hix.trim().replace(/\.$/,''));if(h.length)P.push('W wywiadzie '+h.join(', ')+'.');
+ const g=[];if(S.wd)g.push(S.wd==='w'?G('wydoln{y|a} krążeniowo-oddechowo'):'cechy niewydolności krążeniowo-oddechowej');if(S.rr)g.push('RR '+S.rr+' mmHg');if(S.as)g.push('AS '+S.as+'/min');if(S.sp)g.push('SpO2 '+S.sp+'%');if(S.te)g.push('temp. '+S.te+'°C');if(S.fx.trim())g.push(S.fx.trim().replace(/\.$/,''));if(S.ek.trim())g.push('w EKG '+S.ek.trim().replace(/\.$/,''));
+ if(g.length)P.push('W badaniu fizykalnym przy przyjęciu'+(S.wd==='w'?' ':': ')+g.join(', ')+'.');
+ const a=find('a');if(a.length||scal('a'))P.push('W badaniu neurologicznym przy przyjęciu'+(a.length?(S.a.sw?' '+pac.toLowerCase()+' ':': ')+a.join(', ')+'.':':')+scal('a'));
+ const T=k=>S.ts.filter(t=>TS[t.id][2]===k&&(t.r.trim()||t.id!=='in'||t.n)),nm=t=>(t.id==='in'?t.n.trim():TS[t.id][1])+(t.d.trim()?' ('+t.d.trim()+')':'');
+ const one=(t,pre)=>t.r.trim()?dot((t.id==='in'?cap(nm(t)):pre+nm(t))+': '+t.r.trim()):'';
+ const im=T('i').map((t,i)=>one(t,!i?'W wykonanym przy przyjęciu ':'W ')).filter(Boolean);
+ const re=[];if(S.tl&&S.tl!=='nie')re.push(`${G('Pacjent{a|kę}')} zakwalifikowano do leczenia trombolitycznego, podano ${S.tl==='alteplaza'?'alteplazę':'tenekteplazę'}${S.tld.trim()?' '+S.tld.trim():''}.`);if(S.tm.trim())re.push(dot('Wykonano trombektomię mechaniczną: '+S.tm.trim()));
+ if(im.length)P.push(im.join(' '));if(u&&re.length)P.push(re.join(' '));
+ const d=T('d').filter(t=>t.r.trim());if(d.length)P.push((u?'W poszukiwaniu przyczyn udaru wykonano: ':'Wykonano: ')+d.map(t=>nm(t)+' – '+t.r.trim().replace(/\.$/,'')).join('; ')+'.');
+ const x=T('x').map(t=>one(t,'W ')).filter(Boolean);if(x.length)P.push(x.join(' '));
+ const c=[];if(S.kon.length)c.push(`${G('Pacjent{a|kę}')} konsultowano ${lst(KO.filter(k=>S.kon.includes(k)))}`+(S.reh?`, rehabilitowano ${S.reh}`:'')+'.');else if(S.reh)c.push(`${G('Pacjent{a|kę}')} rehabilitowano ${S.reh}.`);if(S.konx.trim())c.push(dot(S.konx));if(c.length)P.push(c.join(' '));
+ const k=T('k').map(t=>one(t,'W ')).filter(Boolean);if(k.length)P.push(k.join(' '));
+ if(S.le.trim())P.push(dot(S.le));if(S.pr.trim())P.push(dot(S.pr));
+ if(S.wy==='zg')P.push(dot('Stwierdzono zgon '+G('pacjent{a|ki}')+(S.wyx.trim()?'. '+cap(S.wyx.trim()):'')));
+ else{const b=find('b');if(b.length||scal('b'))P.push('W badaniu neurologicznym w dniu wypisu'+(b.length?(S.b.sw?' '+pac.toLowerCase()+' ':': ')+b.join(', ')+'.':':')+scal('b'));
+  if(S.wy){const st=S.st?` w stanie ogólnym ${S.st}`:'',w=S.wy==='inn'?G('Przekazan{y|a}')+' do '+(S.wyx.trim()||'innego oddziału')+st:G('Wypisan{y|a}')+({dom:' do domu',wz:' do domu na własne żądanie przed ukończeniem procesu diagnostyczno-terapeutycznego',reh:' na oddział rehabilitacji',dps:' do placówki opiekuńczej'})[S.wy]+st;P.push(w+' z zaleceniami'+(S.za.trim()?' j.n.':'.'))}
+  if(S.za.trim())P.push('Zalecenia:\n'+S.za.trim().split(/\n+/).map((z,i)=>(i+1)+'. '+dot(z.trim())).join('\n'))}
+ return P.join('\n')}
+function sides(p){const l=S[p].l,r=new Set,w=n=>n&&n!=='5';if(w(l.PKG)||w(l.PKD))r.add('P');if(w(l.LKG)||w(l.LKD))r.add('L');(S[p].nc||[]).forEach(s=>{if(/ośrodkowy.*prawej/.test(s))r.add('P');if(/ośrodkowy.*lewej/.test(s))r.add('L')});return r}
+function check(t){const m=[],b=[],n=(c,s)=>{if(c)m.push(s)},u=S.tpl==='u',z=S.wy==='zg',has=i=>S.ts.find(q=>q.id===i);
+ n(!S.sex,'płeć');n(!S.age,'wiek');n(!S.rea.trim(),'powód przyjęcia');n(!S.hi.length&&!S.hix.trim(),'wywiad chorobowy');n(!S.rr,'RR przy przyjęciu');n(!find('a').length,'badanie neurologiczne przy przyjęciu');
+ n(u&&S.a.nih==='','NIHSS przy przyjęciu');n(u&&S.a.mrs==='','mRS przed zachorowaniem');n(u&&!(has('tk')||has('mr')),'TK lub MR głowy');n(u&&!S.tl,'tromboliza: podana albo nie');n(S.tl&&S.tl!=='nie'&&!S.tld.trim(),'dawka leku trombolitycznego');n(S.tpl==='p'&&!has('ee'),'EEG');n(!S.le.trim(),'leczenie');n(!S.wy,'tryb wypisu');
+ if(!z){n(!find('b').length,'badanie neurologiczne przy wypisie');n(u&&S.b.nih==='','NIHSS przy wypisie');n(u&&S.b.mrs==='','mRS przy wypisie')}
+ S.ts.forEach(q=>n(!q.r.trim(),'wynik: '+(q.n||TS[q.id][0])));
+ const B=(c,s)=>{if(c)b.push(s)};
+ B(/(^|\D)\d{11}(\D|$)/.test(t),'W tekście jest 11 cyfr z rzędu, to może być PESEL. Usuń go.');
+ B(/…/.test(t),'W tekście został niewypełniony wielokropek „…”.');
+ for(const p of['a','b']){const w=p==='a'?'przy przyjęciu':'przy wypisie';if(p==='b'&&z)continue;B(num(p+'.nih')>42||isNaN(num(p+'.nih')),'NIHSS '+w+' poza skalą 0–42.');B(num(p+'.mrs')>(p==='a'?5:5)||isNaN(num(p+'.mrs')),'mRS '+w+' poza skalą 0–5.');B(S[p].nih==='0'&&sides(p).size,'NIHSS '+w+' wynosi 0, a zaznaczono niedowład.');
+  const e=S[p];for(const[k,s]of[['mo','mowa prawidłowa'],['nc','bez uchwytnych cech uszkodzenia nerwów czaszkowych'],['cz','bez zaburzeń czucia'],['zb','bez zaburzeń zborności']])B(e[k].includes(s)&&e[k].length>1,`Sprzeczność ${w}: „${s}” i jednocześnie odchylenie.`);B(e.ko==='bez kontaktu słownego'&&(/^zorient/.test(e.or)||e.mo.includes('mowa prawidłowa')),'Sprzeczność '+w+': brak kontaktu słownego i prawidłowa mowa lub orientacja.');B(/^nieprzyt/.test(e.sw)&&(/^zorient/.test(e.or)||e.po==='spełnia polecenia'||/pełnym/.test(e.ko)),'Sprzeczność '+w+': pacjent nieprzytomny, a w kontakcie.')}
+ if(u&&/^[LP]$/.test(S.side)){const q=sides('a');B(q.size===1&&q.has(S.side),'Niedowład i ognisko są po tej samej stronie. Sprawdź strony.')}
+ B(!z&&S.a.mrs!==''&&S.b.mrs!==''&&num('b.mrs')<num('a.mrs'),'mRS przy wypisie jest niższy niż przed zachorowaniem.');
+ B(S.tl&&S.tl!=='nie'&&!has('ok'),'Po trombolizie brak kontrolnego TK głowy.');
+ B(S.cop&&!S.okb&&!z,'Badanie przy wypisie skopiowano z przyjęcia i jeszcze go nie potwierdzono.');
+ const ho=(has('he')||{}).r||'',af=S.hi.includes('migotanie przedsionków')||/(migotani|trzepotani)/i.test(S.ek)&&!/(bez|nie )/i.test(S.ek)||/migotani/i.test(ho)&&!/(nie |bez )/i.test(ho);
+ B(u&&!z&&af&&!/(NOAC|DOAC|VKA|warfaryn|acenokumarol|apiksaban|rywaroksaban|dabigatran|edoksaban|przeciwkrzepliw|heparyn)/i.test(S.le+' '+S.konx+' '+S.pr),'Jest migotanie lub trzepotanie przedsionków, a brak informacji o leczeniu przeciwkrzepliwym.');
+ return[m,b]}
+function draw(){const t=text();if(!manual)$('out').value=t;const[m,b]=check(manual?$('out').value:t),any=t.trim();
+ $('man').hidden=!manual;$('cnt').textContent=$('out').value.length?$('out').value.length+' znaków':'';
+ $('chk').innerHTML=!any?'':(b.length?`<b>Sprawdź</b><ul>${b.map(x=>`<li class="bad">${E(x)}</li>`).join('')}</ul>`:'')+(m.length?`<div style="margin-top:8px"><b>Nie podano (${m.length})</b><br>${E(m.join(', '))}</div>`:'<b>Wszystkie główne pola wypełnione</b>')}
+const add=(o,v,nl)=>{o=o.replace(/\s+$/,'');return o?o+(nl?'\n':/[.]$/.test(o)?' ':', ')+v:v};
+const F=$('f');
+F.addEventListener('input',e=>{const d=e.target.dataset;if(d.k)set(d.k,e.target.value);else if(d.tr)S.ts[d.tr].r=e.target.value;else if(d.td)S.ts[d.td].d=e.target.value;else if(d.tn)S.ts[d.tn].n=e.target.value;else if(e.target.id==='okb')S.okb=e.target.checked;else return;if(e.target.tagName==='SELECT')sync();draw()});
+F.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.c){const v=get(d.c);if(d.one)set(d.c,v===d.v?'':d.v);else set(d.c,v.includes(d.v)?v.filter(x=>x!==d.v):[...v,d.v]);sync()}
+ else if(d.q){set(d.q,d.rep?d.v:add(get(d.q),d.v,d.q==='za'));sync();const t=F.querySelector(`[data-k="${d.q}"]`);t.focus();t.setSelectionRange(t.value.length,t.value.length)}
+ else if(d.t){let i=d.t==='in'||d.t==='ok'?-1:S.ts.findIndex(x=>x.id===d.t);if(i<0){S.ts.push({id:d.t,n:'',d:'',r:''});i=S.ts.length-1;tests()}$('tr'+i).focus()}
+ else if(d.tx){S.ts.splice(d.tx,1);tests()}
+ else if(d.tq){const t=S.ts[d.tq];t.r=add(t.r,d.v);const a=$('tr'+d.tq);a.value=t.r;a.focus();a.setSelectionRange(t.r.length,t.r.length)}
+ else if(d.five){LI.forEach(l=>S[d.five].l[l[0]]='5');sync()}
+ else if(b.id==='cpy'){const old=S.b;S.b=JSON.parse(JSON.stringify(S.a));S.b.nih=old.nih;S.b.mrs=old.mrs;S.cop=true;S.okb=false;sync()}
+ draw()});
+$('out').addEventListener('input',()=>{manual=true;draw()});$('reb').onclick=()=>{if(confirm('Ręczne poprawki w tekście przepadną. Ułożyć tekst od nowa z formularza?')){manual=false;draw()}};
+$('tpl').onchange=()=>{S.tpl=$('tpl').value;if(S.tpl!=='u')S.tl=S.tld=S.tm=S.side='';build()};
+$('new').onclick=()=>{if(!$('out').value||confirm('Wyczyścić wszystkie pola i tekst?')){S=blank(S.tpl);manual=false;build();$('out').value='';draw();scrollTo(0,0)}};
+$('cp').onclick=async()=>{let ok=0;try{await navigator.clipboard.writeText($('out').value);ok=1}catch(e){$('out').select();try{ok=document.execCommand('copy')}catch(e){}}$('cp').textContent=ok?'Skopiowano':'Zaznacz tekst i użyj Ctrl+C';setTimeout(()=>$('cp').textContent='Kopiuj tekst',1800)};
+addEventListener('beforeunload',e=>{if($('out').value.trim()){e.preventDefault();e.returnValue=''}});
+$('tpl').value='u';build()}
+</script></body></html>
