@@ -335,6 +335,8 @@ const D=[
 ['Zespół Guillaina-Barrégo','G61.0','gbs poliradikuloneuropatia aidp','egris megos mrcss hughes'],
 ['CIDP','G61.8','przewlekła zapalna polineuropatia demielinizacyjna','incat mrcss dn4'],
 ['SLA','G12.2','stwardnienie zanikowe boczne als mnd neuron ruchowy','als mrc mas'],
+['Pierwszy napad drgawek','R56','drgawki utrata przytomności omdlenie padaczka prawo jazdy','gcs'],
+['Ból głowy, objawy alarmowe','R51','klasterowy piorunujący olbrzymiokomórkowe zapalenie tętnic skroniowa gca cefalea','idm midas hit6'],
 ['Padaczka','G40','epilepsja napady','engel stess'],
 ['Stan padaczkowy','G41','status epilepticus napady','stess gcs four'],
 ['Migrena','G43','ból głowy aura','idm midas hit6'],
@@ -465,9 +467,9 @@ const rng={gcs:'3–15',hit6:'36–78',sm:'1–5',hy:'1–5'};
 const list=ids=>ids.map(row).join(''),keep=ids=>st.ptn?ids.filter(x=>PTN[x]):ids;
 const sec=(t,ids)=>(ids=keep(ids)).length?`<h2 class="dx">${t}</h2>`+list(ids):'';
 const ALG0=h=>h.replace('<b>','<b>Algorytm: ');
-const URG=['Udar niedokrwienny','Krwotok śródmózgowy','Krwotok podpajęczynówkowy','Stan padaczkowy','Zapalenie opon lub mózgu','Śpiączka, zaburzenia przytomności','TIA','Zespół Guillaina-Barrégo','Miastenia','Majaczenie'];
+const URG=['Udar niedokrwienny','Krwotok śródmózgowy','Krwotok podpajęczynówkowy','Stan padaczkowy','Zapalenie opon lub mózgu','Pierwszy napad drgawek','Ból głowy, objawy alarmowe','Śpiączka, zaburzenia przytomności','TIA','Zespół Guillaina-Barrégo','Miastenia','Majaczenie'];
 const REST=['Padaczka','Stwardnienie rozsiane','Choroba Parkinsona','Choroba Alzheimera','Otępienie naczyniowe','Łagodne zaburzenia poznawcze','Migrena','Ból głowy napięciowy','Ból neuropatyczny, polineuropatia','CIDP','SLA','Migotanie przedsionków','PFO','Niepęknięty tętniak','Malformacja tętniczo-żylna','Spastyczność, niedowład','Dystonia szyjna','Choroba Huntingtona','Osłabienie nabyte na OIT','Nadmierna senność'];
-const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH,'Stan padaczkowy':()=>GOA('stan-padaczkowy'),TIA:()=>GOA('tia'),'Krwotok podpajęczynówkowy':()=>GOA('sah'),'Zespół Guillaina-Barrégo':()=>GOA('gbs'),'Zapalenie opon lub mózgu':()=>GOA('zom')};
+const ALG={'Udar niedokrwienny':()=>GO,'Krwotok śródmózgowy':()=>GOH,'Stan padaczkowy':()=>GOA('stan-padaczkowy'),TIA:()=>GOA('tia'),'Krwotok podpajęczynówkowy':()=>GOA('sah'),'Zespół Guillaina-Barrégo':()=>GOA('gbs'),'Zapalenie opon lub mózgu':()=>GOA('zom'),'Pierwszy napad drgawek':()=>GOA('napad'),'Ból głowy, objawy alarmowe':()=>GOA('bol-glowy'),Migrena:()=>GOA('bol-glowy')};
 const AZ=S.map(s=>s.id).sort((a,b)=>by[a].n.localeCompare(by[b].n,'pl',{sensitivity:'base'}));
 const dxRow=n=>{const d=D.find(d=>d.n===n),ids=d.s;return`<details class="d" data-n="${esc(n)}"${st.open.includes(n)?' open':''}><summary><div><b>${esc(n)}</b><small>${esc(d.icd)}</small><span>${esc(ids.map(i=>by[i].n).join(', '))}</span></div></summary>${ALG[n]?ALG0(ALG[n]()):''}${list(ids)}</details>`};
 function home(){
@@ -1199,6 +1201,109 @@ ev(x,v,M){
  R.push({html:'<p class="hint" style="margin-top:10px">Algorytm: <a href="#stan-padaczkowy" style="color:inherit">stan padaczkowy</a>. Skale: <a href="#gcs" style="color:inherit">GCS</a>, <a href="#four" style="color:inherit">FOUR</a>.</p>'});
  b.push(['zpa','Patogen',R]);
  return{s:[P[0][0],P[0][1]],b}}};
+// ===== Pierwszy napad: PTN 2022, AAN/AES 2015, ACEP, ILAE 2010, Dz.U. 2022 poz. 2503 =====
+AL.napad={t:'Pierwszy napad drgawek',c:'Prowokowany czy nie, ryzyko nawrotu, czy leczyć, prawo jazdy',l:'Dorośli po pierwszym napadzie. Najpierw przyczyna, potem decyzja o leku.',src:'PTN 2022, AAN/AES 2015, ILAE 2010, ACEP, ChPL, Dz.U. 2022 poz. 2503',plan:'nplan',clr:[],
+q:[
+{h:'1. Zdarzenie',k:'nk1',m:'Zdarzenie'},
+{k:'st',l:'Stan teraz',o:['Wrócił do stanu wyjściowego','Nadal zaburzenia świadomości lub deficyt','Napad trwa albo wystąpił kolejny bez odzyskania przytomności']},
+{k:'sz',l:'Czy to był napad padaczkowy?',o:['Tak, prawdopodobnie','Raczej omdlenie','Raczej napad czynnościowy','Nie wiadomo'],p:'Za napadem: boczne przygryzienie języka, długie splątanie, aura. Za omdleniem: zblednięcie, pozycja stojąca, szybki powrót świadomości.'},
+{k:'pv',l:'Wcześniejszy napad nieprowokowany, ponad 24 h przed tym',o:YN},
+{h:'2. Przyczyna ostra',k:'nk2',m:'Przyczyna'},
+{c:'a',l:'Zaznacz, jeśli występuje',p:'Wartości z krwi pobranej do 24 h od napadu. To umowne progi ILAE.',o:[['Glikemia poniżej 36 mg/dl albo powyżej 450 mg/dl z kwasicą ketonową'],['Sód poniżej 115 mmol/l'],['Wapń całkowity poniżej 5,0 mg/dl (1,2 mmol/l)'],['Magnez poniżej 0,8 mg/dl (0,3 mmol/l)'],['Azot mocznika powyżej 100 mg/dl lub kreatynina powyżej 10 mg/dl'],['Odstawienie alkoholu: 7–48 h od ostatniego'],['Kokaina, inne substancje lub lek obniżający próg drgawkowy'],['Udar, uraz głowy, operacja mózgu lub niedotlenienie w ciągu 7 dni'],['Zapalenie mózgu lub opon, rzut SM']]},
+{h:'3. Ryzyko nawrotu',k:'nk3',m:'Ryzyko'},
+{k:'in',l:'Dawne uszkodzenie mózgu, np. udar lub uraz ponad 7 dni wcześniej',o:YN},
+{k:'eeg',l:'EEG',o:['Wyładowania padaczkokształtne','Bez wyładowań','Jeszcze nie wykonano']},
+{k:'im',l:'RM lub TK głowy',o:['Zmiana mogąca powodować napady','Bez takiej zmiany','Jeszcze nie wykonano']},
+{k:'no',l:'Napad we śnie',o:YN},
+{h:'4. Dane chorego',k:'nk4',m:'Chory'},
+{k:'pr',l:'Ciąża',o:['Nie dotyczy','Może zajść w ciążę','Ciąża lub połóg']},
+{k:'cr',l:'Klirens kreatyniny (ml/min)',o:['80 i więcej','50–79','30–49','Poniżej 30','Dializa','Jeszcze nieznany']},
+{k:'dr',l:'Prowadzenie pojazdów',o:['Kategorie AM, A, B, B+E, T, prywatnie','Kategorie C lub D, tramwaj, kierowca zawodowy lub pojazd uprzywilejowany','Nie prowadzi']}
+],
+ev(x,v,M){
+ const ac=['zaburzenie glikemii','niski sód','niski wapń','niski magnez','mocznica','odstawienie alkoholu','substancja lub lek','świeże uszkodzenie mózgu','zakażenie lub zapalenie ośrodkowego układu nerwowego'].filter((_,i)=>x['a'+i]),sy=ac.length>0,not=x.sz===1||x.sz===2,R=[x.in===0&&'dawne uszkodzenie mózgu',x.eeg===0&&'wyładowania w EEG',x.im===0&&'zmiana w obrazowaniu',x.no===0&&'napad we śnie'].filter(Boolean),hi=x.in===0||x.eeg===0||x.im===0,ep=x.pv===0&&!sy&&!not,b=[],P=[],A=[];
+ if(x.st===2)P.push(['r','Lecz jak stan padaczkowy',['Od razu przejdź do algorytmu stanu padaczkowego.']]);
+ if(x.st===1)P.push(['r','Pilnie TK głowy i glikemia',['Nie wrócił do stanu wyjściowego: szukaj krwawienia, udaru, zakażenia i napadów niedrgawkowych.','Gorączka lub sztywność karku: algorytm zapalenia opon i mózgu.','Przedłużone zaburzenia świadomości: pilne EEG.']]);
+ if(x.pr===2)P.push(['r','Ciąża lub połóg: najpierw wyklucz rzucawkę',['Ciśnienie, białko w moczu, pilna konsultacja położnicza.','Pomyśl też o zakrzepicy zatok żylnych.']]);
+ if(not)P.push(['y',x.sz===1?'Bardziej prawdopodobne omdlenie':'Bardziej prawdopodobny napad czynnościowy',[x.sz===1?'EKG, ciśnienie na leżąco i stojąco, ocena kardiologiczna przy cechach ryzyka.':'Konsultacja psychologiczna {PTN 2022}','Nie włączaj leku przeciwpadaczkowego bez rozpoznania napadu padaczkowego.'].concat(x.sz===2?['Wideo-EEG pomaga potwierdzić rozpoznanie.']:[])]);
+ else if(sy)P.push(['r','Napad prowokowany: lecz przyczynę',['Powód: '+ac.join(', ')+' {ILAE}','Przewlekły lek przeciwpadaczkowy na SOR nie jest potrzebny {ACEP}']]);
+ else if(ep)P.push(['r','Padaczka: zalecane leczenie',['Dwa napady nieprowokowane w odstępie ponad 24 h {ILAE}','Leczenie zaczyna się zwykle po drugim napadzie {PTN 2022}']]);
+ else if(x.sz==null||x.pv==null)P.push(['','Uzupełnij opis zdarzenia',['Wybierz, czy to był napad i czy był wcześniejszy.']]);
+ else if(hi)P.push(['y','Duże ryzyko nawrotu: rozważ leczenie już teraz',['Powód: '+R.join(', ')+' {AAN}','Leczenie po jednym napadzie jest możliwe, gdy ryzyko nawrotu w 10 lat wynosi co najmniej 60%. Wtedy rozpoznaje się padaczkę {PTN 2022}','Decyzję podejmij razem z chorym {AAN}']]);
+ else P.push(['g','Zwykle bez leku po jednym napadzie',[(R.length?'Napad we śnie zwiększa ryzyko, ale sam zwykle nie wystarcza do leczenia.':'Bez zaznaczonych czynników ryzyka.'),x.eeg===2||x.im===2||x.eeg==null||x.im==null?'Ocena tymczasowa: brakuje EEG lub obrazowania.':'','Na SOR nie trzeba włączać leku, jeśli nie ma cech choroby mózgu {ACEP}'].filter(Boolean)]);
+ if(M.length)P.push(['','Brakuje danych',M]);
+ b.push(['nplan','Plan',P]);
+ b.push(['nba','Badania',[
+  ['','Od razu',['Glikemia, sód, wapń, magnez, kreatynina, morfologia.','EKG u każdego. Holter w razie potrzeby {PTN 2022}','Test ciążowy, jeśli ciąża jest możliwa.','Opis od świadka lub nagranie telefonem {PTN 2022}']],
+  ['','Obrazowanie i EEG',['RM to badanie z wyboru, najlepiej 3 T {PTN 2022}','TK, gdy trzeba szybko wykluczyć stan ostry lub RM jest niemożliwy {PTN 2022}','Pojedyncze EEG wykrywa zmiany u ok. 30% chorych na padaczkę, powtarzane u ok. 70%. Prawidłowe nie wyklucza {PTN 2022}']]]]);
+ const N=not?[['','Nie dotyczy',['Ryzyko nawrotu poniżej dotyczy napadu padaczkowego.']]]:sy?[['','Napad prowokowany ma inne rokowanie',['Liczby dla napadu nieprowokowanego go nie dotyczą. Zapobiegaj powtórzeniu się przyczyny.']]]:[[hi?'y':'',R.length?'Czynniki ryzyka: '+R.length:'Bez zaznaczonych czynników',R.length?[R.join(', ')+'. Każdy zwiększa ryzyko około 2 razy {AAN}']:[]],['','Co powiedzieć choremu',['Nawrót w ciągu 2 lat: 21–45%, najczęściej na początku {AAN}','Lek od razu zmniejsza ryzyko w 2 latach o ok. 35 punktów procentowych {AAN}','Nie poprawia odległego rokowania {AAN}','Działania niepożądane leku u 7–31%, zwykle łagodne i przemijające {AAN}']]];
+ b.push(['nry','Ryzyko',N]);
+ const d=['500 mg 2 razy na dobę, zakres 500–1500 mg 2 razy','500 mg 2 razy na dobę, zakres 500–1000 mg 2 razy','250 mg 2 razy na dobę, zakres 250–750 mg 2 razy','250 mg 2 razy na dobę, zakres 250–500 mg 2 razy','500 mg raz na dobę, zakres 500–1000 mg raz'][x.cr];
+ if(not||(sy&&!ep))A.push(['','Lek przeciwpadaczkowy: nie rutynowo',[not?'Najpierw ustal rozpoznanie.':'Wróć do decyzji, jeśli wystąpi napad nieprowokowany.']]);
+ else A.push([ep||hi?'y':'','Jeśli włączasz: jeden lek, mała dawka',['Monoterapia, powolne zwiększanie {PTN 2022}','Napady ogniskowe, przykłady: lewetyracetam, lamotrygina, karbamazepina, okskarbazepina, lakozamid {PTN 2022}']],
+  ['','Lewetyracetam'+(d?': '+d.split(',')[0]:': podaj klirens'),[d?d.split(', ')[1].replace('zakres','Zakres dawek:')+' {ChPL}':'Dawka zależy od czynności nerek {ChPL}',x.cr===0||x.cr===1?'Można zacząć od 250 mg 2 razy na dobę i zwiększyć po 2 tygodniach {ChPL}':'',x.cr===4?'Po dializie dawka uzupełniająca {ChPL}':'','Rejestracja w monoterapii: napady ogniskowe od 16 lat {ChPL}','Zapytaj o depresję i drażliwość: lek może je nasilić.'].filter(Boolean)]);
+ if(x.pr>=1&&!not)A.push(['r','Unikaj walproinianu',['Jeśli możliwy jest inny lek {PTN 2022}','Kwas foliowy co najmniej 0,4 mg na dobę {PTN 2022}','Karbamazepina, fenytoina, lamotrygina i topiramat powyżej 200 mg na dobę mogą osłabiać antykoncepcję doustną {PTN 2022}']]);
+ b.push(['nle','Lek',A]);
+ const K=[];
+ if(x.dr===0)K.push(sy?['y','Napad prowokowany: decyduje opinia neurologa',['Można orzec zdolność, jeśli czynnik jest mało prawdopodobny za kierownicą {Dz.U.}']]:ep?['r','Padaczka: co najmniej rok bez napadów',['Potrzebna opinia neurologa. Kontrole co 6 miesięcy przez 2 lata, potem co rok przez 3 lata {Dz.U.}']]:['r','Nie prowadzić: 6 miesięcy bez napadów',['Po pierwszym napadzie nieprowokowanym, z opinią neurologa {Dz.U.}']]);
+ if(x.dr===1)K.push(['r','Zakaz prowadzenia',['Dotyczy każdego napadu o charakterze padaczkowym {Dz.U.}','Zdolność dopiero po co najmniej 10 latach bez napadów i bez leków, bez zmian w mózgu i w EEG {Dz.U.}']]);
+ if(not&&K.length)K.unshift(['y','Zasady poniżej dotyczą napadu padaczkowego',['Do wyjaśnienia przyczyny utraty przytomności też odradź prowadzenie.']]);
+ K.push(['','Zalecenia dla chorego',['Sen, unikanie alkoholu, bez kąpieli i pływania w pojedynkę, ostrożnie na wysokości i przy maszynach.','Rodzina: pozycja boczna, nic do ust. Wezwać pogotowie, gdy napad trwa ponad 5 min lub się powtarza.','Odnotuj w dokumentacji, że poinformowano o zakazie prowadzenia.']]);
+ K.push({html:'<p class="hint" style="margin-top:10px">Algorytmy: <a href="#stan-padaczkowy" style="color:inherit">stan padaczkowy</a>, <a href="#zom" style="color:inherit">zapalenie opon lub mózgu</a>.</p>'});
+ b.push(['nki','Prawo jazdy i zalecenia',K,'Prawo jazdy']);
+ return{s:[P[0][0],P[0][1]],b}}};
+
+// ===== Ból głowy: SNNOOP10 2019, PTN/PTBB 2024 (migrena), EAN 2023 (klasterowy), EULAR (GCA) =====
+AL['bol-glowy']={t:'Ból głowy',c:'Objawy alarmowe, migrena, klasterowy, zapalenie tętnicy skroniowej',l:'Dorośli. Najpierw wyklucz przyczynę groźną, potem lecz napad.',src:'SNNOOP10 2019, PTN/PTBB 2024, EAN 2023, EULAR',plan:'cplan',clr:['idm'],
+q:[
+{h:'1. Objawy alarmowe',k:'ck1',m:'Alarmowe'},
+{c:'f',l:'Zaznacz, jeśli występuje',p:'Lista SNNOOP10.',o:[['Nagły, najsilniejszy w ciągu minuty'],['Gorączka, sztywność karku lub inne objawy ogólne'],['Deficyt neurologiczny, zaburzenia świadomości lub napad'],['Obrzęk tarczy nerwu wzrokowego'],['Ciąża lub połóg'],['Świeży uraz głowy lub szyi'],['Nowotwór w wywiadzie'],['Niedobór odporności, np. HIV'],['Nowy ból od mniej niż 3 miesięcy lub zmiana charakteru'],['Ból narastający lub nietypowy'],['Zależny od pozycji ciała'],['Wywołany kaszlem, kichaniem lub wysiłkiem'],['Bolesne oko z łzawieniem, opadaniem powieki lub wąską źrenicą']]},
+{k:'age',n:'Wiek (lata)',min:18,max:110},
+{h:'2. Tętnica skroniowa',k:'ck2',m:'Tętnica skroniowa'},
+{c:'g',l:'Zaznacz, jeśli występuje',o:[['Ból skóry głowy lub skroni, tętnica twarda lub bolesna'],['Ból szczęki przy żuciu'],['Zaburzenia widzenia: przejściowa lub trwała utrata, dwojenie'],['Wysokie CRP lub OB']]},
+{h:'3. Rodzaj bólu',k:'ck3',m:'Rodzaj'},
+{k:'ty',l:'Najbardziej pasuje',o:['Migrena: pulsujący, nasilany ruchem, nudności, światłowstręt','Klasterowy: jednostronny za okiem, 15–180 min, niepokój, łzawienie','Napięciowy: obustronny, uciskowy, bez nudności','Trudno określić']},
+{k:'si',l:'Nasilenie',o:['Łagodne lub umiarkowane','Silne','Bardzo silne lub z wymiotami','Migrena trwa ponad 72 h'],s:x=>x.ty===0},
+{k:'dn',l:'Leki przeciwbólowe lub tryptany w miesiącu',o:['Do 9 dni','10 dni lub więcej']},
+{h:'4. Zanim podasz tryptan',k:'ck4',m:'Tryptan'},
+{c:'t',l:'Zaznacz, jeśli występuje',o:[['Choroba wieńcowa lub zawał'],['Udar lub TIA'],['Niewyrównane nadciśnienie'],['Zespół Raynauda'],['Ciężka choroba nerek lub wątroby'],['Karmienie piersią'],['Propranolol']]}
+],
+ev(x,v,M){
+ const f=i=>!!x['f'+i],g=i=>!!x['g'+i],t=i=>!!x['t'+i],a=v('age'),b=[],P=[],T=[];
+ const gca=a>=50&&(g(0)||g(1)||g(2)||g(3)),urg=[0,1,2,3,4,5].some(f)||gca,oth=[6,7,8,9,10,11,12].filter(f),flag=urg||oth.length>0||a>=65;
+ if(gca)P.push(['r','Podejrzenie olbrzymiokomórkowego zapalenia tętnic: steroid od razu',[g(2)?'Zaburzenia widzenia: metyloprednizolon 0,25–1 g dożylnie na dobę do 3 dni, potem prednizon 40–60 mg na dobę {EULAR}':'Prednizon 40–60 mg na dobę {EULAR}','CRP, OB i morfologia przed pierwszą dawką, jeśli to nie opóźni leczenia.','USG tętnic skroniowych jak najszybciej. Nie czekaj na wynik ani biopsję.',g(2)?'Okulista tego samego dnia. Zwłoka grozi trwałą ślepotą {EULAR}':'Pilna konsultacja reumatologiczna.']]);
+ if(f(0))P.push(['r','Ból piorunujący: TK głowy natychmiast',['Najpierw wyklucz krwotok podpajęczynówkowy: algorytm w zakładce.','Angio-TK i wenografia: tętniak, rozwarstwienie tętnicy, zakrzepica zatok, odwracalny skurcz naczyń {SNNOOP10}']]);
+ if(f(1))P.push(['r','Wyklucz zapalenie opon i mózgu',['Przy sztywności karku, zaburzeniach świadomości lub deficycie leki podaj przed diagnostyką: algorytm zapalenia opon i mózgu.']]);
+ if(f(2))P.push(['r','Pilne obrazowanie głowy i naczyń',['Udar, krwawienie, guz, zakażenie, zakrzepica zatok {SNNOOP10}']]);
+ if(f(3))P.push(['r','Obrzęk tarczy: obrazowanie z wenografią dziś',['Guz, zakrzepica zatok żylnych, idiopatyczne nadciśnienie śródczaszkowe {SNNOOP10}','Nakłucie z pomiarem ciśnienia dopiero po obrazowaniu.']]);
+ if(f(4))P.push(['r','Ciąża lub połóg: ciśnienie i białko w moczu',['Wyklucz stan przedrzucawkowy i zakrzepicę zatok żylnych. Przysadka i udar też są możliwe {SNNOOP10}','Pilna konsultacja położnicza. Obrazowanie: najlepiej RM.']]);
+ if(f(5))P.push(['r','Uraz: TK głowy',['Przy bólu szyi lub objawach ogniskowych dołącz angio-TK, żeby wykluczyć rozwarstwienie tętnicy.']]);
+ if(oth.length){const z={6:'nowotwór: przerzuty, RM z kontrastem',7:'niedobór odporności: toksoplazmoza, chłoniak, RM z kontrastem',8:'nowy ból lub zmiana charakteru: zakrzepica zatok, zmiana w mózgu',9:'ból narastający: zakrzepica zatok, zmiana w mózgu',10:'zależny od pozycji: niskie ciśnienie śródczaszkowe, wyciek płynu',11:'po kaszlu lub wysiłku: Chiari, tylny dół czaszki',12:'bolesne oko: przysadka, zatoka jamista, tylny dół. Wyklucz też jaskrę i rozwarstwienie tętnicy szyjnej'};P.push(['y','Szybkie obrazowanie, najlepiej RM',oth.map(i=>z[i][0].toUpperCase()+z[i].slice(1)+' {SNNOOP10}')])}
+ if(a>=65&&!gca)P.push(['y','Wiek od 65 lat: szukaj przyczyny',['Udar i zapalenie tętnicy skroniowej {SNNOOP10}','CRP i OB, obrazowanie głowy.']]);
+ if(!flag)P.push(isNaN(a)?['','Podaj wiek',['Od niego zależy ocena ryzyka.']]:x.ty===3?['y','Bez objawów alarmowych, rodzaj niejasny',['Zbadaj ciśnienie, dno oka i układ nerwowy. Rozważ dzienniczek bólu.']]:['g','Bez zaznaczonych objawów alarmowych',['Przy prawidłowym badaniu obrazowanie zwykle nie jest konieczne.','Zapytaj, czy inni domownicy też mają bóle głowy: tlenek węgla.']]);
+ if(M.length)P.push(['','Brakuje danych',M]);
+ b.push(['cplan','Plan',P]);
+ if(urg)T.push(['r','Najpierw wyklucz przyczynę groźną',['Ulga po leku przeciwbólowym lub tryptanie nie wyklucza krwotoku ani innej groźnej przyczyny.','Leczenie migreny i bólu klasterowego pokaże się, gdy nie ma pilnych objawów alarmowych.']]);
+ else{
+  const ci=['choroba wieńcowa lub zawał','udar lub TIA','niewyrównane nadciśnienie','zespół Raynauda','ciężka choroba nerek lub wątroby'].filter((_,i)=>t(i));if(a>65)ci.push('wiek powyżej 65 lat');
+  const no=ci.length>0;
+  if(x.ty===0){
+   if(x.si===3)T.push(['r','Stan migrenowy: leczenie w szpitalu',['Nawodnienie i wyrównanie elektrolitów {PTN 2024}','Metoklopramid 10 mg dożylnie {PTN 2024}','Siarczan magnezu 300–1000 mg dożylnie {PTN 2024}','Walproinian 1000–2000 mg dożylnie {PTN 2024}. Nie w ciąży {ChPL}','Korzyść ze sterydów jest niepewna {PTN 2024}','Sprawdź, ile dawek NLPZ i tryptanu już przyjęto.']]);
+   T.push([x.si===0?'g':'','NLPZ: jeden z leków',['Ibuprofen 400–800 mg, naproksen 500–1000 mg, ASA 1000 mg lub diklofenak 50–100 mg {PTN 2024}','Zamiennie paracetamol 1000 mg, najwyżej 4 g na dobę {PTN 2024}','Uwaga: wrzód, choroba nerek, leczenie przeciwkrzepliwe.']]);
+   T.push(['','Metoklopramid 10 mg',['Przed NLPZ lub tryptanem, zwłaszcza przy nudnościach {PTN 2024}']]);
+   if(x.si!==3)T.push(no?['r','Tryptan przeciwwskazany',['Powód: '+ci.join(', ')+' {PTN 2024}','Możliwy rimegepant 75 mg raz na dobę. Sprawdź ChPL {PTN 2024}']]:isNaN(a)?['','Tryptan: podaj wiek',[]]:[x.si>=1?'g':'',x.si===2?'Sumatryptan 6 mg podskórnie':'Sumatryptan 50–100 mg doustnie',[x.si===0?'Gdy NLPZ nie działa {PTN 2024}':x.si===2?'Lek pierwszego wyboru w bardzo ciężkim napadzie {PTN 2024}':'W silnym napadzie, można łączyć z NLPZ {PTN 2024}','Podaj po ustąpieniu aury {PTN 2024}',t(6)?'Z propranololem ryzatryptan najwyżej 5 mg {PTN 2024}':'Zamiennie: ryzatryptan 10 mg, eletryptan 20–40 mg, zolmitryptan 2,5–5 mg {PTN 2024}',t(5)?'Karmienie piersią: najbezpieczniejszy z tryptanów jest sumatryptan {PTBG}':''].filter(Boolean)]);
+   T.push(['','Kiedy zapobieganie',['Częste napady, ponad 24 h bez reakcji na leki, duży wpływ na życie lub migrena przewlekła {PTN 2024}','Przykłady: propranolol 80–240 mg, metoprolol 50–200 mg, topiramat 75–100 mg, kandesartan 16–32 mg na dobę. Dalej przeciwciała anty-CGRP {PTN 2024}','Walproinian: nie u kobiet, które mogą zajść w ciążę {PTN 2024}']]);
+  }else if(x.ty===1){
+   T.push(['r','Tlen 100%, co najmniej 12 l/min przez 15 min',['Maska z rezerwuarem, nie cewnik donosowy {EAN}','Polskie zalecenia podają 7–12 l/min {PTBB 2025}']]);
+   T.push(no?['r','Sumatryptan przeciwwskazany',['Powód: '+ci.join(', ')+' {PTN 2024}']]:isNaN(a)?['','Sumatryptan: podaj wiek',[]]:['r','Sumatryptan 6 mg podskórnie',['Najwyżej 12 mg na dobę {PTBB 2025}{EAN}']]);
+   T.push(['y','Zapobieganie od razu',['Werapamil od 240 mg na dobę {EAN}. EKG przed leczeniem i przy zwiększaniu dawki: ryzyko bloku.','Pomostowo prednizon co najmniej 100 mg na dobę przez 5 dni {EAN}','Nowe rozpoznanie: RM głowy z oceną przysadki.']]);
+  }else if(x.ty===2)T.push(['g','Ibuprofen lub paracetamol',['Paracetamol 1000 mg, najwyżej 4 g na dobę. Nie przekraczaj 9 dni leczenia w miesiącu.']]);
+  else T.push(['','Wybierz rodzaj bólu',['Leczenie zależy od rozpoznania.']]);
+ }
+ if(x.dn===1)T.push(['y','Możliwy ból z nadużywania leków',['Tryptany najwyżej 10 dni w miesiącu, wszystkie leki doraźne do 9 dni {PTN 2024}','Zaplanuj odstawienie i leczenie zapobiegawcze.']]);
+ T.push({html:'<p class="hint" style="margin-top:10px">Skale: <a href="#idm" style="color:inherit">ID-Migraine</a>, <a href="#midas" style="color:inherit">MIDAS</a>, <a href="#hit6" style="color:inherit">HIT-6</a>. Algorytmy: <a href="#sah" style="color:inherit">krwotok podpajęczynówkowy</a>, <a href="#zom" style="color:inherit">zapalenie opon lub mózgu</a>.</p>'});
+ b.push(['cle','Leczenie',T]);
+ return{s:[P[0][0],P[0][1]],b}}};
 // ===== Leki przeciwzakrzepowe: dawki i przeciwwskazania z ChPL (punkty 4.2, 4.3, wybrane 4.4 i 4.5) =====
 const HB='Stany z dużym ryzykiem poważnego krwawienia: czynny lub niedawny wrzód, nowotwór o dużym ryzyku krwawienia, niedawny uraz lub operacja mózgu, rdzenia lub oka, niedawny krwotok wewnątrzczaszkowy, żylaki przełyku, malformacja tętniczo-żylna, tętniak, duże wady naczyń mózgu lub rdzenia';
 const AC2='Równoczesny inny lek przeciwzakrzepowy, poza okresem zmiany leczenia i małymi dawkami heparyny do cewnika',HS='Nadwrażliwość na lek lub substancje pomocnicze',CB='Czynne, istotne krwawienie';
@@ -1343,7 +1448,7 @@ $('form').addEventListener('submit',e=>e.preventDefault());
 $('back').addEventListener('click',()=>{if(ret){ret0=true;location.hash=RN(ret)[0]}else location.hash=''});
 $('pf').addEventListener('click',()=>{st.ptn=!st.ptn;home();save()});
 $('in').addEventListener('click',()=>{if(!$('ip').hidden)return shut();const s=by[cur],a=st.ans[cur],r=calc(s,a);if(r.miss)return;const[g,src,f]=INT[cur];
- $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>${['nihss','aspects','mrs'].includes(cur)?ALG0(GO):['ich','gcs'].includes(cur)?ALG0(GOH):cur==='stess'?ALG0(GOA('stan-padaczkowy')):cur==='abcd2'?ALG0(GOA('tia')):['hh','wfns','fisher'].includes(cur)?ALG0(GOA('sah')):['hughes','egris','megos','mrcss'].includes(cur)?ALG0(GOA('gbs')):''}`;
+ $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>${['nihss','aspects','mrs'].includes(cur)?ALG0(GO):['ich','gcs'].includes(cur)?ALG0(GOH):cur==='stess'?ALG0(GOA('stan-padaczkowy')):cur==='abcd2'?ALG0(GOA('tia')):['hh','wfns','fisher'].includes(cur)?ALG0(GOA('sah')):['idm','midas','hit6'].includes(cur)?ALG0(GOA('bol-glowy')):['hughes','egris','megos','mrcss'].includes(cur)?ALG0(GOA('gbs')):''}`;
  $('ip').hidden=false;$('ip').scrollTop=0;$('src').style.paddingBottom=document.querySelector('.res').offsetHeight+24+'px';$('in').textContent='Zwiń';$('in').setAttribute('aria-expanded',true)});
 $('clr').addEventListener('click',()=>{st.ans[cur]={};open_(cur);scrollTo(0,0);save()});
 $('cp').addEventListener('click',async()=>{const s=by[cur],r=calc(s,st.ans[cur]);if(r.miss)return;
