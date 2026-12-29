@@ -90,6 +90,38 @@ legend{font-weight:700;font-size:17px;padding:0 0 6px}
 <div class="res"><div class="w"><div id="v"></div><div id="t" aria-live="polite"></div><div id="ip" role="region" aria-label="Interpretacja" tabindex="0" hidden></div><input id="man" readonly hidden aria-label="Wynik do skopiowania"><div class="act"><button id="clr" type="button">Wyczyść</button><button id="cp" type="button">Kopiuj</button><button id="in" type="button" aria-expanded="false" aria-controls="ip">Interpretuj</button></div></div></div>
 </main>
 
+<style>
+.go{display:block;margin-top:18px;background:var(--amber);color:var(--on);text-decoration:none;border-radius:12px;padding:14px 16px}
+.go b{font-size:19px;display:block;line-height:1.2}.go span{font-size:15px}
+#ip .go{margin-top:12px;padding:10px 14px}
+#path h2{font-size:32px;line-height:1.05;padding-top:20px}
+#path h3{font-size:22px;line-height:1.15;margin-top:34px;padding-top:14px;border-top:3px solid var(--amber)}
+#path .nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+#path .nav button{flex:none;border:1px solid var(--line);background:none;border-radius:22px;padding:0 14px}
+.box{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+.box.r{border-color:var(--bad)}.box.y{border-color:var(--mid)}.box.g{border-color:var(--ok)}
+.box>b{font-size:19px;line-height:1.25;display:block}.box.r>b{color:var(--bad)}.box.y>b{color:var(--mid)}.box.g>b{color:var(--ok)}
+.box ul,.txt ul{margin:8px 0 0;padding-left:20px}.box li,.txt li{margin-top:5px}.box p,.txt p{margin-top:8px}
+.dose{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+.dose .box{margin:0}.dose big{display:block;font-size:38px;font-weight:700;line-height:1.1;margin-top:4px}
+.txt small,.box small{color:var(--dim);font-size:14px;display:block;margin-top:8px}
+#path details{border-top:1px solid var(--line);padding:4px 0}#path summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+#pe{padding-bottom:190px}#path h3{scroll-margin-top:60px}#path .box a,#path .txt a,#path small a{color:inherit;text-underline-offset:3px}
+#dt{height:46px;width:100%;border:1px solid var(--dim);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px}
+#pb .w{display:block}#pst{font-weight:700;line-height:1.3}
+</style>
+<main id="path" hidden>
+<div class="top"><div class="w"><button id="pback">‹ Skale</button></div></div>
+<div class="w">
+<h2>Udar niedokrwienny</h2>
+<p class="full">Od NIHSS do profilaktyki wtórnej. Tromboliza według SChN PTN 2026, w nawiasach numery zaleceń.</p>
+<p class="note">Pomoc w decyzji, nie zastępuje lekarza. Przed podaniem leku sprawdź dawkę niezależnie i z ChPL. Przy każdym nowym pacjencie naciśnij „Wyczyść”.</p>
+<div class="nav" id="pnav"></div>
+<div id="pf1"></div><div id="pe"></div>
+</div>
+<div class="res" id="pb"><div class="w"><div id="pst" aria-live="polite"></div><input id="pman" readonly hidden aria-label="Podsumowanie do skopiowania" style="width:100%;height:44px;margin-top:6px"><div class="act"><button id="pclr" type="button">Wyczyść</button><button id="pcp" type="button">Kopiuj</button><button id="pres" type="button" style="background:#f4b52e;color:#1b1608;border-color:#f4b52e;font-weight:700">Do wyniku</button></div></div></div>
+</main>
+
 <script>
 {
 // Pytanie wyboru: q(etykieta, [tekst = kolejne punkty 0,1,2… albo [punkty, tekst, 'NT']])
@@ -377,7 +409,7 @@ gcs:[1,K+'wynik ≤8 jest wskazaniem do monitorowania ciśnienia wewnątrzczaszk
 const tag=id=>PTN[id]?`<span class="ptn${PTN[id][0]?' z':''}">PTN</span>`:'';
 const pl=x=>String(x).replace('.',',');
 
-let st={ans:{},q:'',ptn:false},fav=[],cur=null,homeY=0;
+let st={ans:{},q:'',ptn:false,path:{}},fav=[],cur=null,homeY=0,pathY=0,ret=false,ret0=false;
 try{fav=JSON.parse(localStorage.getItem('skale-fav')||'[]').filter(x=>by[x])}catch(e){}
 
 const row=id=>{const s=by[id],on=fav.includes(id);return`<div class="row"><a href="#${id}"><b>${esc(s.n)}</b>${s.max?`<i>0–${s.max}</i>`:''}${tag(id)}<p>${esc(s.s)}</p></a><button class="fav" data-f="${id}" aria-pressed="${on}" aria-label="Ulubiona: ${esc(s.n)}">${on?'★':'☆'}</button></div>`}
@@ -392,9 +424,10 @@ function home(){
   const sh=new Set(r.d.flatMap(d=>d.s)),only=r.s.filter(s=>!sh.has(s.id));
   h+=sec('Skale',only.map(s=>s.id));
   h+=r.d.map(d=>sec(`${esc(d.n)}<small>${esc(d.icd)}</small>`,d.s)).join('');
+  if(r.d.some(d=>d.n==='Udar niedokrwienny'))h=GO+h;
   if(!h)h=st.ptn?`<h2 class="dx">Brak skal ze znakiem PTN</h2><p>Wyłącz filtr, żeby zobaczyć pozostałe skale.</p>`:`<h2 class="dx">Brak wyników</h2><p>Spróbuj krótszego hasła, np. „udar”, „G35” albo „GCS”.</p>`;
  }else{
-  h+=sec('Ulubione',fav);
+  h+=GO+sec('Ulubione',fav);
   h+=[...new Set(S.map(s=>s.a))].map(a=>sec(esc(a),S.filter(s=>s.a===a).map(s=>s.id))).join('');
  }
  $('list').innerHTML=h;
@@ -425,10 +458,194 @@ function open_(id){
  $('form').innerHTML=h;check();result();
 }
 function check(){document.querySelectorAll('.num input').forEach(e=>e.setAttribute('aria-invalid',e.value!==''&&!e.checkValidity()||e.validity.badInput))}
+
+// ===== Ścieżka: udar niedokrwienny. Zalecenia SChN PTN 2026 (numery w nawiasach) =====
+const YN=['Tak','Nie'];
+const LATE=x=>x.t===1||x.t===2||x.t===3,POST=x=>x.v===3||x.v===4;
+const PQ=[
+{h:'1. Czas i stan chorego',k:'krok1'},
+{k:'t',l:'Czas od początku lub ostatniego widzenia bez objawów',o:['Do 4,5 h','Powyżej 4,5 h do 6 h','Powyżej 6 h do 9 h','Powyżej 9 h do 24 h','Nieznany lub po przebudzeniu, do 4,5 h od zauważenia objawów','Powyżej 24 h'],p:'Udar po przebudzeniu przy kwalifikacji perfuzją: licz od środka snu i wybierz odpowiedni przedział (23).'},
+{k:'age',n:'Wiek (lata)',min:18,max:110},
+{k:'nihss',n:'NIHSS',min:0,max:42},
+{k:'mrs',n:'mRS przed udarem',min:0,max:5},
+{k:'dis',l:'Czy deficyt zagraża niepełnosprawnością?',o:YN,p:'Oceń względem dotychczasowego funkcjonowania, także przy niskim NIHSS (17, 18).'},
+{h:'2. Obrazowanie',k:'krok2'},
+{k:'img',l:'TK lub RM głowy',o:['Bez świeżej krwi','Świeża krew wewnątrz czaszki','Jeszcze nie wykonano']},
+{k:'v',l:'Naczynia w angio-TK lub angio-RM',o:['Bez dużej niedrożności','Niedrożność ICA lub M1','Niedrożność M2','Niedrożność tętnicy podstawnej','Udar tylnego krążenia, tętnica podstawna drożna','Nie badano'],p:'W oknie do 4,5 h badanie naczyń nie może opóźniać leku (5).'},
+{k:'asp',n:'ASPECTS (jeśli niedrożność ICA, M1 lub M2)',min:0,max:10,opt:1,s:x=>x.v===1||x.v===2},
+{k:'evt',l:'Czy planujesz trombektomię bez istotnej zwłoki?',o:YN,s:x=>x.v>=1&&x.v<=4},
+{k:'dom',l:'Czy niedrożny jest dominujący, proksymalny odcinek M2?',o:YN,s:x=>x.v===2,opt:1},
+{k:'mass',l:'Czy jest istotny efekt masy?',o:YN,s:x=>x.v===1&&num(x.asp)<=5,opt:1},
+{k:'fl',l:'RM: ognisko w DWI bez wyraźnego sygnału we FLAIR',o:YN,s:x=>x.t===4},
+{k:'third',l:'RM: ognisko zajmuje najwyżej 1/3 obszaru MCA',o:YN,s:x=>x.t===4},
+{k:'pen',n:'Perfuzja: odwracalne niedokrwienie (ml)',min:0,max:500,s:x=>LATE(x)&&!POST(x)},
+{k:'core',n:'Perfuzja: rdzeń zawału (ml)',min:0,max:500,s:x=>LATE(x)&&!POST(x)},
+{k:'ratio',n:'Perfuzja: współczynnik niedopasowania',min:0,max:99,dec:1,s:x=>LATE(x)&&!POST(x)},
+{k:'pc',n:'pc-ASPECTS',min:0,max:10,s:x=>POST(x)&&(LATE(x)||x.v===3)},
+{k:'pok',l:'Tylne krążenie: czy spełnione są wszystkie warunki?',o:YN,s:x=>LATE(x)&&POST(x),p:'Bez istotnego efektu masy w móżdżku i ostrego wodogłowia, bez wyraźnej hipodensji podostrej, bez rozległego obustronnego niedokrwienia pnia, lokalizacja potwierdzona w DWI lub jednoznaczna klinicznie (26).'},
+{h:'3. Bezpieczeństwo',k:'krok3'},
+{k:'sbp',n:'Ciśnienie skurczowe (mm Hg)',min:40,max:300},
+{k:'dbp',n:'Ciśnienie rozkurczowe (mm Hg)',min:20,max:200},
+{k:'glu',n:'Glikemia (mg/dl)',min:5,max:1500},
+{k:'w',n:'Masa ciała (kg)',min:30,max:250,dec:1},
+{k:'plt',n:'Płytki (tys./µl), jeśli znane',min:1,max:2000,opt:1},
+{k:'ac',l:'Leki przeciwzakrzepowe',o:['Brak lub tylko przeciwpłytkowe','Antagonista witaminy K','DOAC, ostatnia dawka ponad 48 h temu, bez zaawansowanej niewydolności nerek','DOAC do 48 h, nieznany czas lub zaawansowana niewydolność nerek','Heparyna niefrakcjonowana do 48 h i aPTT powyżej normy','Heparyna drobnocząsteczkowa w dawce leczniczej, poniżej 24 h'],p:'Leczenie przeciwpłytkowe, także podwójne, nie wyklucza trombolizy (35).'},
+{k:'inr',n:'INR',min:.5,max:20,dec:1,s:x=>x.ac===1},
+{c:'RED',l:'Zaznacz, jeśli występuje: PTN zaleca odstąpić',o:[
+['Silne podejrzenie krwotoku podpajęczynówkowego','16'],['Rozległa, wyraźna hipodensja odpowiadająca zawałowi','29'],['Ponad 10 mikrokrwawień lub rozległa syderoza','34'],['Istotne zaburzenie krzepnięcia','43'],['Krwawienie z przewodu pokarmowego lub moczowego w ciągu 1 miesiąca','67'],['Duża operacja lub rozległy uraz poza głową w ciągu 10 dni','69'],['Nakłucie lędźwiowe w ciągu 7 dni','73'],['Rozwarstwienie tętnicy wewnątrzczaszkowej','74'],['Ostre zapalenie trzustki','78'],['Zapalenie wsierdzia lub osierdzia','79'],['Nowotwór o wysokim ryzyku krwawienia','80'],['Poród lub cięcie cesarskie w ciągu 10 dni','86, 87'],['Izolowany udar siatkówki','88']]},
+{c:'YEL',l:'Zaznacz, jeśli występuje: decyzja indywidualna',o:[
+['Objawy szybko ustępują, ale nadal zagrażają niepełnosprawnością','19: można leczyć, nie czekaj na dalszą poprawę'],['Wczesne zmiany niedokrwienne na rozległym obszarze','30'],['Angiopatia amyloidowa','32'],['Przebyty udar','61, 62. ChPL: do 3 miesięcy przeciwwskazanie'],['Krwotok wewnątrzczaszkowy w wywiadzie','63, 64: warunkiem jest usunięta przyczyna'],['Zagrażające życiu krwawienie pozaczaszkowe w ciągu 3 miesięcy','65: warunkiem jest usunięta przyczyna'],['Krwawienie z przewodu pokarmowego lub moczowego 1–3 miesiące temu','66'],['Duża operacja lub uraz 11–30 dni temu','70'],['Niewielki zabieg w ciągu 1 miesiąca','72'],['Uraz głowy w ciągu 2 miesięcy','ChPL: przeciwwskazanie, brak osobnego zalecenia PTN'],['Świeży zawał serca','75'],['Czynna choroba wrzodowa lub żylaki przełyku','76: bez aktywnego krwawienia'],['Tętniak lub malformacja poza mózgiem','77'],['Retinopatia krwotoczna','81'],['Ciąża','84: przy planowanej trombektomii pomiń trombolizę']]},
+{k:'ok',l:'Czy sprawdzono obie listy przeciwwskazań?',o:['Tak, sprawdzone','Jeszcze nie']}
+];
+const QK=Object.fromEntries(PQ.filter(q=>q.k&&!q.h).map(q=>[q.k,q]));
+const num=v=>v===''||v==null?NaN:Number(String(v).replace(',','.'));
+const vis=(q,x)=>!q.s||!!q.s(x);
+const val=(k,x)=>{const q=QK[k];if(!vis(q,x))return NaN;const z=num(x[k]);return z>=q.min&&z<=q.max&&(q.dec||Number.isInteger(z))?z:NaN};
+// Dawki: alteplaza (13), tenekteplaza (14). Liczone w dziesiątych mg, bez błędów zaokrągleń
+function doses(w){
+ const tot=Math.min(Math.round(w*9),900),bol=Math.round(tot/10);
+ const T=w<60?[15,3000,3]:w<70?[17.5,3500,3.5]:w<80?[20,4000,4]:w<90?[22.5,4500,4.5]:[25,5000,5];
+ return{alt:{tot:tot/10,bol:bol/10,inf:(tot-bol)/10,max:w*9>900},tnk:{mg:T[0],u:T[1],ml:T[2]}};
+}
+function strokeEval(x){
+ const red=[],fix=[],warn=[],miss=[],N=k=>val(k,x),nih=N('nihss'),mrs=N('mrs');
+ PQ.forEach(q=>{if(q.h||q.c||q.opt||!vis(q,x))return;if(q.o?x[q.k]==null:isNaN(N(q.k)))miss.push(q.n||q.l)});
+ if(x.img===1)red.push('Świeża krew wewnątrz czaszki (27)');
+ if(x.img===2)miss.push('Wynik TK lub RM głowy');
+ if(x.dis===1)red.push('Deficyt nie zagraża niepełnosprawnością (18)');
+ if(x.t===5)red.push('Ponad 24 h, poza oknami leczenia w wytycznych');
+ if(N('plt')<100)red.push('Płytki poniżej 100 tys./µl (43)');
+ if(x.ac===1&&N('inr')>1.7)red.push('INR powyżej 1,7 (36)');
+ if(x.ac===4)red.push('Heparyna niefrakcjonowana i wydłużone aPTT (41)');
+ if(x.ac===5)red.push('Heparyna drobnocząsteczkowa w dawce leczniczej (42)');
+ PQ.filter(q=>q.c).forEach(q=>q.o.forEach((o,i)=>{if(x[q.c+i])(q.c==='RED'?red:warn).push(o[0]+' ('+o[1]+')')}));
+ if(x.ok===1)miss.push('Sprawdzenie list przeciwwskazań');
+ if(N('sbp')>=185||N('dbp')>=110)fix.push('Ciśnienie ma być poniżej 185/110. PTN nie zaleca rutynowego obniżania, ale w wybranych przypadkach można je szybko i bezpiecznie obniżyć (49–51)');
+ if(N('glu')<50)fix.push('Wyrównaj hipoglikemię i oceń ponownie, czy objawy się utrzymują (47)');
+ if(N('glu')>400)fix.push('Obniż glikemię i oceń ponownie, czy objawy się utrzymują (48)');
+ if(x.ac===3)warn.push('DOAC do 48 h lub nieznany czas: jeśli można, wybierz trombektomię (39). Inaczej tromboliza po indywidualnej decyzji: przy braku aktywności leku (stężenie <50 ng/ml lub anty-Xa <0,5 U/ml, dla dabigatranu TT, dTT lub anty-IIa w normie), po idarucyzumabie przy dabigatranie albo niezależnie od stężenia (40)');
+ if(nih>25&&x.t===0)warn.push('NIHSS powyżej 25: ChPL tenekteplazy podaje to jako przeciwwskazanie');
+ if(N('w')<=50)warn.push('Masa do 50 kg: mało danych dla tenekteplazy, oceń korzyść i ryzyko (ChPL)');
+ if(N('age')>80)warn.push('Wiek powyżej 80 lat nie wyklucza leczenia (20), ale ryzyko krwawienia jest większe');
+ // Ścieżka kwalifikacji
+ let path='',fail=[];
+ const P=N('pen'),C=N('core'),Q=N('ratio'),chk=(a,arr)=>arr.filter(z=>!z[0]).map(z=>z[1]);
+ if(x.t===0)path='Standardowe okno do 4,5 h (11, 17)';
+ else if(x.t===4){fail=chk(0,[[x.fl===0,'niedopasowanie DWI/FLAIR'],[x.third===0,'ognisko do 1/3 obszaru MCA'],[nih<=25,'NIHSS do 25']]);path='Nieznany czas, kwalifikacja w RM (22)'}
+ else if(LATE(x)){
+  const c=[];
+  if(POST(x)){const lim=x.v===3?6:7;c.push(['Tylne krążenie, 4,5–24 h (26)',chk(0,[[x.evt===1,'trombektomia nie jest planowana lub dostępna'],[N('pc')>=lim,'pc-ASPECTS co najmniej '+lim],[mrs<=3,'mRS 0–3 przed udarem'],[x.pok===0,'pozostałe warunki obrazowe']])])}
+  else{
+   if(x.t<3)c.push(['Perfuzja, 4,5–9 h (23)',chk(0,[[P>10,'odwracalne niedokrwienie powyżej 10 ml'],[C<70,'rdzeń poniżej 70 ml'],[Q>1.2,'współczynnik powyżej 1,2']])]);
+   if(x.v===2)c.push(['Niedrożność M2, 4,5–24 h (24)',chk(0,[[x.evt===1,'trombektomia nie jest planowana'],[mrs<=1,'mRS 0–1 przed udarem'],[nih>=6,'NIHSS co najmniej 6'],[P>=15,'odwracalne niedokrwienie co najmniej 15 ml'],[C<70,'rdzeń poniżej 70 ml'],[Q>=1.8,'współczynnik co najmniej 1,8']])]);
+   if(x.v===0)c.push(['Bez dużej niedrożności, 4,5–24 h (25)',chk(0,[[mrs<=1,'mRS 0–1 przed udarem'],[nih>=6&&nih<=25,'NIHSS 6–25'],[P>=10,'odwracalne niedokrwienie co najmniej 10 ml'],[C<50,'rdzeń poniżej 50 ml'],[Q>=1.2,'współczynnik co najmniej 1,2']])]);
+   if(!c.length&&x.v!=null)c.push([x.v===5?'Powyżej 9 h potrzebna jest ocena naczyń':'Niedrożność ICA lub M1 po 9 h: brak zalecenia trombolizy',[x.v===5?'angio-TK lub angio-RM':'rozważ trombektomię']]);
+  }
+  const best=c.sort((a,b)=>a[1].length-b[1].length)[0];if(best){path=best[0];fail=best[1]}
+  if(x.v===5&&x.t===3){miss.push('Ocena naczyń (angio-TK lub angio-RM)');fail=[]}
+ }
+ const late=x.t>=1&&x.t<=3;
+ if(late)warn.push('Tenekteplaza jest zarejestrowana do 4,5 h, dalsze okna to zastosowanie poza ChPL');
+ const lvl=red.length?'r':miss.length?'m':fail.length?'n':fix.length?'f':warn.length?'y':'g';
+ return{red,fix,warn,miss,path,fail,lvl};
+}
+// Trombektomia: AHA/ASA 2026 (wytyczne PTN w opracowaniu)
+function evtEval(x){
+ const N=k=>val(k,x),n=N('nihss'),m=N('mrs'),a=N('asp'),age=N('age'),h6=x.t===0||x.t===1,h24=x.t<=3;
+ if(x.v==null||x.v===5)return['m','Brak oceny naczyń','Przy podejrzeniu niedrożności dużego naczynia wykonaj angio-TK, ale nie opóźniaj trombolizy.'];
+ if(x.v===0||x.v===4)return['','Brak celu do trombektomii','Bez niedrożności dużego naczynia trombektomii się nie wykonuje.'];
+ if(x.t===4)return['y','Nieznany czas','Kwalifikacja zależy od czasu od ostatniego widzenia bez objawów. Skonsultuj ośrodek trombektomii.'];
+ if(x.t==null||isNaN(n)||isNaN(m))return['m','Uzupełnij czas, NIHSS i mRS',''];
+ if(!h24)return['r','Poza oknem 24 h','Skonsultuj ośrodek trombektomii indywidualnie.'];
+ const IND=t=>['y','Decyzja indywidualna',t+' Skonsultuj ośrodek trombektomii.'];
+ if(x.v===3){const pc=N('pc');return isNaN(pc)?['m','Uzupełnij pc-ASPECTS','']:m<=1&&n>=10&&pc>=6?['g','Trombektomia zalecana','Niedrożność tętnicy podstawnej do 24 h, mRS 0–1, NIHSS co najmniej 10, pc-ASPECTS co najmniej 6.']:IND('Nie są spełnione wszystkie warunki silnego zalecenia: mRS 0–1, NIHSS co najmniej 10, pc-ASPECTS co najmniej 6.')}
+ if(isNaN(a))return['m','Uzupełnij ASPECTS',''];
+ if(x.v===2)return x.dom===0&&h6&&m<=1&&n>=6&&a>=6?['g','Trombektomia uzasadniona','Dominujący, proksymalny M2 do 6 h, mRS 0–1, NIHSS i ASPECTS co najmniej 6.']:x.dom===1?['r','Trombektomia niezalecana','Niedrożność niedominującego lub kodominującego M2: brak wykazanej korzyści.']:IND('Zalecenie dotyczy dominującego, proksymalnego M2 do 6 h przy mRS 0–1, NIHSS i ASPECTS co najmniej 6.');
+ if(m>1)return IND('Silne zalecenia dotyczą mRS 0–1 przed udarem.');
+ if(n<6)return IND('Silne zalecenia dotyczą NIHSS co najmniej 6.');
+ if(a>=6||(h6&&a>=3))return['g','Trombektomia zalecana','Niedrożność ICA lub M1, '+(h6?'do 6 h, ASPECTS 3–10.':'6–24 h, ASPECTS co najmniej 6.')];
+ if(a>=3)return age<80&&x.mass===1?['g','Trombektomia zalecana','6–24 h, ASPECTS 3–5, wiek poniżej 80 lat, bez istotnego efektu masy.']:IND('Przy ASPECTS 3–5 po 6 h zalecenie dotyczy wieku poniżej 80 lat i braku efektu masy.');
+ return h6&&age<80&&x.mass===1?['y','Trombektomia uzasadniona w wybranych przypadkach','Do 6 h, ASPECTS 0–2, wiek poniżej 80 lat, bez istotnego efektu masy. Skonsultuj ośrodek trombektomii.']:IND('ASPECTS 0–2 poza warunkami zalecenia.');
+}
+const LV={r:['r','Tromboliza: PTN zaleca odstąpić'],m:['','Uzupełnij dane do decyzji'],n:['r','Kryteria ścieżki niespełnione'],f:['y','Najpierw skoryguj parametry'],y:['y','Można leczyć po indywidualnej decyzji'],g:['g','Kryteria trombolizy spełnione']};
+const ul=a=>a.length?'<ul>'+a.map(z=>'<li>'+esc(z)+'</li>').join('')+'</ul>':'';
+const CAUSE=['Migotanie przedsionków','Zwężenie tętnicy szyjnej po stronie udaru','Udar nieserco­wopochodny bez istotnego zwężenia'.replace('\u00ad',''),'PFO bez innej przyczyny','Udar o nieustalonej przyczynie (ESUS)'];
+const SEC=[
+x=>'<p><b>Doustna antykoagulacja jest wskazana.</b> Udar daje 2 pkt w <a href="#cha">CHA₂DS₂-VA</a>, a od 2 pkt ESC ją zaleca. Preferowany DOAC, o ile nie ma mechanicznej zastawki lub istotnego zwężenia mitralnego.</p><ul><li>Wczesny start w badaniu ELAN: do 48 h przy małym lub średnim zawale, 6.–7. dzień przy dużym.</li><li>Późniejszy start: 3.–4. dzień przy małym, 6.–7. przy średnim, 12.–14. przy dużym.</li><li>Wielkość zawału oceniaj w obrazowaniu, nie według NIHSS.</li><li>Najpierw wyklucz krwawienie, a po trombolizie odczekaj 24 h i wykonaj kontrolne TK lub RM.</li></ul><small>ESC 2024, badanie ELAN 2023. Ryzyko krwawienia: <a href="#hasbled">HAS-BLED</a></small>',
+x=>'<ul><li>70–99%: endarterektomia zalecana.</li><li>50–69%: endarterektomia sugerowana.</li><li>Poniżej 50%: endarterektomia niezalecana.</li><li>Najlepiej w ciągu 2 tygodni od ostatniego incydentu.</li><li>Stentowanie można rozważyć przed 70. rokiem życia.</li><li>Po trombolizie rozważ odroczenie zabiegu o 6 dni.</li></ul><small>ESO 2021, ESVS 2023</small>',
+x=>{const n=val('nihss',x);return(isNaN(n)?'<p>Wpisz NIHSS w kroku 1, żeby dobrać leczenie przeciwpłytkowe.</p>':n<=3?'<p><b>NIHSS do 3: klopidogrel z ASA przez 21 dni</b>, jeśli chory nie dostał trombolizy. Zacznij w ciągu 24 h, potem jeden lek przeciwpłytkowy.</p>':'<p><b>NIHSS powyżej 3: standardowo jeden lek przeciwpłytkowy.</b> Zalecenie 21 dni podwójnego leczenia dotyczy NIHSS do 3.</p>')+'<ul><li>Po trombolizie leki przeciwpłytkowe dopiero po 24 h i po kontrolnym TK lub RM.</li><li>Nie stosuj ASA z klopidogrelem dłużej niż 90 dni.</li></ul><small>ESO 2021 i 2022, AHA/ASA 2026</small>'},
+x=>'<p>Policz <a href="#rope">RoPE</a> i oceń przeciek oraz tętniak przegrody.</p><ul><li>Wiek 18–60 lat i związek prawdopodobny lub możliwy: ESO zaleca zamknięcie PFO z leczeniem przeciwpłytkowym u wybranych chorych.</li><li>Związek mało prawdopodobny: ESO odradza zamykanie.</li><li>Powyżej 60 lat dowody są niewystarczające.</li></ul><small>ESO 2024</small>',
+x=>'<p><b>Lek przeciwpłytkowy, bez DOAC.</b> ESO nie zaleca DOAC w ESUS.</p><p>Szukaj przyczyny: przedłużone monitorowanie rytmu, echokardiografia, ocena naczyń.</p><small>ESO 2022</small>'];
+const drugDone=x=>x.tx===0||x.tx===1;
+function buildPath(){
+ $('pnav').innerHTML=[['krok1','Czas'],['krok2','Obraz'],['krok3','Bezpieczeństwo'],['wynik','Wynik'],['dawka','Dawka'],['evts','Trombektomia'],['po','Po leczeniu'],['wtorna','Profilaktyka']].map(z=>`<button type="button" data-j="${z[0]}">${z[1]}</button>`).join('');
+ const x=st.path;
+ $('pf1').innerHTML=PQ.map(q=>{
+  if(q.h)return`<h3 id="${q.k}">${esc(q.h)}</h3>`+(q.k==='krok1'?`<div class="num" style="border:0"><label for="dt">Policz czas<small>Ostatnio widziany bez objawów</small></label></div><input type="datetime-local" id="dt" value="${esc(x.dt||'')}"><p class="hint" id="dtx" style="margin-top:6px"></p>`:'');
+  if(q.c)return`<fieldset><legend>${esc(q.l)}</legend>`+q.o.map((o,i)=>`<label class="o"><input type="checkbox" id="p-${q.c}${i}" data-p="${q.c+i}"${x[q.c+i]?' checked':''}><span>${esc(o[0])}</span><em></em></label>`).join('')+'</fieldset>';
+  if(q.o)return`<fieldset data-q="${q.k}"><legend>${esc(q.l)}</legend>${q.p?`<p class="hint">${esc(q.p)}</p>`:''}`+q.o.map((o,i)=>`<label class="o"><input type="radio" name="p-${q.k}" id="p-${q.k}-${i}" data-p="${q.k}" value="${i}"${x[q.k]===i?' checked':''}><span>${esc(o)}</span><em></em></label>`).join('')+'</fieldset>';
+  return`<div class="num" data-q="${q.k}"><label for="p-${q.k}">${esc(q.n)}<small>${q.k==='nihss'?'<a href="#nihss" style="color:inherit">Policz NIHSS</a>':q.k==='asp'?'<a href="#aspects" style="color:inherit">Policz ASPECTS</a>':q.min+'–'+q.max}</small></label><input type="text" inputmode="${q.dec?'decimal':'numeric'}" autocomplete="off" id="p-${q.k}" data-p="${q.k}" value="${esc(x[q.k]??'')}"></div>`}).join('');
+ tick();upPath();
+}
+// Czas liczony na bieżąco, przedział wybiera się sam
+function tick(){
+ const x=st.path;if(!x.dt||$('path').hidden)return;const d=new Date(x.dt),h=(Date.now()-d)/36e5;
+ if(isNaN(h)||h<0||h>240){$('dtx').textContent='Sprawdź datę i godzinę';return}
+ const e=new Date(+d+4.5*36e5);
+ $('dtx').textContent=`Minęło ${Math.floor(h)} h ${Math.floor(h%1*60)} min. Okno 4,5 h ${h<=4.5?'kończy się':'skończyło się'} o ${e.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}.`;
+ if(x.t!==4&&x.auto!==false){const t=h<=4.5?0:h<=6?1:h<=9?2:h<=24?3:5;if(t!==x.t){x.t=t;const r=$('p-t-'+t);if(r)r.checked=true;upPath();save()}}
+}
+setInterval(tick,20000);
+function doseBox(x,r){
+ const w=val('w',x);if(isNaN(w))return'<p>Wpisz masę ciała w kroku 3.</p>';
+ if(r.lvl==='r'||r.lvl==='n')return'<div class="box r"><b>Dawka ukryta</b><p>Wynik kwalifikacji nie wskazuje na trombolizę.</p></div>';
+ const d=doses(w),pre=r.lvl==='m'?'<p class="note">Dawka wstępna. Kwalifikacja nie jest zakończona, nie podawaj leku.</p>':r.lvl==='f'?'<p class="note">Najpierw skoryguj ciśnienie lub glikemię.</p>':'';
+ return pre+`<div class="dose"><div class="box"><b>Tenekteplaza (preferowana)</b><big>${pl(d.tnk.mg)} mg</big><p><b>${pl(d.tnk.ml)} ml</b> roztworu 5 mg/ml (${d.tnk.u} j.), jeden bolus dożylny w 5–10 s</p><small>0,25 mg/kg według przedziałów masy, najwyżej 25 mg (14). Użyj opakowania 25 mg, nie 40 ani 50 mg. Nie łącz z glukozą, przepłucz linię przed i po.</small></div><div class="box"><b>Alteplaza</b><big>${pl(d.alt.tot)} mg</big><p>Bolus <b>${pl(d.alt.bol)} mg</b> w ok. 1 min, potem wlew <b>${pl(d.alt.inf)} mg</b> przez 60 min</p><small>0,9 mg/kg, najwyżej 90 mg${d.alt.max?' (osiągnięto maksimum)':''}, 10% w bolusie (13). Przy stężeniu 1 mg/ml liczba ml równa się liczbie mg.</small></div></div><p class="hint" style="margin-top:10px">Masa ${esc(pl(w))} kg. Podaj tylko jeden z tych leków.</p>`;
+}
+function upPath(){
+ const x=st.path;document.querySelectorAll('#pf1 [data-q]').forEach(e=>e.hidden=!vis(QK[e.dataset.q],x));
+ document.querySelectorAll('#pf1 .num input').forEach(e=>e.setAttribute('aria-invalid',e.value.trim()!==''&&isNaN(val(e.dataset.p,x))));
+ const r=strokeEval(x),L=LV[r.lvl],E=evtEval(x);
+ let m=r.miss;const op=[...document.querySelectorAll('#pe details[open]')].map(e=>e.id);
+ $('pe').innerHTML=`<h3 id="wynik">4. Kwalifikacja do trombolizy</h3><div class="box ${L[0]}"><b>${L[1]}</b>${r.path?`<p>Ścieżka: ${esc(r.path)}</p>`:''}${ul(r.red)}${r.fail.length&&r.lvl!=='m'&&r.lvl!=='r'?'<p>Brakuje warunków:</p>'+ul(r.fail):''}${r.fix.length?'<p>Do korekty:</p>'+ul(r.fix):''}${r.warn.length?'<p>Uwagi:</p>'+ul(r.warn):''}${m.length?`<p>${r.red.length?'Nieuzupełnione':'Brakuje'} (${m.length}):</p>`+ul(m):''}<small>SChN PTN 2026. Cel: lek w ciągu 30 min od wejścia do szpitala (4). Przed lekiem koniecznie glikemia (7), na pozostałe wyniki nie czekaj, jeśli wywiad nie sugeruje zaburzeń krzepnięcia (45).</small></div>
+<h3 id="dawka">5. Dawka leku</h3>${doseBox(x,r)}
+<h3 id="evts">6. Trombektomia</h3><div class="box ${E[0]==='m'?'':E[0]}"><b>${esc(E[1])}</b><p>${esc(E[2])}</p>${x.v>=1&&x.v<=3?'<p>Jeśli chory kwalifikuje się do obu metod, zacznij trombolizę równolegle z przygotowaniem lub transportem (53–57).</p>':''}<small>AHA/ASA 2026. Wytyczne PTN o trombektomii są w opracowaniu. Wynik zabiegu: <a href="#mtici">mTICI</a></small></div>
+<h3 id="po">7. Pierwsze 24 godziny po trombolizie</h3><div class="txt"><ul><li>Ciśnienie poniżej 180/105 mm Hg przez 24 h (52).</li><li>Ciśnienie i stan neurologiczny: co 15 min przez pierwsze 2 h, co 30 min przez kolejne 6 h, potem co godzinę do 24 h.</li><li>Przez 24 h bez ASA, innych leków przeciwpłytkowych i heparyny dożylnej.</li><li>Kontrolne TK lub RM po 24 h, przed włączeniem leków przeciwzakrzepowych.</li><li>Odłóż sondę, cewnik i wkłucie tętnicze, jeśli to bezpieczne.</li></ul><small>SChN PTN 2026, AHA/ASA 2026, ChPL</small></div>
+<details id="d1"><summary>Silny ból głowy, wymioty, wzrost ciśnienia lub pogorszenie</summary><div class="txt"><ul><li>Przerwij wlew i wykonaj pilne TK głowy.</li><li>Pobierz morfologię, PT/INR, aPTT, fibrynogen, grupę krwi i próbę krzyżową.</li><li>Przy objawowym krwawieniu AHA/ASA podaje krioprecypitat 10 j. w 10–30 min, tak aby fibrynogen wynosił co najmniej 150 mg/dl.</li><li>Kwas traneksamowy: AHA/ASA wymienia 1000 mg dożylnie w 10 min. PTN nie zaleca go w krwotoku śródmózgowym ogólnie i nie podaje osobnego zalecenia po trombolizie.</li><li>Skonsultuj hematologa i neurochirurga.</li></ul><small>AHA/ASA 2026, SChN PTN 2025. Rokowanie: <a href="#ich">ICH Score</a></small></div></details>
+<details id="d2"><summary>Obrzęk języka, warg lub gardła</summary><div class="txt"><ul><li>Zabezpiecz drogi oddechowe. Szybko narastający obrzęk krtani, podniebienia lub dna jamy ustnej grozi intubacją.</li><li>Przerwij wlew alteplazy, odstaw inhibitor ACE.</li><li>Metyloprednizolon 125 mg dożylnie, lek przeciwhistaminowy H1 dożylnie i famotydyna 20 mg dożylnie.</li><li>Gdy obrzęk narasta: adrenalina 1 mg/ml, 0,3 ml podskórnie.</li><li>Ikatybant 30 mg podskórnie, można powtórzyć co 6 h, najwyżej 3 dawki na dobę.</li></ul><small>AHA/ASA 2026</small></div></details>
+<h3 id="wtorna">8. Profilaktyka wtórna</h3><fieldset><legend>Przyczyna udaru</legend>${CAUSE.map((o,i)=>`<label class="o"><input type="radio" name="p-cause" id="p-cause-${i}" data-p="cause" value="${i}"${x.cause===i?' checked':''}><span>${esc(o)}</span><em></em></label>`).join('')}</fieldset>${x.cause!=null?`<div class="box txt">${SEC[x.cause](x)}</div>`:''}
+<div class="txt"><p><b>U każdego chorego, długoterminowo</b></p><ul><li>Ciśnienie poniżej 130/80 mm Hg, jeśli nie ma zwiększonego ryzyka powikłań.</li><li>Statyna, LDL poniżej 70 mg/dl (1,8 mmol/l).</li><li>Przy cukrzycy HbA1c poniżej 7% (53 mmol/mol).</li></ul><small>ESO 2022. Wytyczne PTN o profilaktyce wtórnej są w opracowaniu. Przy wypisie: <a href="#mrs">mRS</a>, <a href="#barthel">Barthel</a></small></div>`;
+ op.forEach(i=>{if($(i))$(i).open=true});
+ $('pst').textContent=L[1]+(r.lvl==='m'?': brakuje '+m.length:'');$('pst').style.color={r:'#ffaba3',y:'#ffd27a',g:'#9fe3bd'}[L[0]]||'#fdf6e3';
+ $('pman').hidden=true;$('pcp').textContent='Kopiuj';
+}
+function pathText(){
+ const x=st.path,r=strokeEval(x),E=evtEval(x),o=['Kwalifikacja w ostrym udarze niedokrwiennym (SChN PTN 2026)'];
+ PQ.forEach(q=>{if(q.h||q.c||q.k==='ok'||!vis(q,x))return;if(q.o){if(x[q.k]!=null)o.push(q.l+': '+q.o[x[q.k]])}else if(!isNaN(val(q.k,x)))o.push(q.n+': '+pl(val(q.k,x)))});
+ o.push('Tromboliza: '+LV[r.lvl][1]+(r.path?'. Ścieżka: '+r.path:''));
+ [['Przeciwwskazania',r.red],['Niespełnione warunki',r.lvl==='m'||r.lvl==='r'?[]:r.fail],['Do korekty',r.fix],['Uwagi',r.warn],['Brak danych',r.miss]].forEach(z=>{if(z[1].length)o.push(z[0]+': '+z[1].join('; '))});
+ const w=val('w',x);if(!isNaN(w)&&'fyg'.includes(r.lvl)){const d=doses(w);o.push(`Dawka wyliczona dla ${pl(w)} kg: tenekteplaza ${pl(d.tnk.mg)} mg (${pl(d.tnk.ml)} ml) albo alteplaza ${pl(d.alt.tot)} mg (bolus ${pl(d.alt.bol)} mg, wlew ${pl(d.alt.inf)} mg/60 min)`)}
+ o.push('Trombektomia (AHA/ASA 2026): '+E[1]);if(x.cause!=null)o.push('Przyczyna: '+CAUSE[x.cause]);return o.join('\n');
+}
+const onP=e=>{const el=e.target,k=el.dataset.p,x=st.path;
+ if(el.id==='dt'){x.dt=el.value;x.auto=true;if(x.t===4)x.t=null;tick();upPath();save();return}
+ if(!k)return;if(el.type==='checkbox')x[k]=el.checked;else if(el.type==='radio'){x[k]=+el.value;if(k==='t')x.auto=false}else x[k]=el.value;
+ const c=k==='cause';upPath();if(c)$('p-cause-'+x.cause).focus({preventScroll:true});save()};
+$('path').addEventListener('input',onP);
+$('pback').addEventListener('click',()=>{location.hash=''});
+const jump=i=>$(i).scrollIntoView({block:'start'});
+$('pnav').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)jump(b.dataset.j)});
+$('pres').addEventListener('click',()=>jump('wynik'));
+$('pclr').addEventListener('click',()=>{st.path={};st.ans.nihss={};st.ans.aspects={};buildPath();$('dtx').textContent='';scrollTo(0,0);save()});
+$('pcp').addEventListener('click',async()=>{const t=pathText();try{await navigator.clipboard.writeText(t);$('pcp').textContent='Skopiowano'}catch(_){$('pman').hidden=false;$('pman').value=t.replace(/\n/g,'. ');$('pman').select()}});
+const GO='<a class="go" href="#udar"><b>Ścieżka: udar niedokrwienny</b><span>NIHSS, kwalifikacja, dawka, trombektomia, profilaktyka</span></a>';
 function route(){
- const id=decodeURIComponent(location.hash.slice(1)),on=!!by[id];
- if(on&&!$('home').hidden)homeY=scrollY;
- $('home').hidden=on;$('calc').hidden=!on;
+ const id=decodeURIComponent(location.hash.slice(1)),pa=id==='udar',on=!!by[id];
+ if((on||pa)&&!$('home').hidden)homeY=scrollY;
+ if(!$('path').hidden)pathY=scrollY;const fromPath=!$('path').hidden;
+ $('home').hidden=on||pa;$('calc').hidden=!on;$('path').hidden=!pa;
+ $('back').textContent=on&&(fromPath||(ret&&!$('calc').hidden))?'‹ Ścieżka udaru':'‹ Skale';ret=on&&(fromPath||ret);
+ if(pa){const from=cur;cur=null;['nihss','aspects'].filter(k=>k===from).forEach(k=>{const z=calc(by[k],st.ans[k]||{});if(!z.miss&&(k==='nihss'||Object.values(st.ans[k]||{}).some(Boolean)))st.path[k==='nihss'?'nihss':'asp']=String(z.t)});buildPath();scrollTo(0,ret0?pathY:0);ret0=false;return}
  if(on){open_(id);scrollTo(0,0)}else{cur=null;home();scrollTo(0,homeY)}
 }
 const save=()=>window.claude?.hot?.snapshot?.(()=>st);
@@ -437,19 +654,19 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;fav=fav.includes(f)?fav.filter(x=>x!==f):[...fav,f];try{localStorage.setItem('skale-fav',JSON.stringify(fav))}catch(_){}home()});
 $('form').addEventListener('input',e=>{const el=e.target,i=el.dataset.i;if(i==null)return;st.ans[cur][i]=el.type==='checkbox'?el.checked:el.type==='radio'?+el.value:el.value;check();result();save()});
 $('form').addEventListener('submit',e=>e.preventDefault());
-$('back').addEventListener('click',()=>{location.hash=''});
+$('back').addEventListener('click',()=>{if(ret){ret0=true;location.hash='udar'}else location.hash=''});
 $('pf').addEventListener('click',()=>{st.ptn=!st.ptn;home();save()});
 $('in').addEventListener('click',()=>{if(!$('ip').hidden)return shut();const s=by[cur],a=st.ans[cur],r=calc(s,a);if(r.miss)return;const[g,src,f]=INT[cur];
- $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>`;
+ $('ip').innerHTML=`<h3>${esc(s.n)}: ${esc(pl(r.t))}</h3><p>${esc(r.nosum?'Suma nie jest podawana. Oceniaj poszczególne składowe i ich zmianę w czasie.':f(Number(r.t),a,r))}</p><small>${g?'Na podstawie wytycznych: ':'Brak wytycznych z progiem dla tej skali w sprawdzonych źródłach. Opis według publikacji: '}${esc(src)}</small>${['nihss','aspects','mrs'].includes(cur)?GO:''}`;
  $('ip').hidden=false;$('ip').scrollTop=0;$('src').style.paddingBottom=document.querySelector('.res').offsetHeight+24+'px';$('in').textContent='Zwiń';$('in').setAttribute('aria-expanded',true)});
 $('clr').addEventListener('click',()=>{st.ans[cur]={};open_(cur);scrollTo(0,0);save()});
 $('cp').addEventListener('click',async()=>{const s=by[cur],r=calc(s,st.ans[cur]);if(r.miss)return;
  const x=`${s.n}: ${pl(r.t)}${r.m&&!r.nosum?'/'+r.m:''}${s.i[0].g?'':r.nosum?'':' pkt'}${r.comp?` (${r.comp})`:''}. ${r.txt}${r.extra?'. '+r.extra:''}${r.nt?'. Część elementów nie do zbadania (NT)':''}`;
  try{await navigator.clipboard.writeText(x);$('cp').textContent='Skopiowano'}catch(_){$('man').hidden=false;$('man').value=x;$('man').select()}});
 addEventListener('hashchange',route);
-function start(d){if(d&&d.ans){st={ans:d.ans,q:d.q||'',ptn:!!d.ptn}}$('q').value=st.q;route()}
+function start(d){if(d&&d.ans){st={ans:d.ans,q:d.q||'',ptn:!!d.ptn,path:d.path||{}}}$('q').value=st.q;route()}
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
-if(window.__T)window.__T={INT,S,D,calc,find,by,cdrG,edssF,NV};
+if(window.__T)window.__T={doses,strokeEval,evtEval,SEC,INT,S,D,calc,find,by,cdrG,edssF,NV};
 }
 </script>
 </body>
