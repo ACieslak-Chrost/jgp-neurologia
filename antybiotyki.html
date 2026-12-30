@@ -77,9 +77,14 @@ dl{margin:0}dt{font-size:14px;color:var(--dim);margin-top:10px}dd{margin:1px 0 0
 <p class="cr" id="crt" aria-live="polite"></p>
 <h2>Ryzyko opornych szczepów</h2><p class="h">Kolonizacja, niedawny pobyt w szpitalu lub antybiotyk, dane z oddziału.</p><div class="ch" id="rk"></div>
 <h2>Antybiotyki już zastosowane</h2>
-<div class="add"><select class="fld" id="ua" aria-label="Antybiotyk"></select><select class="fld" id="us" aria-label="Status"><option value="now">Podawany teraz</option><option value="fail">Nieskuteczny teraz</option><option value="past">W ostatnich 90 dniach</option><option value="al">Uczulenie</option></select></div>
+<div class="add"><select class="fld" id="ua" aria-label="Antybiotyk"></select><select class="fld" id="us" aria-label="Status"><option value="now">Podawany teraz</option><option value="fail">Nieskuteczny teraz</option><option value="past">W ostatnich 90 dniach</option><option value="past12">3–12 miesięcy temu</option><option value="al">Uczulenie</option></select></div>
 <button class="btn" id="ub" type="button">Dodaj antybiotyk</button><ul class="ul" id="ul"></ul>
 <div class="ch" id="mo" style="margin-bottom:14px"></div>
+<h2>Posiew i antybiogram</h2><div class="ch" id="po"></div>
+<div id="abx" hidden><p class="h" style="margin-top:14px">Co wyhodowano, jeśli podano mechanizm lub gatunek</p><div class="ch" id="me"></div>
+<p class="h" style="margin-top:14px">Wynik dla leku. W: wrażliwy, WZE: wrażliwy przy zwiększonej ekspozycji, O: oporny</p>
+<div class="add"><select class="fld" id="ba" aria-label="Lek w antybiogramie"></select><select class="fld" id="bs" aria-label="Wynik"><option value="W">W, wrażliwy</option><option value="Z">WZE</option><option value="O">O, oporny</option></select></div>
+<button class="btn" id="bb" type="button">Dodaj wynik</button><ul class="ul" id="bl"></ul></div>
 <details id="d1"><summary><b>Choroby i stany <small id="n1"></small></b></summary><div class="ch in" id="cn"></div></details>
 <details id="d2"><summary><b>Leki stałe <small id="n2"></small></b></summary><div class="ch in" id="md"></div></details>
 <div class="out" id="out" aria-live="polite"></div>
@@ -93,6 +98,12 @@ dl{margin:0}dt{font-size:14px;color:var(--dim);margin-top:10px}dd{margin:1px 0 0
 </main>
 <script>
 const SRC={
+IR24:['IDSA 2024, oporne bakterie Gram-ujemne','https://icuguideline.com/wp-content/uploads/2024/10/IDSA-2024-Guidance-on-the-Treatment-of-Antimicrobial-Resistant-Gram-Negative-Infections.pdf'],
+IU25:['IDSA 2025, powikłane zakażenia układu moczowego','https://www.guidelinecentral.com/guideline/4736978/'],
+AT19:['ATS i IDSA 2019, pozaszpitalne zapalenie płuc (omówienie AAFP)','https://www.aafp.org/pubs/afp/issues/2020/0715/p121.html'],
+AT16:['IDSA i ATS 2016, szpitalne zapalenie płuc (omówienie)','https://mdedge.com/content/clinical-guidelines-hospital-acquired-and-ventilator-associated-pneumonia'],
+EC:['ECDC, zalecenia dla lekarzy szpitalnych','https://antibiotic.ecdc.europa.eu/sites/default/files/documents/Key-messages-hospital-prescribers-PL.pdf'],
+KI:['KIDL, zasady prezentowania lekowrażliwości','https://kidl.org.pl/get-file/14749_zasady-prezentowania-wynikw-lekowraliwoci-v.-2.0.pdf'],
 R25:['NPOA 2025, zakażenia układu oddechowego','https://antybiotyki.edu.pl/wp-content/uploads/2026/01/Rekomendacje-postepowania-w-zakazeniach-ukladu-oddechowego%202025.pdf'],
 S20:['NPOA 2020, zakażenia w szpitalu','https://antybiotyki.edu.pl/wp-content/uploads/2021/03/rekomendacje-diagnostyki-terapii_2021.03.02.pdf'],
 O24:['NPOA 2024, zakażenia OUN (wersja z 02.2026)','https://antybiotyki.edu.pl/wp-content/uploads/2026/03/Rekomendacje-w-zakazeniach-OUN-2_2026_02_19.pdf'],
@@ -662,6 +673,34 @@ function renal(x,c){if(!(c>0))return null;
  if(D[x][1]==='amin')return c>=60?null:['warn',c<40?'Nie dawkować raz na dobę rutynowo. Dawki według stężeń, rozważ inny lek':'Dawki według stężeń','NPOA 2020'];
  if(x==='wanko')return c>=60?null:['warn','Nasycająca bez zmian. '+(c>=50?'Podtrzymujące według stężeń':c>=20?'Podtrzymująca 15–20 mg/kg co 24 h, dalej według stężeń':'Kolejne dawki tylko według stężeń'),c<50?'ChPL':'NPOA 2020'];
  return D[x][4]==='!'&&c<50?['warn','Dawka może wymagać korekty, sprawdź ChPL','']:null}
+// wynik posiewu: o = zawężenie po leku i mechanizmie; wcześniejszy wynik tylko ostrzega
+const ma=(s,m)=>s.po&&['res','old'].includes(s.po)&&((s.me||[]).includes(m)||m==='mrsa'&&(s.ab||[]).some(a=>a.id==='kloks'&&a.r==='O'));
+const nl0=t=>t[0].toLowerCase()+t.slice(1);
+function wyn(x,s,ids){const o=[],c=D[x][1],old=s.po==='old',ab=s.ab||[];if(!['res','old'].includes(s.po)||c==='grz'||c==='wir'||x==='wankopo'||c==='mcr')return o;
+ const t=ab.find(a=>a.id===x),n=D[x][0],p=(k,m)=>o.push([old&&k==='bad'?'warn':k,n+': '+m+(old?' (wcześniejszy wynik)':'')]);
+ const R=(...l)=>{const a=ab.find(a=>l.includes(a.id)&&a.r==='O');return a&&nl0(D[a.id][0])},inny=k=>ids.some(y=>y!==x&&+D[y][2][BK.indexOf(k)]>0),zl=k=>inny(k)?'warn':'bad',tyl=k=>inny(k)?', ma sens tylko na inny drobnoustrój':'';
+ if(t&&t.r==='O'){p('bad','szczep oporny w antybiogramie');return o}
+ if(ma(s,'mrsa')&&isBL(x)&&c!=='cef5')p(zl('MR'),'nie działa na MRSA'+tyl('MR'));
+ if(ma(s,'esbl')){if(x==='piwme')p('warn','przy ESBL tylko w zapaleniu pęcherza i przy wyniku W');else if(['pen','cef1','cef2','cef3','cef4'].includes(c)||x==='aztreo')p(zl('ES'),'nie stosować przy ESBL, nawet przy wyniku W [IDSA 2024]'+tyl('ES'));else if(c==='pbi')p('warn','przy ESBL odradzany w ciężkim zakażeniu, nawet przy wyniku W [IDSA 2024]')}
+ if(ma(s,'ampc')){if(['cef1','cef2','cef3'].includes(c))p('bad','przy tych gatunkach odradzany w ciężkim zakażeniu, nawet przy wyniku W, bo oporność AmpC rośnie w trakcie leczenia [IDSA 2024]');else if(c==='pen'&&x!=='piwme'||x==='amoksklaw'||x==='ampisulb')p('bad','gatunki AmpC są naturalnie oporne');else if(x==='piptazo'||x==='aztreo')p('warn','przy AmpC niepewny w ciężkim zakażeniu')}
+ if(ma(s,'cpe')&&isBL(x)){if(c==='cefn'||['merovab','imirel','aztavi'].includes(x))p('warn','działa tylko na niektóre karbapenemazy. Ustal typ: KPC, OXA-48, NDM, VIM');else if(x==='aztreo'&&ids.includes('ceftazavi'))p('warn','razem z ceftazydymem z awibaktamem przy metalo-beta-laktamazie (NDM, VIM, IMP)');else if(c==='karb')p('warn','przy karbapenemazie nie sam, tylko z mikrobiologiem i przy znanym MIC');else p('bad','nie stosować przy karbapenemazie')}
+ if(ma(s,'vre')){if(x==='wanko')p('bad','VRE jest oporny');if(x==='teiko')p('warn','przy VRE tylko po potwierdzeniu wrażliwości')}
+ if(!t){let r;
+  if((r=R('ceftria','cefotaks','ceftaz','cefpodo','ceftib'))&&!o.length){if(['cef1','cef2','cef3'].includes(c)||c==='pen'&&!['kloks','piwme','penG','penV'].includes(x))p('bad','oporność krzyżowa, wynik O: '+r);else if(c==='cef4'||c==='pbi'||x==='aztreo')p('warn','wynik O dla cefalosporyny III generacji ('+r+') sugeruje ESBL lub AmpC. Zapytaj laboratorium o mechanizm')}
+  if((r=R('mero','imi','erta'))&&isBL(x)&&c!=='cefn'&&!o.length)p('warn','szczep oporny na karbapenem ('+r+'). Ustal mechanizm z mikrobiologiem');
+  if(c==='fq'&&(r=R('cipro','levo','moksi')))p('bad','oporność krzyżowa fluorochinolonów, wynik O: '+r);
+  if(c==='mak'&&(r=R('azytro','klarytro')))p('bad','oporność krzyżowa makrolidów, wynik O: '+r);
+  if(x==='klinda'&&(r=R('azytro','klarytro')))p('warn','szczep oporny na makrolid. Zapytaj o oporność indukcyjną na klindamycynę (test D)');
+  if(['ampi','amoks'].includes(x)&&(r=R('ampi','amoks')))p('bad','oporność krzyżowa, wynik O: '+r);
+  if(['amoksklaw','ampisulb'].includes(x)&&(r=R('piptazo')))p('bad','szczep oporny na szerszy lek ('+r+')');
+  if(['amoksklaw','ampisulb'].includes(x)&&(r=R('amoksklaw','ampisulb')))p('warn','szczep oporny na podobny lek ('+r+')');
+  if(x==='teiko'&&R('wanko'))p('warn','szczep oporny na wankomycynę, potwierdź wrażliwość');
+  if(['doksy','tetra'].includes(x)&&(r=R('doksy','tetra')))p('warn','możliwa oporność krzyżowa ('+r+')');
+  if(x==='kotrim'&&R('trimet'))p('warn','szczep oporny na trimetoprim');
+  if(!old&&ab.length&&!o.length)p('warn','brak wyniku w antybiogramie, poproś o doznaczenie')}
+ else if(t.r==='Z')p('warn','WZE, skuteczny tylko w największej zalecanej dawce');
+ else p('info',old?'wcześniej wrażliwy, ale to nie zastępuje nowego posiewu':'wrażliwy w antybiogramie');
+ return o}
 function evalR(ids,s){const o={bad:[],warn:[],info:[],tox:[]},n=x=>D[x][0];
  const add=(k,t)=>{if(!o[k].includes(t))o[k].push(t)};
  for(const x of ids){const c=D[x][1];
@@ -672,37 +711,60 @@ function evalR(ids,s){const o={bad:[],warn:[],info:[],tox:[]},n=x=>D[x][0];
     else add('bad',n(x)+': ciężka natychmiastowa reakcja na beta-laktam jest przeciwwskazaniem. Tylko po konsultacji alergologicznej lub testach')}
    else if(c==='cef1'&&x!=='cefazo')add('warn',n(x)+': łańcuch boczny podobny do amoksycyliny lub ampicyliny')}
   for(const[id,nm,r]of[...MED,...CON])if(s.f.has(id))for(const[l,k,t]of r)if(has(l,x))add(k,n(x)+' i '+nm.toLowerCase().replace('c. difficile','C. difficile').replace(/\b(ssri|snri|tlpd|qt|acei|nlpz|mao|g6pd)\b/g,m=>m.toUpperCase())+': '+t);
+  for(const[k,t]of wyn(x,s,ids))add(k,t);
   const q=renal(x,s.cr);if(q)add(q[0],n(x)+', klirens '+Math.round(s.cr)+' ml/min: '+q[1]+(q[2]?' ['+q[2]+']':''));
   for(const u of s.used){const uc=D[u.id][1];
    if(u.st==='al'){if(u.id===x)add('bad',n(x)+': zgłoszone uczulenie na ten lek');else if(uc===c)add('bad',n(x)+': uczulenie na lek z tej samej klasy ('+n(u.id)+')');else if(isBL(x)&&isBL(u.id))add('warn',n(x)+': uczulenie na inny beta-laktam ('+n(u.id)+'), ustal rodzaj reakcji')}
    else if(u.st==='fail'){if(u.id===x)add('bad',n(x)+': był nieskuteczny w tym zakażeniu');else if(uc===c)add('warn',n(x)+': ta sama klasa co nieskuteczny lek ('+n(u.id)+')')}
    else if(u.st==='past'){if(u.id===x||uc===c)add('warn',n(x)+': '+(u.id===x?'podawany':'lek z tej klasy ('+n(u.id)+') podawany')+' w ostatnich 90 dniach, większe ryzyko oporności. Wybierz inną klasę, jeśli można')}
+   else if(u.st==='past12'){if(uc==='fq'&&c==='fq')add('warn',n(x)+': fluorochinolon w ostatnich 12 miesiącach, większe ryzyko oporności. W powikłanym ZUM unikać [IDSA 2025]')}
    else if(u.st==='now'){if(u.id===x)add('info',n(x)+': pacjent już go otrzymuje');
     else if(s.mode==='add')for(const p of pair(x,u.id)){const t=n(x)+' z '+n(u.id)+': '+p[3];p[2]==='syn'?add('info',t):p[2]==='ant'?add('bad',t):add('warn',t)}
     else if(uc===c)add('warn',n(x)+': ta sama klasa co obecny lek ('+n(u.id)+'). Zmiana ma sens przy deeskalacji lub według antybiogramu')}}}
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)for(const p of pair(ids[i],ids[j]))if(p[2]==='tox')add('tox',n(ids[i])+' z '+n(ids[j])+': '+p[3]);
  return o}
 const cov=(ids,k)=>Math.max(0,...ids.map(x=>+D[x][2][BK.indexOf(k)]));
-const risk=s=>[s.f.has('rmrsa')&&'MR',s.f.has('rpsa')&&'PS',s.f.has('rmdr')&&'ES'].filter(Boolean);
+const risk=s=>[s.f.has('rmrsa')&&'MR',s.f.has('rpsa')&&'PS',s.f.has('rmdr')&&!s.noES&&'ES'].filter(Boolean);
 function plan(inf,s){let zf;const g={ok:[],care:[],no:[],res:[],add:[],alr:[]},alg=s.al!=='no'||s.used.some(u=>u.st==='al');
  zf=['zum','oozn1','oozn2','cewnik','rdzen'].includes(inf[0])&&s.used.some(u=>u.st==='fail');inf[6].forEach((r,i)=>{const ids=r[1].map(d=>d[0]),e=evalR(ids,s);let tag=r[2]||'',plus=tag[0]==='+';if(plus)tag=tag.slice(1);
   const need=tag&&!s.f.has('r'+tag)&&!(zf&&tag==='psa');
   const gaps=plus?[]:risk(s).filter(k=>cov(s.mode==='add'?[...ids,...s.used.filter(u=>u.st==='now').map(u=>u.id)]:ids,k)<1);
   const it={r,ids,e,gaps,tag,i};
-  if(e.bad.length)g.no.push(it);else if(!alg&&/uczul|reakcji na/i.test(r[3]||''))g.alr.push(it);else if(need||/^Szczep oporny/.test(r[3]||''))g.res.push(it);else if(plus)g.add.push(it);else if(e.warn.length)g.care.push(it);else g.ok.push(it)});
- const k=a=>a.r[0]*10+(/^Lżejsze/.test(a.r[3]||'')?5:0)+a.gaps.length*8+a.e.warn.length-(zf&&cov(a.ids,'PS')>1&&!/p\.o\./.test(a.r[1][0][1])?15:a.tag?6:0);for(const l of Object.values(g))l.sort((a,b)=>k(a)-k(b)||a.i-b.i);return g}
+  if(e.bad.length)g.no.push(it);else if(!alg&&/uczul|reakcji na/i.test(r[3]||''))g.alr.push(it);else if(need||/^Szczep oporny/.test(r[3]||''))g.res.push(it);else if(plus)g.add.push(it);else if(e.warn.length||s.po==='res'&&gaps.length)g.care.push(it);else g.ok.push(it)});
+ const k=a=>a.r[0]*10+(/^Lżejsze/.test(a.r[3]||'')?5:0)+a.gaps.length*8+a.e.warn.length-(a.ids.every(x=>(s.ab||[]).some(b=>b.id===x&&b.r==='W'))?s.po==='res'?12:3:0)-(zf&&cov(a.ids,'PS')>1&&!/p\.o\./.test(a.r[1][0][1])?15:a.tag?6:0);for(const l of Object.values(g))l.sort((a,b)=>k(a)-k(b)||a.i-b.i);return g}
 function current(inf,s){const now=s.used.filter(u=>u.st==='now').map(u=>u.id);if(!now.length)return null;
  const need=[...new Set([...inf[4].split(' ').filter(Boolean),...risk(s)])];
  const prs=[];for(let i=0;i<now.length;i++)for(let j=i+1;j<now.length;j++)for(const p of pair(now[i],now[j]))prs.push([now[i],now[j],p]);
- const e=evalR(now,{...s,used:s.used.filter(u=>u.st!=='now'&&u.st!=='past')});
+ const e=evalR(now,{...s,used:s.used.filter(u=>u.st!=='now'&&!u.st.startsWith('past'))});
  return{now,need:need.map(k=>[BUG[BK.indexOf(k)],cov(now,k)]),prs,e}}
+
+const BEZP='hsv vzv grypa covid cdi1 cdic cdi2 cdi3 biegab wzjg mega pouch ozt borel kila candp asperg pcp pcpp cszn abu hp'.split(' '),LEKKIE='gardlo ucho zatoki oskrz pzp1 pzp2 pochp1 pech roza'.split(' ');
+const MAT={'Układ oddechowy':'plwocina lub aspirat z dróg oddechowych i 2 zestawy posiewów krwi; w ciężkim zapaleniu płuc antygeny Legionella i pneumokoka w moczu','Układ krążenia':'3 zestawy posiewów krwi z osobnych wkłuć','Układ nerwowy':'2 zestawy posiewów krwi i płyn mózgowo-rdzeniowy (posiew, PCR); przy ropniu treść z drenażu','Układ pokarmowy':'2 zestawy posiewów krwi oraz żółć, płyn otrzewnowy lub treść ropnia; przy biegunce kał','Układ moczowy i nerki':'mocz, a przy długo założonym cewniku z nowego cewnika; przy gorączce także 2 zestawy posiewów krwi','Skóra i tkanki miękkie':'ropa lub wycinek tkanki po oczyszczeniu rany, nie wymaz z powierzchni; w ciężkim zakażeniu 2 zestawy posiewów krwi','Sepsa i gorączka':'co najmniej 2 zestawy posiewów krwi (przy cewniku centralnym także z niego), mocz i materiał z podejrzanego ogniska','Znany patogen':'materiał z ogniska i 2 zestawy posiewów krwi'};
+function posiew(inf,s){const u=s.used,po=s.po||'no',akt=u.filter(a=>['now','fail'].includes(a.st)),past=u.filter(a=>a.st==='past'),fq12=u.some(a=>a.st.startsWith('past')&&D[a.id][1]==='fq'),r=risk(s),ile=akt.length||past.length||r.length||fq12;
+ if(po==='no'&&(BEZP.includes(inf[0])||LEKKIE.includes(inf[0])&&!ile))return null;
+ const L=[],Q=new Set(),ur=inf[1]==='Układ moczowy i nerki',pl=/^(pzp|hap|vap|pochp|c[a-z]+$)/.test(inf[0])&&inf[1]==='Układ oddechowy';let T,lv='';
+ if(po==='no'){T=ile?'Pobierz posiew z antybiogramem przed zmianą lub pierwszą dawką':'Przed pierwszą dawką pobierz posiew';lv=ile?'no':'';
+  if(ile)L.push('Powód: '+[akt.some(a=>a.st==='fail')&&'nieskuteczny antybiotyk',akt.some(a=>a.st==='now')&&'antybiotyk podawany teraz',past.length&&'antybiotyk w ostatnich 90 dniach',!past.length&&fq12&&'fluorochinolon w ostatnich 12 miesiącach',r.length&&'ryzyko opornych szczepów'].filter(Boolean).join(', ')+'.');
+  L.push('Materiał: '+(MAT[inf[1]]||'z ogniska zakażenia i krew')+'.');if(akt.length)L.push('Antybiotyk już podany: pobierz tuż przed kolejną dawką i wpisz lek na skierowaniu. Ujemny wynik nie wyklucza wtedy zakażenia.');
+  if(!LEKKIE.includes(inf[0]))L.push('Sepsa lub zapalenie opon: nie opóźniaj leczenia z powodu pobierania.')}
+ else if(po==='wait'){T='Posiew w toku: zaplanuj ocenę po 48–72 h';L.push('Wtedy zawęź, zmień lub odstaw antybiotyk według wyniku i stanu chorego [ECDC].','Zadzwoń po wynik wstępny: barwienie Grama i gatunek są wcześniej niż antybiogram.');Q.add('EC')}
+ else if(po==='res'){T='Leczenie według antybiogramu';lv=(s.ab||[]).length?'ok':'care';if(!(s.ab||[]).length)L.push('Wpisz wyniki dla leków, wtedy schematy zostaną sprawdzone i ułożone.');L.push('Wybierz najwęższy lek z wynikiem W, który dociera do miejsca zakażenia.','Sprawdź, czy to zakażenie, a nie kolonizacja lub zanieczyszczenie próbki.','WZE oznacza wrażliwy, ale przy największej dawce. To nie jest oporność.');Q.add('KI')}
+ else{T='Wcześniejszy wynik pomaga, ale pobierz nowy posiew';lv='care';L.push('Unikaj leku, na który poprzedni szczep był oporny'+(ur?' [IDSA 2025]':'')+'. Najwięcej mówią wyniki z ostatnich 12 miesięcy [IDSA 2024].','Materiał: '+(MAT[inf[1]]||'z ogniska zakażenia i krew')+'.');Q.add('IR24');if(ur)Q.add('IU25')}
+ if(po!=='res'){
+  if(past.length){if(pl&&/^(hap|vap)/.test(inf[0])){L.push('Antybiotyk dożylny w ostatnich 90 dniach to czynnik ryzyka szczepów wieloopornych w szpitalnym zapaleniu płuc [IDSA/ATS 2016]. Rozważ zaznaczenie ryzyka powyżej.');Q.add('AT16')}
+   else if(pl){L.push('Pobyt w szpitalu i antybiotyk dożylny w ostatnich 90 dniach: pobierz posiewy i rozważ ryzyko MRSA i Pseudomonas [ATS/IDSA 2019].');Q.add('AT19')}
+   else{L.push('Przy wyborze leku uwzględnij antybiotyki z ostatnich 3 miesięcy [IDSA 2024].');Q.add('IR24')}
+   const k=past.map(a=>D[a.id][1]);if(k.some(c=>['cef2','cef3','cef4','fq'].includes(c)))L.push('Po cefalosporynie lub fluorochinolonie rośnie ryzyko ESBL, MRSA i C. difficile (wiedza ogólna).');if(k.includes('karb'))L.push('Po karbapenemie rośnie ryzyko szczepów opornych na karbapenemy (wiedza ogólna).')}
+  if(ur&&fq12){L.push('Fluorochinolon w ostatnich 12 miesiącach: unikaj tej klasy w powikłanym ZUM [IDSA 2025].');Q.add('IU25')}
+  const z=[r.includes('MR')&&'MRSA: wankomycyna z MIC, linezolid, daptomycyna, kotrimoksazol, klindamycyna z testem D',r.includes('ES')&&'pałeczki: test na ESBL i karbapenemazy, meropenem z MIC, amikacyna, a w ZUM fosfomycyna',r.includes('PS')&&'Pseudomonas: ceftazydym, cefepim, piperacylina z tazobaktamem, meropenem, cyprofloksacyna, amikacyna'].filter(Boolean);if(z.length)L.push('Poproś o oznaczenie. '+z.join('. ').replace(/^p/,'P').replace(/\. p/g,'. P')+'.')}
+ return{T,L,lv,Q:[...Q]}}
 
 {
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),nm=x=>D[x][0];
 const norm=t=>t.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const AL=[['no','Brak'],['late','Penicyliny, łagodna późna wysypka'],['imm','Natychmiastowa lub anafilaksja'],['scar','Ciężka skórna (SJS, TEN, DRESS)']],RK=[['rmrsa','MRSA'],['rpsa','Pseudomonas'],['rmdr','ESBL lub inne wielooporne']];
-const ST={now:'podawany teraz',fail:'nieskuteczny teraz',past:'w ostatnich 90 dniach',al:'uczulenie'};
-const S0=()=>({tab:'zak',inf:'',al:'no',mode:'rep',f:[],used:[],wi:'',ma:'',kr:'',pl:'k',cl:''});let S=S0();
+const AL=[['no','Brak'],['late','Penicyliny, łagodna późna wysypka'],['imm','Natychmiastowa lub anafilaksja'],['scar','Ciężka skórna (SJS, TEN, DRESS)']],PO=[['no','Nie pobrano'],['wait','Pobrano, czekam'],['res','Jest wynik'],['old','Tylko wcześniejszy, do 12 mies.']],ME=[['mrsa','MRSA'],['esbl','ESBL'],['ampc','Enterobacter, K. aerogenes, C. freundii (AmpC)'],['cpe','Karbapenemaza (CPE)'],['vre','VRE'],['psa','Pseudomonas']],RK=[['rmrsa','MRSA'],['rpsa','Pseudomonas'],['rmdr','ESBL lub inne wielooporne']];
+const ST={now:'podawany teraz',fail:'nieskuteczny teraz',past:'w ostatnich 90 dniach',past12:'3–12 miesięcy temu',al:'uczulenie'},WR={W:'wrażliwy (W)',Z:'WZE, największa dawka',O:'oporny (O)'};
+const S0=()=>({tab:'zak',inf:'',al:'no',mode:'rep',f:[],used:[],po:'no',me:[],ab:[],wi:'',ma:'',kr:'',pl:'k',cl:''});let S=S0();
 const num=v=>parseFloat(String(v).replace(',','.'));
 const box=(n,l,t)=>l.map(([v,x])=>`<label><input type="${t}" name="${n}" value="${v}"><span>${esc(x)}</span></label>`).join('');
 const srcs=l=>'Źródło: '+l.split(' ').map(k=>SRC[k][1]?`<a href="${SRC[k][1]}">${esc(SRC[k][0])}</a>`:esc(k==='G'?'wiedza ogólna, bez odczytanego źródła':SRC[k][0])).join('; ');
@@ -722,7 +784,7 @@ const HI={pochp1:'<65 lat, FEV1 >50%, <2 zaostrzenia w roku i bez choroby serca'
 const grp=c=>{const l=I.filter(i=>i[1]===c),g=(GR[c]||[]).map(([n,x])=>[n,x.split(' ').map(k=>l.find(i=>i[0]===k)).filter(Boolean)]),u=new Set(g.flatMap(x=>x[1])),r=l.filter(i=>!u.has(i));if(r.length)g.push([g.length?'Inne':'',r]);return g};
 $('uk').innerHTML='<option value="">Wszystkie układy</option>'+cats.map(c=>`<option>${c}</option>`).join('');
 const infl=()=>{const uk=$('uk').value;$('inf').innerHTML='<option value="">Wybierz zakażenie lub patogen</option>'+cats.filter(c=>!uk||c===uk).map(c=>grp(c).map(([n,l])=>`<optgroup label="${uk?n||c:c+(n?': '+n:'')}">${l.map(i=>`<option value="${i[0]}">${esc(i[2]+(HI[i[0]]?' ('+HI[i[0]]+')':''))}</option>`).join('')}</optgroup>`).join('')).join('');$('inf').value=S.inf};
-const opt=byN.map(x=>`<option value="${x}">${esc(nm(x))}</option>`).join('');$('ua').innerHTML='<option value="">Wybierz lek</option>'+opt;$('p1').innerHTML=$('p2').innerHTML='<option value="">Wybierz lek</option>'+opt;
+const opt=byN.map(x=>`<option value="${x}">${esc(nm(x))}</option>`).join('');$('ua').innerHTML='<option value="">Wybierz lek</option>'+opt;$('p1').innerHTML=$('p2').innerHTML='<option value="">Wybierz lek</option>'+opt;$('ba').innerHTML='<option value="">Wybierz lek</option>'+byN.filter(x=>!['wir','mcr'].includes(D[x][1])&&x!=='wankopo').map(x=>`<option value="${x}">${esc(nm(x))}</option>`).join('');$('po').innerHTML=box('po',PO,'radio');$('me').innerHTML=box('me',ME,'checkbox');
 $('al').innerHTML=box('al',AL,'radio');$('rk').innerHTML=box('f',RK,'checkbox');$('cn').innerHTML=box('f',CON,'checkbox');$('md').innerHTML=box('f',MED,'checkbox');$('mo').innerHTML=box('mode',[['rep','Zmienić obecny antybiotyk'],['add','Dołączyć do obecnego']],'radio');
 const crcl=()=>{const c=num(S.cl);if(c>0)return c;const w=num(S.wi),m=num(S.ma),k=num(S.kr);return w>=18&&w<120&&m>20&&k>0.1?(140-w)*m/(72*k)*(S.pl==='k'?.85:1):0};
 const AT=['Niedostępny w Polsce (Interna 07.2026)','Interna oznacza go jak leki niedostępne w Polsce. Sprawdź w aptece szpitalnej'];
@@ -733,16 +795,19 @@ const tabl=(id,cr)=>[TAB[id]||[]].flat().map(t=>tab1(t,cr)).join(''),tab1=(t,cr)
 const RG={mrsa:'przy ryzyku MRSA',psa:'przy ryzyku Pseudomonas',mdr:'przy ryzyku szczepów wieloopornych'},ln=x=>x.tag?RG[x.tag]:x.r[0]===1?'pierwszy wybór':'alternatywa';
 function render(){
  for(const i of['wi','ma','kr','pl','cl'])if($(i).value!==S[i])$(i).value=S[i];const ii=I.find(i=>i[0]===S.inf);if(ii&&$('uk').value&&$('uk').value!==ii[1]){$('uk').value=ii[1];infl()}$('inf').value=S.inf;
- document.querySelectorAll('.ch input').forEach(e=>e.checked=e.name==='f'?S.f.includes(e.value):S[e.name]===e.value);
+ document.querySelectorAll('.ch input').forEach(e=>e.checked=e.name==='f'||e.name==='me'?S[e.name].includes(e.value):S[e.name]===e.value);
+ $('abx').hidden=!['res','old'].includes(S.po);$('bl').innerHTML=S.ab.map((u,i)=>`<li><span><b>${esc(nm(u.id))}</b><small>${WR[u.r]}</small></span><button type="button" data-i="${i}" aria-label="Usuń ${esc(nm(u.id))}">Usuń</button></li>`).join('');
  const cr=crcl();$('crt').textContent=cr?'Klirens '+Math.round(cr)+' ml/min':'Klirens nieznany, korekta dawek nie jest sprawdzana';
  $('ul').innerHTML=S.used.map((u,i)=>`<li><span><b>${esc(nm(u.id))}</b><small>${ST[u.st]}</small></span><button type="button" data-i="${i}" aria-label="Usuń ${esc(nm(u.id))}">Usuń</button></li>`).join('');
  const now=S.used.some(u=>u.st==='now');$('mo').hidden=!now;
  const c=(l,e)=>{const n=l.filter(x=>S.f.includes(x[0])).length;$(e).textContent=n?'zaznaczono: '+n:''};c(CON,'n1');c(MED,'n2');
  const inf=I.find(i=>i[0]===S.inf);if(!inf){$('out').innerHTML='<h2>Schematy</h2><p class="h">Wybierz zakażenie na górze, a tu pojawią się schematy dopasowane do pacjenta.</p>';return}
- const s={al:S.al,mode:now?S.mode:'rep',f:new Set(S.f),cr,used:S.used},g=plan(inf,s),cu=current(inf,s);
+ const s={al:S.al,mode:now?S.mode:'rep',f:new Set(S.f),cr,used:S.used,po:S.po,me:S.me,ab:S.ab};{const o3=S.ab.some(a=>a.r==='O'&&D[a.id][1]==='cef3'),wy=['res','old'].includes(S.po);if(ma(s,'mrsa'))s.f.add('rmrsa');if(ma(s,'psa'))s.f.add('rpsa');if(wy&&(['esbl','cpe','ampc'].some(m=>S.me.includes(m))||o3)){s.noES=!S.f.includes('rmdr')&&!['esbl','cpe'].some(m=>S.me.includes(m));s.f.add('rmdr')}}
+ const g=plan(inf,s),cu=current(inf,s),pz=posiew(inf,s);
  let h=`<h2>${esc(inf[2])}</h2><p class="h">Czas leczenia: ${esc(inf[5])}</p>`;
  if(cu)h+=`<div class="n"><h3>Obecne leczenie: ${cu.now.map(x=>esc(nm(x))).join(' + ')}</h3>${cu.need.length?`<div class="cv">${cu.need.map(([b,v])=>`<span class="c${v}">${b}: ${['brak','częściowo','tak'][v]}</span>`).join('')}</div>`:''}${cu.prs.length||li(cu.e)?`<ul>${cu.prs.map(([a,b,p])=>`<li class="${p[2]==='syn'?'':'lw'}">${esc(nm(a))} z ${esc(nm(b))}: ${esc(p[3])}</li>`).join('')}${li(cu.e)}</ul>`:''}</div>`;
  if(S.used.some(u=>u.st==='fail'))h+='<div class="n"><h3>Zanim zmienisz nieskuteczny lek</h3><ul><li>Czy minęło 48–72 h i dawka była pełna?</li><li>Czy źródło jest opanowane: ropień, zastój, cewnik, ciało obce?</li><li>Czy posiewy pobrano ponownie i rozpoznanie jest pewne?</li><li>Czy gorączka, osutka lub rosnąca kreatynina to nie reakcja na antybiotyk?</li></ul></div>';
+ if(pz)h+=`<div class="k ${pz.lv}" id="psw"><p class="st">${esc(pz.T)}</p><ul>${pz.L.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${pz.Q.length?`<p class="sr">${srcs(pz.Q.join(' '))}</p>`:''}</div>`;
  if(!inf[6].length)h+='<div class="k care"><p class="st">Bez schematu empirycznego</p><p style="margin-top:6px">Tu najpierw postępowanie opisane niżej, nie antybiotyk.</p></div>';const low=inf[6].length&&inf[7].length>3,pam=inf[7].length?`<div class="n" id="pam"><h3>Pamiętaj</h3><ul>${inf[7].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:'';h+=low?`<button class="btn" type="button" data-pam>Przeczytaj też uwagi pod lekami (${inf[7].length})</button>`:pam;
  h+=g.ok.map(x=>card(x,'ok','Pasuje, '+ln(x))).join('')+g.care.map(x=>card(x,'care','Wymaga uwagi, '+ln(x))).join('');
  if(inf[6].length&&!g.ok.length&&!g.care.length)h+=`<div class="k no"><p class="st">Żaden schemat z wytycznych nie pasuje bez zastrzeżeń</p><p style="margin-top:6px">Skonsultuj mikrobiologa lub lekarza chorób zakaźnych. Nie odkładaj leczenia ciężkiego zakażenia. Powody poniżej.</p></div>`;
@@ -769,12 +834,14 @@ function pr(){const a=$('p1').value,b=$('p2').value;$('pr').innerHTML=!a||!b?'':
 $('lp').innerHTML=Object.keys(KT).map(k=>`<h2>${KT[k][0]}</h2>`+P.filter(p=>p[2]===k).map(p=>`<div class="k ${KT[k][1]}"><b>${esc(nl(p[0]))}<br>+ ${esc(nl(p[1]))}</b><p style="margin-top:6px">${esc(p[3])}</p><p class="sr">${srcs(p[4])}</p></div>`).join('')).join('');
 function tab(t){S.tab=t;for(const x of['dobor','zak','leki','pol','pochp'])$(x).hidden=x!==t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===(t==='pochp'?'zak':t)))}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);const y=document.querySelector('header').offsetHeight;if(scrollY>y)scrollTo(0,y)}});
-$('dobor').addEventListener('change',e=>{const t=e.target;if(t.name==='f')S.f=t.checked?[...S.f,t.value]:S.f.filter(x=>x!==t.value);else if(t.name==='al'||t.name==='mode')S[t.name]=t.value;else if(t.id==='inf'||t.id==='pl')S[t.id]=t.value;else return;render()});
+$('dobor').addEventListener('change',e=>{const t=e.target;if(t.name==='f')S.f=t.checked?[...S.f,t.value]:S.f.filter(x=>x!==t.value);else if(t.name==='me')S.me=t.checked?[...S.me,t.value]:S.me.filter(x=>x!==t.value);else if(t.name==='al'||t.name==='mode'||t.name==='po')S[t.name]=t.value;else if(t.id==='inf'||t.id==='pl')S[t.id]=t.value;else return;render()});
 for(const i of['wi','ma','kr','cl'])$(i).addEventListener('input',e=>{S[i]=e.target.value;render()});
 $('uk').addEventListener('change',()=>{const u=$('uk').value,i=I.find(i=>i[0]===S.inf);if(u&&i&&i[1]!==u)S.inf='';infl();render()});infl();
 $('ub').addEventListener('click',()=>{const id=$('ua').value;if(!id){$('ua').focus();return}S.used=[...S.used.filter(u=>u.id!==id),{id,st:$('us').value}];$('ua').value='';render()});
+$('bb').addEventListener('click',()=>{const id=$('ba').value;if(!id){$('ba').focus();return}S.ab=[...S.ab.filter(u=>u.id!==id),{id,r:$('bs').value}];$('ba').value='';render()});
+$('bl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.ab.splice(+b.dataset.i,1);render()}});
 $('ul').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.used.splice(+b.dataset.i,1);render()}});
-document.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>{S=S0();S.tab='dobor';$('ua').value='';$('us').value='now';$('d1').open=$('d2').open=false;render();scrollTo(0,0)}));
+document.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>{S=S0();S.tab='dobor';$('ua').value='';$('us').value='now';$('ba').value='';$('bs').value='W';$('d1').open=$('d2').open=false;render();scrollTo(0,0)}));
 $('out').addEventListener('click',e=>{if(e.target.closest('[data-pam]')){const y=$('pam').getBoundingClientRect().top+scrollY-70;scrollTo(0,y)}});
 $('lz').addEventListener('click',e=>{const po_=e.target.closest('[data-po]');if(po_){PX.v=po_.dataset.po;po();tab('pochp');topp();return}const b=e.target.closest('[data-go]');if(b){S.inf=b.dataset.go;render();tab('dobor');topp()}});
 // menu: otwarcie pozycji zwija sąsiednie; w wynikach wyszukiwania działy zostają otwarte
