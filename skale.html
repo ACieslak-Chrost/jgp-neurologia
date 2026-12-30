@@ -1959,7 +1959,12 @@ $('q').addEventListener('input',e=>{st.q=e.target.value;home();save()});
 const setTab=t=>{st.tab=t;try{localStorage.setItem('skale-tab',t)}catch(_){}const y=$('tabs').offsetTop;home();if(scrollY>y)scrollTo(0,y);save()};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)});
 $('tabs').addEventListener('keydown',e=>{const o=['az','dx','alg','lek'],d={ArrowRight:1,ArrowLeft:3}[e.key];if(!d)return;const t=o[(o.indexOf(st.tab)+d)%4];setTab(t);$('tab-'+t).focus()});
-$('list').addEventListener('toggle',e=>{const n=e.target.dataset&&e.target.dataset.n;if(!n)return;st.open=st.open.filter(x=>x!==n);if(e.target.open)st.open.push(n);save()},true);
+// otwarcie rozpoznania zwija poprzednie
+let zws=0;$('list').addEventListener('click',e=>{const m=e.target.closest('summary');zws=m&&!m.parentElement.open?m:0});
+st.open=(st.open||[]).slice(-1);
+$('list').addEventListener('toggle',e=>{const d=e.target,n=d.dataset&&d.dataset.n;if(!n)return;if(!d.open){st.open=st.open.filter(x=>x!==n);save();return}
+ st.open=[n];$('list').querySelectorAll('details.d[open]').forEach(x=>{if(x!==d&&x.dataset.n!==n)x.open=false});save();
+ if(zws&&zws.parentElement===d){const t=zws.getBoundingClientRect().top;if(t<60||t>innerHeight-120)scrollBy(0,t-70)}zws=0},true);
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;fav=fav.includes(f)?fav.filter(x=>x!==f):[...fav,f];try{localStorage.setItem('skale-fav',JSON.stringify(fav))}catch(_){}home()});
 $('form').addEventListener('input',e=>{const el=e.target,i=el.dataset.i;if(i==null)return;st.ans[cur][i]=el.type==='checkbox'?el.checked:el.type==='radio'?+el.value:el.value;check();result();save()});
 $('form').addEventListener('submit',e=>e.preventDefault());
