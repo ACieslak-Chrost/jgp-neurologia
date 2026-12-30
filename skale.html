@@ -623,13 +623,16 @@ function strokeEval(x){
  }
  const late=x.t>=1&&x.t<=4;
  if(late)warn.push('Oba leki są zarejestrowane do 4,5 h, dalsze okna i nieznany czas to zastosowanie poza rejestracją {ChPL}');
- const lvl=red.length?'r':miss.length?'m':fail.length?'n':fix.length?'f':warn.length?'y':'g';
- return{red,fix,warn,miss,path,fail,lvl};
+ // Po 4,5 h domyślnie bez trombolizy: brak danych nie może dawać dawki
+ const hd=x.dt?(Date.now()-new Date(x.dt))/36e5:NaN,spr=x.t===0&&hd>4.5&&hd<=240;
+ if(spr)fail=['zaznaczono do 4,5 h, a według wpisanej godziny minęło '+Math.floor(hd)+' h. Popraw czas'];
+ const lvl=red.length?'r':spr?'k':late&&miss.length?'k':miss.length?'m':fail.length?'n':fix.length?'f':late?'l':warn.length?'y':'g';
+ return{red,fix,warn,miss,path,fail,lvl,late,spr};
 }
 // Trombektomia: AHA/ASA 2026 (wytyczne PTN w opracowaniu)
 function evtEval(x){
  const N=k=>val(k,x),n=N('nihss'),m=N('mrs'),a=N('asp'),age=N('age'),h6=x.t===0||x.t===1,h24=x.t<=3;
- if(x.v==null||x.v===5)return['m','Brak oceny naczyń','Przy podejrzeniu niedrożności dużego naczynia wykonaj angio-TK, ale nie opóźniaj trombolizy.'];
+ if(x.v==null||x.v===5)return['m','Brak oceny naczyń',x.t>=1&&x.t<=4?'Wykonaj angio-TK lub angio-RM teraz. Trombektomia bywa możliwa do 24 h od początku objawów.':'Przy podejrzeniu niedrożności dużego naczynia wykonaj angio-TK, ale nie opóźniaj trombolizy.'];
  if(x.v===0||x.v===4)return['','Brak celu do trombektomii','Bez niedrożności dużego naczynia trombektomii się nie wykonuje.'];
  if(x.t===4)return['y','Nieznany czas','Kwalifikacja zależy od czasu od ostatniego widzenia bez objawów. Skonsultuj ośrodek trombektomii.'];
  if(x.t==null||isNaN(n)||isNaN(m))return['m','Uzupełnij czas, NIHSS i mRS',''];
@@ -644,7 +647,7 @@ function evtEval(x){
  if(a>=3)return age<80&&x.mass===1?['g','Trombektomia zalecana','6–24 h, ASPECTS 3–5, wiek poniżej 80 lat, bez istotnego efektu masy.']:IND('Przy ASPECTS 3–5 po 6 h zalecenie dotyczy wieku poniżej 80 lat i braku efektu masy.');
  return h6&&age<80&&x.mass===1?['y','Trombektomia uzasadniona w wybranych przypadkach','Do 6 h, ASPECTS 0–2, wiek poniżej 80 lat, bez istotnego efektu masy. Skonsultuj ośrodek trombektomii.']:IND('ASPECTS 0–2 poza warunkami zalecenia.');
 }
-const LV={r:['r','Odstąp od trombolizy'],m:['','Uzupełnij dane do decyzji'],n:['r','Kryteria ścieżki niespełnione'],f:['y','Najpierw skoryguj parametry'],y:['y','Można leczyć po indywidualnej decyzji'],g:['g','Kryteria trombolizy spełnione']};
+const LV={r:['r','Odstąp od trombolizy'],m:['','Uzupełnij dane do decyzji'],n:['r','Tromboliza nie jest wskazana'],k:['r','Tromboliza nie jest wskazana'],l:['y','Późne okno: warunki PTN spełnione, decyzja indywidualna'],f:['y','Najpierw skoryguj parametry'],y:['y','Można leczyć po indywidualnej decyzji'],g:['g','Kryteria trombolizy spełnione']};
 const tg=z=>z.replace(/\{([^}]+)\}/g,(_,t)=>`<span class="sr ${t.startsWith('ChPL')?'c':t.startsWith('PTN')?'p':''}">${t}</span>`);
 const tx=z=>z.replace(/((?: ?\{[^}]+\})+)/g,m=>' ['+[...m.matchAll(/\{([^}]+)\}/g)].map(k=>k[1]).join('; ')+']');
 const ul=a=>a.length?'<ul>'+a.map(z=>'<li>'+tg(esc(z))+'</li>').join('')+'</ul>':'';
@@ -676,9 +679,10 @@ function tick(){
 }
 setInterval(tick,20000);
 function doseBox(x,r){
+  if('rnk'.includes(r.lvl))return'<div class="box r"><b>Bez dawki</b><p>Tromboliza nie jest wskazana.</p></div>';
+ if(r.lvl==='m'&&(x.t!==0||x.img!==0))return'<div class="box"><b>Dawki jeszcze nie ma</b><p>Pojawi się, gdy potwierdzisz czas do 4,5 h i brak świeżej krwi w TK lub RM.</p></div>';
  const w=val('w',x);if(isNaN(w))return'<p>Wpisz masę ciała w kroku 3.</p>';
- if(r.lvl==='r'||r.lvl==='n')return'<div class="box r"><b>Dawka ukryta</b><p>Wynik kwalifikacji nie wskazuje na trombolizę.</p></div>';
- const d=doses(w),pre=r.lvl==='m'?'<p class="note">Dawka wstępna. Kwalifikacja nie jest zakończona, nie podawaj leku.</p>':r.lvl==='f'?'<p class="note">Najpierw skoryguj ciśnienie lub glikemię.</p>':'';
+ const d=doses(w),pre=r.lvl==='l'?'<p class="note">Ponad 4,5 h lub czas nieznany: zastosowanie poza rejestracją. Tylko po potwierdzeniu wszystkich warunków obrazowych.</p>':r.lvl==='m'?'<p class="note">Dawka wstępna. Kwalifikacja nie jest zakończona, nie podawaj leku.</p>':r.lvl==='f'?'<p class="note">Najpierw skoryguj ciśnienie lub glikemię.</p>':'';
  return pre+`<div class="dose"><div class="box"><b>Tenekteplaza (preferowana)</b><big>${pl(d.tnk.mg)} mg</big><p><b>${pl(d.tnk.ml)} ml</b> roztworu 5 mg/ml (${d.tnk.u} j.), jeden bolus dożylny w 5–10 s</p><small>0,25 mg/kg według przedziałów masy, najwyżej 25 mg (14). Użyj opakowania 25 mg, nie 40 ani 50 mg. Nie łącz z glukozą, przepłucz linię przed i po.</small></div><div class="box"><b>Alteplaza</b><big>${pl(d.alt.tot)} mg</big><p>Bolus <b>${pl(d.alt.bol)} mg</b> w ok. 1 min, potem wlew <b>${pl(d.alt.inf)} mg</b> przez 60 min</p><small>0,9 mg/kg, najwyżej 90 mg${d.alt.max?' (osiągnięto maksimum)':''}, 10% w bolusie (13). Przy stężeniu 1 mg/ml liczba ml równa się liczbie mg.</small></div></div><p class="hint" style="margin-top:10px">Masa ${esc(pl(w))} kg. Podaj tylko jeden z tych leków. Pełne karty: <a href="#lek-tenekteplaza" style="color:inherit">tenekteplaza</a>, <a href="#lek-alteplaza" style="color:inherit">alteplaza</a>.</p>`;
 }
 function upPath(){
@@ -686,7 +690,7 @@ function upPath(){
  document.querySelectorAll('#pf1 .num input').forEach(e=>e.setAttribute('aria-invalid',e.value.trim()!==''&&isNaN(val(e.dataset.p,x))));
  const r=strokeEval(x),L=LV[r.lvl],E=evtEval(x);
  let m=r.miss;const op=[...document.querySelectorAll('#pe details[open]')].map(e=>e.id);
- $('pe').innerHTML=`<h3 id="wynik">4. Kwalifikacja do trombolizy</h3><div class="box ${L[0]}"><b>${L[1]}</b>${r.path?`<p>Ścieżka: ${esc(r.path)}</p>`:''}${ul(r.red)}${r.fail.length&&r.lvl!=='m'&&r.lvl!=='r'?'<p>Brakuje warunków:</p>'+ul(r.fail):''}${r.fix.length?'<p>Do korekty:</p>'+ul(r.fix):''}${r.warn.length?'<p>Uwagi:</p>'+ul(r.warn):''}${m.length?`<p>${r.red.length?'Nieuzupełnione':'Brakuje'} (${m.length}):</p>`+ul(m):''}<small>SChN PTN 2026. Cel: lek w ciągu 30 min od wejścia do szpitala (4). Przed lekiem koniecznie glikemia (7), na pozostałe wyniki nie czekaj, jeśli wywiad nie sugeruje zaburzeń krzepnięcia (45).</small></div>
+ $('pe').innerHTML=`<h3 id="wynik">4. Kwalifikacja do trombolizy</h3><div class="box ${L[0]}"><b>${L[1]}</b>${r.spr?'':r.lvl==='k'?`<p>${x.t===4?'Czas zachorowania jest nieznany.':'Minęło ponad 4,5 h od początku objawów.'} Nie podawaj leku. Oceń naczynia i możliwość trombektomii.</p>${x.t===3&&x.v===1?'<p>Niedrożność ICA lub M1 po 9 h: PTN nie zaleca trombolizy.</p>':`<p>Wyjątek według PTN tylko u wybranych chorych${r.path?': '+esc(r.path):''}. Wymaga ${x.t===4?'RM':'perfuzji lub oceny tylnego krążenia'} i spełnienia wszystkich warunków.</p>`}`:r.path?`<p>Ścieżka: ${esc(r.path)}</p>`:''}${ul(r.red)}${r.fail.length&&r.lvl!=='m'&&r.lvl!=='r'&&!(r.lvl==='k'&&x.t===3&&x.v===1)?`<p>${r.lvl==='k'?'Niespełnione lub niepotwierdzone:':'Brakuje warunków:'}</p>`+ul(r.fail):''}${r.fix.length?'<p>Do korekty:</p>'+ul(r.fix):''}${r.warn.length?'<p>Uwagi:</p>'+ul(r.warn):''}${m.length?`<p>${r.red.length||r.lvl==='k'?'Nieuzupełnione':'Brakuje'} (${m.length}):</p>`+ul(m):''}<small>SChN PTN 2026.${'rnk'.includes(r.lvl)?'':' Cel: lek w ciągu 30 min od wejścia do szpitala (4). Przed lekiem koniecznie glikemia (7), na pozostałe wyniki nie czekaj, jeśli wywiad nie sugeruje zaburzeń krzepnięcia (45).'}</small></div>
 <h3 id="dawka">5. Dawka leku</h3>${doseBox(x,r)}
 <h3 id="evts">6. Trombektomia</h3><div class="box ${E[0]==='m'?'':E[0]}"><b>${esc(E[1])}</b><p>${esc(E[2])}</p>${x.v>=1&&x.v<=3?'<p>Jeśli chory kwalifikuje się do obu metod, zacznij trombolizę równolegle z przygotowaniem lub transportem (53–57).</p>':''}<small>AHA/ASA 2026. Wytyczne PTN o trombektomii są w opracowaniu. Wynik zabiegu: <a href="#mtici">mTICI</a></small></div>
 <h3 id="po">7. Pierwsze 24 godziny po trombolizie</h3><div class="txt"><ul><li>Ciśnienie poniżej 180/105 mm Hg przez 24 h (52).</li><li>Ciśnienie i stan neurologiczny: co 15 min przez pierwsze 2 h, co 30 min przez kolejne 6 h, potem co godzinę do 24 h.</li><li>Przez 24 h bez ASA, innych leków przeciwpłytkowych i heparyny dożylnej.</li><li>Kontrolne TK lub RM po 24 h, przed włączeniem leków przeciwzakrzepowych.</li><li>Odłóż sondę, cewnik i wkłucie tętnicze, jeśli to bezpieczne.</li></ul><small>SChN PTN 2026, AHA/ASA 2026, ChPL</small></div>
@@ -703,7 +707,7 @@ function pathText(){
  PQ.forEach(q=>{if(q.h||q.c||q.k==='ok'||!vis(q,x))return;if(q.o){if(x[q.k]!=null)o.push(q.l+': '+q.o[x[q.k]])}else if(!isNaN(val(q.k,x)))o.push(q.n+': '+pl(val(q.k,x)))});
  o.push('Tromboliza: '+LV[r.lvl][1]+(r.path?'. Ścieżka: '+r.path:''));
  [['Przeciwwskazania',r.red],['Niespełnione warunki',r.lvl==='m'||r.lvl==='r'?[]:r.fail],['Do korekty',r.fix],['Uwagi',r.warn],['Brak danych',r.miss]].forEach(z=>{if(z[1].length)o.push(z[0]+': '+z[1].join('; '))});
- const w=val('w',x);if(!isNaN(w)&&'fyg'.includes(r.lvl)){const d=doses(w);o.push(`Dawka wyliczona dla ${pl(w)} kg: tenekteplaza ${pl(d.tnk.mg)} mg (${pl(d.tnk.ml)} ml) albo alteplaza ${pl(d.alt.tot)} mg (bolus ${pl(d.alt.bol)} mg, wlew ${pl(d.alt.inf)} mg/60 min)`)}
+ const w=val('w',x);if(!isNaN(w)&&'fygl'.includes(r.lvl)){const d=doses(w);o.push(`Dawka wyliczona dla ${pl(w)} kg: tenekteplaza ${pl(d.tnk.mg)} mg (${pl(d.tnk.ml)} ml) albo alteplaza ${pl(d.alt.tot)} mg (bolus ${pl(d.alt.bol)} mg, wlew ${pl(d.alt.inf)} mg/60 min)`)}
  o.push('Trombektomia (AHA/ASA 2026): '+E[1]);if(x.cause!=null)o.push('Przyczyna: '+CAUSE[x.cause]);return tx(o.join('\n'));
 }
 const onP=e=>{const el=e.target,k=el.dataset.p,x=st.path;
