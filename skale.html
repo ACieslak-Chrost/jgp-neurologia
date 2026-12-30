@@ -1324,8 +1324,10 @@ ev(x,v,M){
 // ===== Ból głowy: rozpoznanie według ICHD-3, objawy alarmowe SNNOOP10 2019, leczenie PTN/PTBB 2024, EAN, EULAR =====
 // Każde rozpoznanie: k = rdzeń (bez niego nie jest brane pod uwagę), c = kryteria [spełnione?, opis]; null = brak danych
 const L0=x=>x.lo===0;
+// częsty ból: od 15 dni w miesiącu albo stały
+const CZG=x=>x.dl===6||(x.nr!==0&&num(x.dm)>=15),DMI=(x,v)=>{const m=v('dm');return isNaN(m)&&x.dl===6&&x.mi===0?30:m};
 function bgDx(x,v){
- const d=i=>!!x['d'+i],u=k=>x[k]==null,D=x.dl,L=x.lo,C=x.ch,S=x.si,N=x.nr,F=x.fr,mo=v('dm'),aut=d(5),res=d(6),nau=d(1)||d(2),un=L===0||L===1,oc=L===0;
+ const d=i=>!!x['d'+i],u=k=>x[k]==null,D=x.dl,L=x.lo,C=x.ch,S=x.si,N=x.nr,F=x.fr,mo=DMI(x,v),aut=d(5),res=d(6),nau=d(1)||d(2),un=L===0||L===1,oc=L===0;
  const is=(k,f)=>u(k)?null:f,cnt=a=>{const t=a.filter(z=>z===true).length,m=a.filter(z=>z==null).length;return[t,m]},two=(a)=>{const[t,m]=cnt(a);return t>=2?true:t+m>=2?null:false},R=[];
  const add=(id,n,k,c)=>{if(k)R.push({id,n,c,no:c.filter(z=>z[0]===false),un:c.filter(z=>z[0]==null)})};
  const mC=[is('lo',un),is('ch',C===0),is('si',S>=1),d(0)],mT=[is('lo',L===2||L===4),is('ch',C===1),is('si',S<=1),!d(0)];
@@ -1359,16 +1361,16 @@ q:[
 {c:'d',l:'Co towarzyszy bólowi?',o:[['Nasila się przy zwykłym ruchu lub chory unika ruchu'],['Nudności'],['Wymioty'],['Światłowstręt'],['Nadwrażliwość na dźwięki'],['Łzawienie, czerwone oko, katar lub opadająca powieka po stronie bólu, w czasie napadu'],['Niepokój, chodzenie, nie może usiedzieć'],['Ból wywołuje dotyk twarzy, żucie, mówienie lub mycie zębów'],['Aura: zygzaki, mrowienie lub zaburzenia mowy, narastają co najmniej 5 min i ustępują do 60 min'],['Ból wywołuje ruch lub ucisk szyi'],['Chory pamięta dokładny dzień, od którego boli codziennie']]},
 {h:'3. Częstość i leki',k:'ck3',m:'Częstość'},
 {k:'nr',l:'Ile takich napadów było dotąd?',o:['To pierwszy','2–4','5–9','10 lub więcej']},
-{k:'fr',l:'Częstość w okresie bólowym',o:['Rzadziej niż co 2 dni','Od 1 co 2 dni do 8 na dobę','Więcej niż 8 na dobę'],s:x=>x.dl<=3},
-{k:'dm',n:'Dni z bólem głowy w miesiącu',min:0,max:31},
-{k:'mi',l:'Tak często od ponad 3 miesięcy',o:YN},
-{k:'an',l:'Paracetamol, ASA lub NLPZ: dni w miesiącu',o:['Do 9','10–14','15 lub więcej']},
-{k:'tr',l:'Tryptany, opioidy lub leki złożone: dni w miesiącu',o:['Do 9','10 lub więcej']},
+{k:'fr',l:'Częstość w okresie bólowym',o:['Rzadziej niż co 2 dni','Od 1 co 2 dni do 8 na dobę','Więcej niż 8 na dobę'],s:x=>x.dl<=3&&x.nr!==0},
+{k:'dm',n:'Dni z bólem głowy w miesiącu',min:0,max:31,opt:1,z:'0–31, opcjonalnie. Od 15 dni pojawią się pytania o leki.',s:x=>x.nr!==0||x.dl===6},
+{k:'mi',l:'Tak często od ponad 3 miesięcy',o:YN,s:CZG},
+{k:'an',l:'Paracetamol, ASA lub NLPZ: dni w miesiącu',o:['0–9, także gdy nie bierze','10–14','15 lub więcej'],s:CZG},
+{k:'tr',l:'Tryptany, opioidy lub leki złożone: dni w miesiącu',o:['0–9, także gdy nie bierze','10 lub więcej'],s:CZG},
 {h:'4. Zanim podasz tryptan',k:'ck4',m:'Tryptan'},
 {c:'t',l:'Zaznacz, jeśli występuje',o:[['Choroba wieńcowa lub zawał'],['Udar lub TIA'],['Niewyrównane nadciśnienie'],['Zespół Raynauda'],['Ciężka choroba nerek lub wątroby'],['Karmienie piersią'],['Propranolol']]}
 ],
 ev(x,v,M){
- const f=i=>!!x['f'+i],g=i=>!!x['g'+i],t=i=>!!x['t'+i],d=i=>!!x['d'+i],a=v('age'),mo=v('dm'),b=[],P=[],X=[],T=[];
+ const f=i=>!!x['f'+i],g=i=>!!x['g'+i],t=i=>!!x['t'+i],d=i=>!!x['d'+i],a=v('age'),mo=DMI(x,v),b=[],P=[],X=[],T=[];
  const gca=a>=50&&(g(0)||g(1)||g(2)||g(3)),urg=[0,1,2,3,4,5,12,13].some(f)||gca,oth=[6,7,8,9,10,11].filter(f);
  const any=!['dl','lo','ch','si'].every(k=>x[k]==null),dx=any?bgDx(x,v):[],ok=dx.filter(z=>!z.no.length&&z.un.every(q=>/do sprawdzenia/.test(q[1])||false)),par=dx.filter(z=>!ok.includes(z)),top=ok[0]||(dx[0]&&dx[0].no.length<=1?dx[0]:null);
  const moh=mo>=15&&x.mi===0&&(x.an===2||x.tr===1),chm=mo>=15&&x.mi===0&&dx.some(z=>['mig','aura'].includes(z.id)&&z.no.length<=1);
