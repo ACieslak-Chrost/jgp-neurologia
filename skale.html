@@ -605,7 +605,7 @@ function strokeEval(x){
  if(N('glu')<50)fix.push('Wyrównaj hipoglikemię i oceń ponownie, czy objawy się utrzymują {PTN 47}{ChPL}');
  if(N('glu')>400)fix.push('Obniż glikemię i oceń ponownie, czy objawy się utrzymują {PTN 48}{ChPL}');
  if(x.ac===3){if(x.doa===1||x.doa===2)warn.push('DOAC do 48 h, ale bez istotnej aktywności: leczenie po indywidualnej decyzji {PTN 39, 40}{ChPL}');
- else fix.push((x.doa===3?'DOAC z istotną aktywnością. Jeśli można, wybierz trombektomię, a przy dabigatranie podaj najpierw idarucyzumab':'DOAC do 48 h lub nieznany czas: najpierw oznacz stężenie lub anty-Xa (dla dabigatranu TT, dTT lub anty-IIa) albo podaj idarucyzumab przy dabigatranie. Jeśli można, wybierz trombektomię')+'. PTN dopuszcza też leczenie niezależnie od stężenia, wyłącznie po indywidualnej decyzji {PTN 39, 40}{ChPL}')}
+ else red.push(x.doa===3?'DOAC z istotną aktywnością. Oceń trombektomię. Wyjątek: dabigatran po podaniu idarucyzumabu {PTN 39, 40}{ChPL}':'DOAC w ciągu 48 h, nieznany czas dawki lub zaawansowana niewydolność nerek. Oceń trombektomię. Wyjątek tylko po indywidualnej decyzji: nieistotna aktywność leku w badaniu albo dabigatran odwrócony idarucyzumabem, zaznacz to w kroku 3 {PTN 39, 40}{ChPL}')}
  if(nih>25&&x.t===0)warn.push('NIHSS powyżej 25 {ChPL}');
  if(x.ac===1&&N('inr')>1.3&&N('inr')<=1.7)warn.push('INR 1,3–1,7: PTN i ChPL tenekteplazy dopuszczają leczenie, alteplaza jest przeciwwskazana {ChPL alteplazy}');
  if(N('w')<=50)warn.push('Masa do 50 kg: mało danych dla tenekteplazy, oceń korzyść i ryzyko {ChPL tenekteplazy}');
