@@ -769,7 +769,7 @@ $('ub').addEventListener('click',()=>{const id=$('ua').value;if(!id){$('ua').foc
 $('ul').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.used.splice(+b.dataset.i,1);render()}});
 document.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>{S=S0();S.tab='dobor';$('ua').value='';$('us').value='now';$('d1').open=$('d2').open=false;render();scrollTo(0,0)}));
 $('out').addEventListener('click',e=>{if(e.target.closest('[data-pam]')){const y=$('pam').getBoundingClientRect().top+scrollY-70;scrollTo(0,y)}});
-$('lz').addEventListener('click',e=>{const po_=e.target.closest('[data-po]');if(po_){PX.v=po_.dataset.po;po();tab('pochp');topp();return}const b=e.target.closest('[data-go]');if(b){S.inf=b.dataset.go;render();tab('dobor');$('out').scrollIntoView()}});
+$('lz').addEventListener('click',e=>{const po_=e.target.closest('[data-po]');if(po_){PX.v=po_.dataset.po;po();tab('pochp');topp();return}const b=e.target.closest('[data-go]');if(b){S.inf=b.dataset.go;render();tab('dobor');topp()}});
 $('qz').addEventListener('input',lz);$('ql').addEventListener('input',ll);$('p1').addEventListener('change',pr);$('p2').addEventListener('change',pr);
 // ---- POChP ----
 const PX={v:'prz',th:'none',sy:'0',ex:'0',eo:'x',gz:'x',f:[]};
@@ -845,7 +845,7 @@ function po(){const v=PX.v;let h=pc('v',PG[0][2],'radio');
 function po2(){if(!$('po2'))return;$('po2').innerHTML=PX.v==='zao'?'<h2>Postępowanie</h2>'+pZao(PX):'<h2>Zalecenie</h2>'+pPrz(PX)+(PX.th==='none'?'':nb('Zanim zmienisz lek',['Sprawdź technikę inhalacji i czy chory bierze leki. Większość popełnia błędy.','Objawy i zaostrzenia naraz: postępuj jak przy zaostrzeniach.']))+nb('U każdego',['Rozpoznanie wymaga spirometrii po leku rozkurczającym: FEV1/FVC <0,7.','Rzucenie palenia: jedyna metoda, która spowalnia chorobę.','Szczepienia: grypa co rok, pneumokoki (PCV20 lub PCV21), COVID-19, krztusiec, półpasiec. RSV: GOLD od 50. roku życia przy POChP, Interna po 60.','Rehabilitacja oddechowa, zwłaszcza w grupach B i E.','Tlen w domu ponad 15 h/dobę: PaO₂ ≤55 mm Hg lub SpO₂ ≤88%, albo PaO₂ 56–60 z nadciśnieniem płucnym, obrzękami lub hematokrytem >55%. Dwa pomiary w odstępie 3 tygodni, ocena po 2–3 miesiącach. Całodobowy tlen nie jest lepszy niż ok. 15 h.','Nie stosuj przewlekle steroidu doustnego ani leków przeciwkaszlowych.'])}
 $('pochp').addEventListener('change',e=>{const t=e.target,n=(t.name||'').slice(2);if(!n)return;if(n==='f')PX.f=t.checked?[...PX.f,t.value]:PX.f.filter(x=>x!==t.value);else PX[n]=t.value;n==='v'?po():po2()});
 const topp=()=>{const y=document.querySelector('header').offsetHeight+document.querySelector('header').nextElementSibling.offsetHeight;scrollTo(0,y)};
-$('pochp').addEventListener('click',e=>{if(e.target.closest('[data-bk]')){tab('zak');const d=[...document.querySelectorAll('#lz .l1')].find(d=>d.open);d?scrollTo(0,d.getBoundingClientRect().top+scrollY-60):topp();return}const b=e.target.closest('[data-pg]');if(b){S.inf=b.dataset.pg;render();tab('dobor');$('out').scrollIntoView()}});
+$('pochp').addEventListener('click',e=>{if(e.target.closest('[data-bk]')){tab('zak');const d=[...document.querySelectorAll('#lz .l1')].find(d=>d.open);d?scrollTo(0,d.getBoundingClientRect().top+scrollY-60):topp();return}const b=e.target.closest('[data-pg]');if(b){S.inf=b.dataset.pg;render();tab('dobor');topp()}});
 po();
 const start=d=>{if(d&&d.f)S={...S0(),...d};lz();ll();render();tab(S.tab)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
