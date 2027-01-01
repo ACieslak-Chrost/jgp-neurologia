@@ -95,7 +95,7 @@ dl{margin:0}dt{font-size:14px;color:var(--dim);margin-top:10px}dd{margin:1px 0 0
 <section id="leki" hidden><input class="q" id="ql" type="search" placeholder="Lek lub klasa" aria-label="Szukaj leku" autocomplete="off"><p class="h" style="margin-top:12px"><span class="bdg y">ChPL</span> przeciwwskazania odczytane z charakterystyki<br><span class="bdg">Sprawdź ChPL</span> wpisane z wiedzy ogólnej, przed użyciem porównaj z ChPL</p><div id="ll"></div></section>
 <section id="pol" hidden><h2>Sprawdź połączenie</h2><p class="h">Wybierz dwa antybiotyki.</p><div class="add"><select class="fld" id="p1" aria-label="Pierwszy lek"></select><select class="fld" id="p2" aria-label="Drugi lek"></select></div><div id="pr" aria-live="polite"></div><div id="lp"></div></section>
 <section id="pochp" hidden></section>
-<p class="foot">Pomoc w decyzji, nie zastępuje lekarza, antybiogramu ani mikrobiologa. Dawki dotyczą dorosłych; sprawdź je niezależnie z ChPL. Spektrum leków to typowy obraz z wiedzy ogólnej, porównany z Interną (30.07.2026), bez lokalnej oporności. Brak ostrzeżenia nie oznacza braku interakcji. Nie wpisuj danych osobowych pacjenta. Stan źródeł: 30.12.2026. <a href="https://rejestry.ezdrowie.gov.pl/rpl/search/public">Rejestr Produktów Leczniczych (ChPL)</a></p>
+<p class="foot">Pomoc w decyzji, nie zastępuje lekarza, antybiogramu ani mikrobiologa. Dawki dotyczą dorosłych; sprawdź je niezależnie z ChPL. Spektrum leków to typowy obraz z wiedzy ogólnej, porównany z Interną (30.07.2026), bez lokalnej oporności. Brak ostrzeżenia nie oznacza braku interakcji. Nie wpisuj danych osobowych pacjenta. Liczymy otwarcia aplikacji (GoatCounter), bez ciasteczek i bez danych z formularzy. Stan źródeł: 30.12.2026. <a href="https://rejestry.ezdrowie.gov.pl/rpl/search/public">Rejestr Produktów Leczniczych (ChPL)</a></p>
 </main>
 <script>
 const SRC={
@@ -1110,5 +1110,6 @@ const start=d=>{if(d&&d.f)S={...S0(),...d};lz();ll();render();tab(S.tab)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
+<script>if(location.hostname==='acieslak-chrost.github.io'){const i=new Image;i.referrerPolicy='no-referrer';i.src='https://achrost.goatcounter.com/count?p=/antybiotyki&t=Antybiotykoterapia&s='+screen.width+','+screen.height+','+devicePixelRatio+(navigator.webdriver?'&b=153':'')+'&rnd='+Date.now()}</script>
 </body>
 </html>
